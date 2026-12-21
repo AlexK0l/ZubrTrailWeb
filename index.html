@@ -1,11 +1,40 @@
 <!doctype html><html lang="ru"><head>
  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
- <title>ZubrTrail — варианты сайта</title><link rel="icon" href="drive/assets/bison.svg"><link rel="stylesheet" href="drive/assets/site.css"></head>
+ <title>ZubrTrail — варианты сайта</title><link rel="icon" href="drive/assets/bison.svg">
+ <link rel="stylesheet" href="drive/assets/site.css?v=2"></head>
  <body class="gallery"><main class="wrap">
  <div class="gallery-top"><a class="brand" href="index.html" aria-label="ZubrTrail, главная"><img src="drive/assets/bison.svg" width="56" height="46" alt=""><b>ZUBR<span>TRAIL</span></b></a><span>Дизайн сайта &nbsp; / &nbsp; 2026</span></div>
- <h1>Три варианта сайта</h1>
- <div class="previews"><a href="drive/index.html" class="preview drive-preview">
- <img src="drive/assets/img/grain.webp" alt=""><div><span>Техника в работе</span><h2>Магистраль</h2><p>Смотрите полуприцепы на маршруте и подбирайте модель по грузу.</p><b>Открыть сайт</b></div></a><a href="pro/index.html" class="preview pro-preview">
- <img src="pro/assets/img/studio.webp" alt=""><div><span>Характеристики и сравнение</span><h2>Каталог</h2><p>Изучите модельный ряд, отберите варианты и сравните параметры.</p><b>Открыть сайт</b></div></a><a href="works/index.html" class="preview works-preview">
- <img src="works/assets/img/plant.webp" alt=""><div><span>Индивидуальный заказ</span><h2>Завод</h2><p>Узнайте о производстве и подготовьте задание для завода.</p><b>Открыть сайт</b></div></a></div>
- </main></body></html>
+ <div class="gallery-intro"><h1>Три варианта сайта</h1>
+ <div class="modes" role="group" aria-label="Размер предпросмотра">
+ <button data-screen="desktop" aria-pressed="true">Компьютер</button>
+ <button data-screen="mobile" aria-pressed="false">Смартфон</button></div></div>
+ <div class="previews"><article class="concept">
+ <div class="sample"><iframe title="Предпросмотр. Магистраль" src="drive/index.html" tabindex="-1" scrolling="no" inert aria-hidden="true"></iframe></div>
+ <div class="specimen"><h2><a href="drive/index.html">Магистраль</a></h2><p>Смотрите полуприцепы на маршруте и подбирайте модель по грузу.</p><strong>Открыть сайт</strong></div></article><article class="concept">
+ <div class="sample"><iframe title="Предпросмотр. Каталог" src="pro/index.html" tabindex="-1" scrolling="no" inert aria-hidden="true"></iframe></div>
+ <div class="specimen"><h2><a href="pro/index.html">Каталог</a></h2><p>Переключайте грузы, изучайте параметры и сравнивайте модели в таблице.</p><strong>Открыть сайт</strong></div></article><article class="concept">
+ <div class="sample"><iframe title="Предпросмотр. Завод" src="works/index.html" tabindex="-1" scrolling="no" inert aria-hidden="true"></iframe></div>
+ <div class="specimen"><h2><a href="works/index.html">Завод</a></h2><p>Посмотрите, как устроен завод, или составьте задание для конструкторов.</p><strong>Открыть сайт</strong></div></article></div>
+ <script>
+ const canvases=document.querySelectorAll('.sample');
+ function sizePreviews(){
+   const width=document.body.classList.contains('mobile-view')?390:1440;
+   for(const box of canvases){
+     const iframe=box.querySelector('iframe');
+     const scale=box.clientWidth/width;
+     if(!scale)continue;
+     iframe.style.width=width+'px';
+     iframe.style.height=Math.ceil(box.clientHeight/scale)+'px';
+     iframe.style.transform='scale('+scale+')';
+   }
+ }
+ const observer=new ResizeObserver(sizePreviews);
+ canvases.forEach(box=>observer.observe(box));
+ const modes=document.querySelectorAll('[data-screen]');
+ modes.forEach(button=>button.onclick=()=>{
+   document.body.classList.toggle('mobile-view',button.dataset.screen==='mobile');
+   modes.forEach(mode=>mode.setAttribute('aria-pressed',String(mode===button)));
+   sizePreviews();
+ });
+ sizePreviews();
+ </script></main></body></html>
