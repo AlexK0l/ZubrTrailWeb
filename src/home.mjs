@@ -40,7 +40,7 @@ export function gallery(){
  return `<!doctype html><html lang="ru"><head>
  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
  <title>ZubrTrail — варианты сайта</title><link rel="icon" href="drive/assets/favicon.svg">
- <link rel="stylesheet" href="drive/assets/site.css?v=9"></head>
+ <link rel="stylesheet" href="drive/assets/site.css?v=10"></head>
  <body class="gallery"><main class="wrap">
  <div class="gallery-top">${brand.replace('assets/','drive/assets/')}<span>Дизайн сайта &nbsp; / &nbsp; 2026</span></div>
  <div class="gallery-intro"><h1>Завод и пять новых версий</h1>

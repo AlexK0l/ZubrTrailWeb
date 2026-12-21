@@ -46,7 +46,7 @@ export function home(){
  <label class="version-select">Исполнение<select id="choose-version">${products.filter(m=>m.kind==='semi').map(m=>`<option value="${m.key}">${m.label}</option>`).join('')}</select></label>
  <a class="special" href="request.html?topic=1">${mark('plus')}Другой груз</a></aside>
  <div class="live" aria-live="polite">
- ${products.filter(m=>m.kind==="semi").map(m=>`<article data-machine="${slug(m)}" data-rear="${m.rear}" data-side-load="${m.side}" data-kind="${m.cargo}" ${m.id==='SAT510'?'':'hidden'}>
+ ${products.filter(m=>m.kind==="semi").map(m=>`<article data-machine="${slug(m)}" data-rear="${m.rear}" data-side-load="${m.side}" data-kind="${m.cargo}" ${m.key==='sat510'?'':'hidden'}>
   <div class="drawing"><div class="drawing-title"><h2>${m.id}</h2><p>${m.name}</p></div>${figure(m)}${params(m,3)}</div>
   <div class="tools">${compareBtn(m)}<a class="spec-link" href="${page(m)}">Все характеристики</a>${price(m)}</div>
  </article>`).join('')}</div>

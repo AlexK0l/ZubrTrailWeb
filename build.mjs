@@ -7,6 +7,7 @@ import {sections,product} from './src/pages.mjs';
 import * as pro from './src/pro/views.mjs';
 import * as works from './src/works/views.mjs';
 import {factory} from './src/factory/views.mjs';
+import {tradeName} from './src/products.mjs';
 import {plantImage,production} from './src/production.mjs';
 import {brandAssets} from './src/brand/assets.mjs';
 const designs={drive:{},pro,works,...factory};
@@ -47,12 +48,13 @@ for(const v of builds){
   }
   for(const m of products)await write(page(m),m.id+' · '+m.name,(design.product??product)(m,v),m.about);
   // Former demo links remain usable without presenting discontinued listings as current.
-  for(const [code,id] of [['sat183','SAT183'],['sat330','SAT330'],['sat135v','SAT135В']]){
+  for(const [code,original] of [['sat183','SAT183'],['sat330','SAT330'],['sat135v','SAT135В']]){
+    const id=tradeName(original);
     await write(code+'.html',id+' · Каталог',`<section class="wrap section unavailable"><h1>${id}</h1>
     <p>Этой модели сейчас нет в каталоге завода. Уточнить возможность поставки можно в отделе продаж.</p>
     <div class="actions"><a class="btn black" href="catalog.html">Открыть каталог</a><a class="btn outline" href="contacts.html">Связаться с заводом</a></div></section>`);
   }
-  for(const role of images)await cp('src/production/'+production[role].file,dir+'/'+plantImage(role));
+  for(const role of images)await cp('src/production/hd/'+production[role].file,dir+'/'+plantImage(role));
   console.log(dir,4+Object.keys(sections).length+products.length,'pages');
 }
 if(!target)await writeFile('dist/index.html',gallery());

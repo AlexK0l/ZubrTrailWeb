@@ -52,7 +52,7 @@ try{
       for(const img of images){
        img.loading='eager';
        await img.decode();
-       if(!img.naturalWidth||!img.naturalHeight)throw Error('Invalid photograph '+img.src);
+       if(img.naturalWidth<1400||img.naturalHeight<1000)throw Error('Invalid photograph '+img.src);
       }
      });
     }
@@ -66,6 +66,8 @@ try{
     }
     if(name==='catalog'){
      assert.equal(await page.locator('[data-model]:visible').count(),products.length);
+     await page.getByRole('searchbox').fill('ZubrTrail 500');
+     assert.equal(await page.locator('[data-model]:visible').count(),3);
      await page.getByRole('searchbox').fill('САТ 500');
      assert.equal(await page.locator('[data-model]:visible').count(),3);
      await page.getByRole('searchbox').fill('SAT197.2');

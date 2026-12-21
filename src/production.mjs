@@ -1,6 +1,6 @@
 // Original photographs from the plant's report on production in Bobruisk.
 // https://www.satpricep.by/o-zavode/news/proizvodstvo-samosvalnyix-priczepov/
-// Keep the source URLs for provenance. Only local copies ship with the sites.
+// Source frames are kept next to this file. The HD files are AI restorations for display.
 export const production={
   "plant": {
     "file": "welding.webp",
@@ -34,4 +34,5 @@ export const production={
   }
 };
 
-export const plantImage=role=>'assets/img/'+production[role].file;
+export const plantImage=role=>'assets/img/hd-'+production[role].file;
+export const archiveNote='<small class="archive-note">Фотографии производства восстановлены с помощью ИИ по материалам архива завода.</small>';

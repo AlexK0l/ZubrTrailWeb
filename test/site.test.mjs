@@ -14,7 +14,7 @@ const models=products.map(m=>({model:slug(m),kind:m.kind,side:String(m.side),rea
 const known=models.map(m=>m.model);
 
 test('Поиск по параметрам, латинским и кириллическим кодам',()=>{
- for(const [text,ids] of [['САТ-500',['sat500','sat500-3','sat500-4']],['sat 510',['sat510','sat510-offset']],['САТ 47К',['sat47k']],['траЛ',['sat173','sat133']],['пшеница',['sat500','sat510','sat500-3','sat500-4','sat510-offset','sat515','sat118-grain']],['ТПС6-01',['tps6-01']],['тракторный завод',[]]]){
+ for(const [text,ids] of [['ZubrTrail 500',['sat500','sat500-3','sat500-4']],['zubrtrail197.2',['sat197-2']],['ZubrTrail ТПС6-01',['tps6-01']],['САТ-500',['sat500','sat500-3','sat500-4']],['sat 510',['sat510','sat510-offset']],['САТ 47К',['sat47k']],['траЛ',['sat173','sat133']],['пшеница',['sat500','sat510','sat500-3','sat500-4','sat510-offset','sat515','sat118-grain']],['ТПС6-01',['tps6-01']],['тракторный завод',[]]]){
   assert.deepEqual(models.filter(m=>logic.matches(m,'',text)).map(m=>m.model),ids);
  }
  assert.equal(models.filter(m=>logic.matches(m,'1','зерно')).length,0);
@@ -241,10 +241,13 @@ test('Архив завода во всех восьми версиях и ло�
   assert.ok(about.includes(plantImage('assembly'))&&about.includes(production.assembly.alt),v);
   const html=readdirSync(dir).filter(p=>p.endsWith('.html')).map(p=>read(join(dir,p))).join('\n');
   const present=readdirSync(join(dir,'assets/img'));
-  assert.deepEqual(present.sort(),files.filter(file=>html.includes('assets/img/'+file)).sort());
+  assert.ok(about.includes('восстановлены с помощью ИИ'));
+  assert.deepEqual(present.sort(),files.map(file=>'hd-'+file).filter(file=>html.includes('assets/img/'+file)).sort());
   for(const file of present){
-   used.add(file);
-   const original=readFileSync(join(root,'../src/production',file));
+   const name=file.slice(3);
+   used.add(name);
+   const original=readFileSync(join(root,'../src/production/hd',name));
+   assert.ok(existsSync(join(root,'../src/production',name)));
    assert.equal(original.toString('ascii',8,12),'WEBP');
    assert.deepEqual(readFileSync(join(dir,'assets/img',file)),original);
   }

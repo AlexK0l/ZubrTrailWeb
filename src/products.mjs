@@ -72,16 +72,19 @@ function summary(specs,cargo){
  return out;
 }
 const covers={sat500:1,sat150:0,sat173:1,sat133:4,sat545:1,sat47k:3,'sat150-4':1,tps6:1,tt1s:1};
-export const products=entries.map(([key,id,cargo,name,about,edition],n)=>{
+// Keep factory codes as search aliases. The key stays stable for saved comparisons and URLs.
+export const tradeName=code=>'ZubrTrail '+code.replace(/^SAT/,'');
+export const products=entries.map(([key,code,cargo,name,about,edition],n)=>{
+ const id=tradeName(code);
  const {source,title,specs,photos:album}=range[key];
  const photos=album.slice();
  photos.unshift(...photos.splice(covers[key]??0,1));
  const kind=specs['Прицеп/ полуприцеп'].startsWith('Прицеп ')?'trailer':'semi';
  const label=edition?id+' · '+edition:id;
  const unload=specs['Тип разгрузки']?.toLowerCase()||'';
- return {key,id,n,kind,cargo,name,about,label,source,specs,photos,category:families[cargo],
+ return {key,id,code,n,kind,cargo,name,about,label,source,specs,photos,category:families[cargo],
    rear:unload.includes('задняя'),side:unload.includes('боковая'),
-   tags:[key,title,keywords[cargo],edition,specs['Прицеп/ полуприцеп']].join(' '),
+   tags:[key,code,title,keywords[cargo],edition,specs['Прицеп/ полуприцеп']].join(' '),
    params:summary(specs,cargo)};
 });
 export const questions=products.map(m=>notes[m.cargo]);

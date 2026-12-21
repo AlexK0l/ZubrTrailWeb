@@ -1,4 +1,4 @@
-import {plantImage,production} from '../production.mjs';
+import {plantImage,production,archiveNote} from '../production.mjs';
 import {equipmentGallery,specifications,picture} from '../equipment.mjs';
 import {products, types, questions, topics, page, slug} from '../data.mjs';
 import {action, art, brand, catalogLink, compareBtn, email, icon, params, phone} from '../layout.mjs';
@@ -68,7 +68,7 @@ export function about(){
  <article class="directory history">
  <h2>Спецавтотехника</h2><p>В Бобруйске мы разрабатываем и выпускаем прицепы для сельского хозяйства, строительства и промышленности.</p>
  ${[['1946','На улице Карла Либкнехта открылась авторемонтная мастерская.'],['1960','Мастерская стала заводом нестандартного оборудования. Здесь начали выпускать технику для перевозки грузов.'],['1997','Предприятие получило имя «Спецавтотехника». Прицепы и полуприцепы стали основной продукцией.'],['2026','Завод зарегистрировал марку ZubrTrail. Зубр в её названии напоминает о белорусском происхождении техники.']].map(([year,s])=>`<section><h3>${year}</h3><p>${s}</p></section>`).join('')}
- ${action('Серийная техника','catalog.html')}</article></div>`;
+ ${action('Серийная техника','catalog.html')}${archiveNote}</article></div>`;
 }
 export function request(){
  return `<div class="ledger"><aside>${photo('design')}<div><p>Конструкторское бюро</p><h1>Запрос <br>на завод</h1></div></aside>
