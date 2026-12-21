@@ -14,12 +14,4 @@
    try{localStorage.setItem(pref,day?'1':'0')}catch{}
  };
  all('#nav a').forEach(link=>link.addEventListener('click',()=>openNav(false)));
- if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
-  const progress=$('.motion-progress');
-  function track(){
-    const height=document.documentElement.scrollHeight-innerHeight;
-    progress.style.transform='scaleX('+(height>0?scrollY/height:0)+')';
-  }
-  window.addEventListener('scroll',track,{passive:true});track();
- }
 }

@@ -147,5 +147,44 @@ try{
   }
   console.log('Checked',v,faults.filter(s=>s.startsWith(v)));
  }
+ // Check active CSS animations and their lifecycle in a real browser, not just class names.
+ await page.setViewportSize({width:1440,height:900});
+ await page.emulateMedia({reducedMotion:'no-preference'});
+ await go('motion/index.html');
+ const animationNames=()=>page.evaluate(()=>document.getAnimations().map(a=>a.animationName));
+ await page.waitForFunction(()=>document.documentElement.classList.contains('power-arrived'));
+ const active=await animationNames();
+ for(const effect of ['power-line-rise','power-marquee','power-hero-breathe','power-scroll-drop']){
+  assert.ok(active.includes(effect),effect+' missing from '+active);
+ }
+ assert.equal(active.filter(name=>name==='power-line-rise').length,3);
+ const uncovered=()=>page.waitForFunction(()=>!document.documentElement.classList.contains('power-entering'));
+ await uncovered();
+ await page.mouse.move(1100,300);
+ await page.waitForFunction(()=>parseFloat(document.querySelector('.motion-hero').style.getPropertyValue('--hero-x'))>0);
+ const jump=selector=>page.evaluate(sel=>document.querySelector(sel).scrollIntoView({behavior:'instant'}),selector);
+ await jump('#technology');
+ await page.waitForSelector('.motion-tech a.power-in');
+ await page.waitForFunction(()=>document.querySelector('.motion-hero').getBoundingClientRect().bottom<=0);
+ assert.ok(await page.locator('.motion-head.power-scrolled').count());
+ await jump('.motion-hero');
+ await page.waitForFunction(()=>document.getAnimations().some(a=>a.animationName==='power-line-rise'&&a.playState==='running'));
+ await page.waitForFunction(()=>!document.querySelector('.motion-tech a.power-in'));
+ const old=page.url();
+ await page.locator('header .catalog-link').click({noWaitAfter:true});
+ await page.waitForSelector('html.power-leaving .power-page-wipe',{state:'visible'});
+ await page.waitForURL(/motion\/catalog\.html/);
+ assert.equal(await page.locator('html').getAttribute('data-power-entry'),'navigation');
+ await uncovered();
+ await page.goBack();
+ await page.waitForURL(old);
+ await uncovered();
+ await page.waitForSelector('.power-page-wipe',{state:'hidden'});
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await go('motion/index.html');
+ assert.deepEqual((await animationNames()).filter(name=>name?.startsWith('power-')),[]);
+ assert.equal(await page.locator('.power-ticker,.power-page-wipe:visible').count(),0);
+ assert.equal(await page.locator('.motion-cards>a').first().evaluate(el=>getComputedStyle(el).opacity),'1');
+ console.log('Checked Motion intro, pointer movement, ticker, replay, page transitions, back and reduced motion');
  if(faults.length)throw Error('Layout or script errors '+faults.join(', '));
 }finally{await browser.close()}

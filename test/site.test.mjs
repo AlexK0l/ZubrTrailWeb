@@ -303,3 +303,25 @@ test('Общий оранжевый акцент и ссылки на катал
   assert.ok(read(join(root,'index.html')).includes('href="'+v+'/catalog.html"'));
  }
 });
+
+test('Движение · заставка, отдельные строки и переходы по каталогу',()=>{
+ const dir=join(root,'motion');
+ const css=read(join(dir,'assets/site.css')),js=read(join(dir,'assets/site.js'));
+ for(const file of readdirSync(dir).filter(p=>p.endsWith('.html'))){
+  const html=read(join(dir,file));
+  assert.ok(html.includes('power-page-wipe__layer--red')&&html.includes('power-page-wipe__layer--dark'),file);
+  const head=html.split('<head>')[1].split('</head>')[0];
+  const boot=head.split('<script>')[1].split('</script>')[0];
+  new Script(boot);
+  assert.ok(head.indexOf('power-entering')<head.indexOf('assets/site.css'));
+  assert.ok(boot.includes('prefers-reduced-motion')&&boot.includes('self!==top'));
+ }
+ assert.equal((read(join(dir,'index.html')).match(/class="power-headline-inner"/g)||[]).length,3);
+ for(const name of ['power-hero-breathe','power-line-rise','power-marquee','power-eyebrow','power-scroll-drop','power-direct-logo']){
+  assert.ok(css.includes('@keyframes '+name),name);
+ }
+ assert.match(js,/IntersectionObserver/);
+ assert.match(js,/pageshow/);
+ assert.match(js,/power-leaving/);
+ assert.match(js,/pointermove/);
+});

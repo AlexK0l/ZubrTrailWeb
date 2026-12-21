@@ -42,7 +42,7 @@ for(const v of builds){
   if(v==='motion')for(const banner of ['hero','road'])await cp('assets/img/'+banner+'.webp',dir+'/assets/img/'+banner+'.webp');
   const design=designs[v];
   const extra=async ext=>{
-    const list=factory[v]?['works/theme','factory/base','factory/'+v]:v==='drive'?[]:[v+'/theme'];
+    const list=factory[v]?['works/theme','factory/base','factory/'+v]:v==='drive'?[]:v==='motion'?['motion/theme','motion/power-motion']:[v+'/theme'];
     const chunks=await Promise.all(list.map(path=>readFile('src/'+path+'.'+ext,'utf8')));
     return chunks.join('\n');
   };
