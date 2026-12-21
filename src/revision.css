@@ -32,7 +32,7 @@
 .fast-track{background:var(--orange);padding-block:24px}
 .fast-track form,.owner-request{display:grid;grid-template-columns:1fr minmax(0,1.55fr) minmax(0,1fr) auto;gap:14px;align-items:center}
 .fast-track b,.owner-request h1{font:700 clamp(1.35rem,2.1vw,3rem)/1.2 Oswald;text-transform:uppercase}
-.fast-track :is(input,select),.owner-request select{height:54px;color:#111;min-width:0;border:none;background:white;width:100%;padding-inline:15px}
+.fast-track :is(input,select),.owner-request select{height:54px;color:#111;min-width:0;border:none;background-color:white;width:100%;padding-inline:15px}
 @media(max-width:1000px){
  .routes article{grid-template-columns:1fr 1fr}
  .fast-track form,.owner-request{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -118,10 +118,10 @@
 .plant-tour figure{margin:0}
 .plant-tour img{width:100%;aspect-ratio:1.75;object-fit:cover}
 .plant-tour figcaption{font-size:.92rem;margin-top:10px}
+.difference-switch{flex-direction:row;align-items:center}
 .difference-switch input{min-height:20px}
 .owner-request select,.fast-track select{padding-right:36px;background-color:white}
 .catalog-filter .catalog-inputs select{padding-right:26px;background-position:right 8px center}
 @media(min-width:1050px){.pro .config .material-options button{flex-direction:row}}
 @media(max-width:680px){.showroom .spin{top:calc(var(--switch) + 108px)}}
 @media(min-width:900px){.timeline{grid-template-columns:repeat(3,1fr)}}
-

@@ -52,9 +52,13 @@
 .scenic-road{padding:clamp(36px,6vw,130px) 5vw;border-radius:13px}
 .scenic-road img{object-position:center 55%}
 .motion.inner:not(.day){background:#111;color:#fff;--muted:#ccc;--ash:#232323;--border:#404040}
-.motion.inner:not(.day) :is(.card,.tech-data,.intro,.selection,.scrolltable,.request,.callout,.timeline,.lines,.owners a,.empty,.form-area,.detail,.crumbs){color:#111;--ink:#111;--muted:#565656;--ash:#f4f4f4;--border:#ddd;background:white}
-.motion.inner:not(.day) :is(.intro,.selection,.tech-data,.empty,.request,.detail){padding:clamp(16px,2vw,32px);border-radius:10px}
-.motion.inner:not(.day) .crumbs{background:none;color:#eee}
+.motion.inner:not(.day) :is(.card,.tech-data,.scrolltable,.request,.callout,.support>div,.owners a,.empty,.detail){color:#111;--ink:#111;--muted:#565656;--ash:#f4f4f4;--border:#ddd;background:white}
+.motion.inner:not(.day) :is(.tech-data,.empty,.request,.detail){padding:clamp(16px,2vw,32px);border-radius:10px}
+.motion.inner:not(.day) .crumbs{color:#eee}
+.motion.inner:not(.day) .catalog-filter .kind-filter{padding:4px;border-radius:var(--radius)}
+.motion.inner:not(.day) #draft .outline{color:white}
+.motion.inner:not(.day) .tech-title a{color:#161616}
+.motion.inner:not(.day) .timeline strong{color:var(--orange)}
 .motion.inner:not(.day) :is(input,textarea,select){color:#111}
 .motion.inner:not(.day) .catalog-filter .kind-filter{color:#111;background:white}
 .motion.inner:not(.day) .catalog-layout .section-top .btn{background:var(--red)}

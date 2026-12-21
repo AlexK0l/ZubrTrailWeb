@@ -15,8 +15,10 @@ try{
  const measure=async tag=>{
   const dims=await page.evaluate(async()=>{
    await document.fonts.ready;
-   const box=document.querySelector('header .catalog-link').getBoundingClientRect();
    const logo=document.querySelector('header .brand img');
+   // The theme switch swaps the SVG in the same frame as the click.
+   await logo.decode();
+   const box=document.querySelector('header .catalog-link').getBoundingClientRect();
    return [innerWidth,document.documentElement.scrollWidth,box.x,box.right,logo.naturalWidth,box.height];
   });
   const [width,content,left,right,logo,height]=dims;
@@ -64,7 +66,10 @@ try{
      await page.locator('#theme').click();
      assert.ok(await page.locator('body.day').count());
      await measure('motion/day');
+     assert.equal(await page.locator('header .brand img').getAttribute('src'),'assets/logo.svg');
      await page.locator('#theme').click();
+     await measure('motion/night');
+     assert.equal(await page.locator('header .brand img').getAttribute('src'),'assets/logo-outline.svg');
     }
     if(v==='podium'&&name==='index'){
      await page.locator('#deck-group').selectOption('3');
