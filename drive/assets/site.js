@@ -1,8 +1,8 @@
 'use strict';
-const modelIds=["sat500","sat150","sat183","sat545","sat330","sat47k","sat510","sat135v","sat133"];
+const modelIds=["sat500","sat150","sat173","sat545","sat700","sat47k","sat510","sat133","sat500-3","sat500-4","sat510-offset","sat515","sat118-grain","sat118","sat545-3","sat150-4","sat197","sat197-2","sat600","tps6","tps6-01","tt1s"];
 // Also bundled into each version as a classic script, including for file://.
 function normalize(value){
-  return value.toLowerCase().replace(/ё/g,'е').replace(/[сатк]/g,c=>({'с':'s','а':'a','т':'t','к':'k'})[c]).replace(/[\s-]+/g,'');
+  return value.toLowerCase().replace(/ё/g,'е').replace(/[саткп]/g,c=>({'с':'s','а':'a','т':'t','к':'k','п':'p'})[c]).replace(/[\s-]+/g,'');
 }
 function matches(item,cargo,text,kind=''){
   return (!kind || item.kind===kind) && (!cargo || item.cargo===cargo) && normalize(item.terms).includes(normalize(text));
@@ -12,7 +12,7 @@ function selectedModels(list,known){
 }
 function pick(item,cargo,unload){
   if(item.cargo!==cargo) return false;
-  return cargo!=='0'|| !unload || item.model===(unload==='side'?'sat510':'sat500');
+  return cargo!=='0'|| !unload || item[unload]==='true';
 }
 function goodContact(value){
   const v=value.trim();
@@ -94,13 +94,13 @@ function comparisons(){
     buttons.forEach(btn=>{
       const selected=active.includes(btn.dataset.compare);
       btn.setAttribute('aria-pressed',String(selected));
-      const id=btn.dataset.compare.toUpperCase().replace(/^SAT135V$/,'SAT135В').replace(/^SAT47K$/,'SAT47К');
+      const id=btn.dataset.label;
       btn.setAttribute('aria-label',(selected?'Убрать из сравнения ':'Добавить к сравнению ')+id);
       btn.querySelector('span').textContent=here?id:selected?'В сравнении':'К сравнению';
     });
     all('a[href]').forEach(a=>{
       const raw=a.getAttribute('href');
-      if(!/^[a-z0-9]+\.html(?:[?#]|$)/.test(raw))return;
+      if(!/^[a-z0-9-]+\.html(?:[?#]|$)/.test(raw))return;
       const to=new URL(raw,location.href);
       if(to.searchParams.has('ids') && !a.dataset.dynamic)return;
       if(to.pathname.endsWith('/compare.html')){
@@ -240,5 +240,44 @@ if(form){
       catch{output.focus();output.select();notify('Скопируйте выделенный текст')}
     };
   };
+}
+
+const gallery=document.querySelector('.equipment-gallery');
+if(gallery){
+ const thumbs=all('[data-frame]'), main=$('.photo-view img'), view=$('.full-photo');
+ const expanded=view.querySelector('img');
+ let current=0;
+ function chooseFrame(n){
+  current=(n+thumbs.length)%thumbs.length;
+  const count=(current+1)+' / '+thumbs.length;
+  main.src=thumbs[current].querySelector('img').src;
+  expanded.src=main.src;
+  $('.photo-count').textContent=count;
+  view.querySelector('div span').textContent=count;
+  thumbs.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===current)));
+  const strip=thumbs[current].parentElement;
+  strip.scrollLeft+=thumbs[current].getBoundingClientRect().left-strip.getBoundingClientRect().left-(strip.clientWidth-thumbs[current].clientWidth)/2;
+ }
+ thumbs.forEach((b,i)=>b.onclick=()=>chooseFrame(i));
+ $('.photo-view').onclick=()=>{chooseFrame(current);view.showModal()};
+ view.querySelector('.dismiss').onclick=()=>view.close();
+ view.querySelector('.rewind').onclick=()=>chooseFrame(current-1);
+ view.querySelector('.advance').onclick=()=>chooseFrame(current+1);
+ view.onclick=e=>{if(e.target===view)view.close()};
+ gallery.onkeydown=e=>{
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+   e.preventDefault();
+   chooseFrame(current+(e.key==='ArrowRight'?1:-1));
+   if(e.target.matches('[data-frame]'))thumbs[current].focus({preventScroll:true});
+  }
+ };
+ for(const elem of [view,main]){
+  let start;
+  elem.addEventListener('touchstart',e=>start=e.touches[0].clientX,{passive:true});
+  elem.addEventListener('touchend',e=>{
+   const dx=e.changedTouches[0].clientX-start;
+   if(Math.abs(dx)>50)chooseFrame(current+(dx<0?1:-1));
+  },{passive:true});
+ }
 }
 
