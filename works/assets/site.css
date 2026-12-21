@@ -382,7 +382,7 @@ td .btn{font-size:.94rem;padding:10px 15px}
 .modes [aria-pressed=true]{background:white;color:var(--ink)}
 .previews{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gap)}
 .concept{isolation:isolate;position:relative;background:#212225;display:flex;flex-direction:column;border-radius:9px;overflow:hidden}
-.sample{position:relative;overflow:hidden;width:100%;aspect-ratio:1440/932;background:#1b1b1b}
+.sample{position:relative;overflow:hidden;width:100%;aspect-ratio:1440/932;background:#fff}
 .sample iframe{border:0;pointer-events:none;position:absolute;inset:0 auto auto 0;transform-origin:top left;width:1440px;height:932px}
 .specimen{padding:clamp(22px,2.1vw,39px);flex:1;display:flex;flex-direction:column;align-items:flex-start}
 .specimen h2{font-size:clamp(2rem,2.7vw,3.6rem)}
