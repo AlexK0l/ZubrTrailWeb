@@ -376,16 +376,20 @@ td .btn{font-size:.94rem;padding:10px 15px}
 .gallery-top{padding:26px 0;border-bottom:1px solid #ffffff30;color:#b9babc}
 .gallery-top .brand{color:white}
 .gallery-intro{margin:clamp(34px,3.8vw,60px) 0}
-.gallery h1{font-size:clamp(2.6rem,4.2vw,5.5rem)}
+.gallery h1{font-size:clamp(2.35rem,3.9vw,5.2rem)}
 .modes{padding:4px;background:#242527;border-radius:8px;gap:4px}
 .modes button{padding:10px 17px;color:#c5c6c7;border-radius:5px;font-weight:700;font-size:.92rem}
 .modes [aria-pressed=true]{background:white;color:var(--ink)}
 .previews{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gap)}
 .concept{isolation:isolate;position:relative;background:#212225;display:flex;flex-direction:column;border-radius:9px;overflow:hidden}
-.sample{position:relative;overflow:hidden;width:100%;aspect-ratio:1440/932;background:#fff}
+.sample{position:relative;overflow:hidden;width:100%;aspect-ratio:1440/932;background:#fff;flex:none}
 .sample iframe{border:0;pointer-events:none;position:absolute;inset:0 auto auto 0;transform-origin:top left;width:1440px;height:932px}
 .specimen{padding:clamp(22px,2.1vw,39px);flex:1;display:flex;flex-direction:column;align-items:flex-start}
-.specimen h2{font-size:clamp(2rem,2.7vw,3.6rem)}
+.specimen h2{font-size:clamp(1.95rem,2.55vw,3.5rem)}
+.variant-number{display:block;color:#ff8942;font-weight:700;font-size:.86rem;letter-spacing:.065em;margin-bottom:8px;text-transform:uppercase}
+.gallery .previous{font-size:clamp(2rem,3.4vw,4rem);margin:65px 0 32px}
+.gallery .modes{flex:none}
+.gallery-intro{gap:25px}
 .specimen a:after{content:'';position:absolute;inset:0;z-index:2}
 .concept:focus-within{outline:3px solid var(--orange);outline-offset:3px}
 .specimen p{color:#d8d9da;margin:15px 0 24px;max-width:410px}
