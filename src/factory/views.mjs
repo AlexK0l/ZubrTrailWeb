@@ -17,7 +17,9 @@ function frame(v,file){
  const {top,bottom}=works.shell(file);
  const links=shortcuts[v].map(([label,id])=>`<a href="${path(id)}">${label}</a>`).join('');
  const custom=`<div class="shortcuts">${links}</div>${v==='mosaic'?phone:''}`;
- const contact=v==='bureau'?action('Связаться','contacts.html','red','call'):v==='podium'?action('Запросить КП','request.html?topic=0'):'';
+ const current=file==='index.html'?products[0]:products.find(m=>page(m)===file);
+ const quote='request.html?topic=0'+(current?'&amp;model='+slug(current):'');
+ const contact=v==='bureau'?action('Связаться','contacts.html','red','call'):v==='podium'?action('Запросить КП',quote):'';
  return {base:'works edition ',top:top.replace('<nav id="nav"',custom+'<nav id="nav"').replace(/<a class="reach"[^]*?<\/a>/,m=>contact||m),
  bottom:file==='index.html'?'<div id="notice" role="status"></div>':bottom};
 }

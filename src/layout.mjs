@@ -58,9 +58,9 @@ export function html(v,file,title,content,shell,description='Прицепы и �
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${title} — ZubrTrail</title><meta name="description" content="${description}">
 <link rel="icon" href="assets/bison.svg">
-<link rel="stylesheet" href="assets/site.css?v=2">
+<link rel="stylesheet" href="assets/site.css?v=${frame.base?3:2}">
 ${home&&v!=='works'&&variants[v][2]?`<link rel="preload" as="image" href="assets/img/${variants[v][2]}.webp">`:''}
-<script src="assets/site.js?v=2" defer></script></head>
+<script src="assets/site.js?v=${frame.base?3:2}" defer></script></head>
 <body class="${frame.base||''}${v} ${home?'home':'inner'}" data-version="${v}">${frame.top}
 <main id="content">${content}</main>${frame.bottom}</body></html>`;
 }

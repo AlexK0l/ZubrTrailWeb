@@ -13,7 +13,7 @@
 .folio-photos figcaption{font-size:clamp(1rem,1.35vw,1.7rem);font-weight:bold;padding:var(--gutter);max-width:90%}
 .folio-pages{padding:calc(var(--bar) + 35px) var(--gutter) var(--gutter);display:flex;flex-direction:column;justify-content:center;min-width:0}
 .folio-pages h1{color:#bababc;margin-bottom:clamp(16px,2.4vh,36px)}
-.folio-line{display:flex;align-items:center;justify-content:space-between;font:700 clamp(2.4rem,min(5.4vw,8.2vh),10rem)/1.1 Oswald,sans-serif;letter-spacing:-.03em;text-transform:uppercase;transition:color .25s,padding .25s;border-top:1px solid #fff3;padding-block:clamp(13px,1.8vh,25px)}
+.folio-line{display:flex;align-items:center;justify-content:space-between;font:700 clamp(2.4rem,min(5.4vw,7.7vh),10rem)/1.1 Oswald,sans-serif;letter-spacing:-.03em;text-transform:uppercase;transition:color .25s,padding .25s;border-top:1px solid #fff3;padding-block:clamp(11px,1.52vh,25px)}
 .folio-line:last-child{border-bottom:1px solid #fff3}
 .folio-line .icon{width:clamp(27px,2.4vw,52px);height:auto;stroke-width:1.55;transition:transform .35s}
 .folio-line.shown{color:#ff343a;padding-left:1.4vw}

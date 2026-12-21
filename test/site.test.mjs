@@ -150,3 +150,9 @@ test('Публикация охватывает все восемь незави
     for(const v of Object.keys(variants))assert.ok(line.includes(' '+v),v);
   }
 });
+
+test('Подиум передаёт модель в ссылку запроса КП',()=>{
+  const header=file=>read(join(root,'podium',file)).split('</header>')[0];
+  assert.ok(header('index.html').includes('request.html?topic=0&amp;model=sat500'));
+  for(const m of products)assert.ok(header(page(m)).includes('request.html?topic=0&amp;model='+slug(m)));
+});

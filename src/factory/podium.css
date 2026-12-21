@@ -8,7 +8,7 @@
 .model-switch [aria-pressed=true]{background:#141415;color:white}
 .model-switch button:hover{color:#f65425}
 .showroom .exhibit{position:relative;isolation:isolate;display:grid;place-items:center;min-height:max(420px,calc(100svh - var(--switch) - var(--bar) - var(--base-h)));overflow:hidden}
-.showroom .exhibit h2{position:absolute;top:3%;z-index:-1;color:#e01620;font:700 min(20vw,max(139px,24vh))/.99 Inter,sans-serif;letter-spacing:-.095em;padding-right:.09em}
+.showroom .exhibit h2{position:absolute;top:3%;z-index:-1;color:#e01620;font:700 min(20vw,max(139px,24vh))/.99 Inter,sans-serif;letter-spacing:-.052em;padding-right:.052em}
 .showroom .exhibit .art{position:absolute;margin:0;width:min(57vw,max(490px,83vh));top:59%;transform:translateY(-46%);animation:glide .47s ease}
 @keyframes glide{from{transform:translate(5%,-46%);opacity:.2}to{transform:translate(0,-46%);opacity:1}}
 [data-deck="sat500"] .art{clip-path:polygon(0 37%,76% 13%,100% 21%,100% 100%,0 100%)}
@@ -34,16 +34,16 @@
 .podium .assort-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 2vw}
 .podium .assort-list article{border:1px solid #e8e8e8;padding:2vw 3vw}
 .podium .assort-list article>a{display:flex;flex-direction:column-reverse}
-.podium .assort-list h2{color:var(--red);font:700 clamp(2.6rem,5vw,7.5rem)/1 Inter,sans-serif;letter-spacing:-.09em}
+.podium .assort-list h2{color:var(--red);font:700 clamp(2.6rem,5vw,7.5rem)/1 Inter,sans-serif;letter-spacing:-.052em}
 .podium .assort-list .art{width:min(90%,560px);margin:0 auto}
 .podium .dossier{display:flex;flex-direction:column;text-align:center;padding-top:30px}
 .podium .dossier .identity{display:grid;justify-items:center;position:relative}
-.podium .dossier .identity h1{margin:18px 0 0;font:700 clamp(5rem,12vw,14rem)/1 Inter,sans-serif;letter-spacing:-.08em}
+.podium .dossier .identity h1{margin:18px 0 0;font:700 clamp(5rem,12vw,14rem)/1 Inter,sans-serif;letter-spacing:-.052em}
 .podium .machine-plate .art{max-width:min(65vw,670px);margin-block:-30px}
 .podium .dossier .specs{text-align:left}
 @media(max-width:1000px){
  .model-switch{gap:6px}
- .showroom .exhibit h2{font-size:min(25vw,26vh);top:10%}
+ .showroom .exhibit h2{font-size:min(23vw,25vh);top:10%}
  .showroom .exhibit .art{width:min(74vw,92vh)}
  .stand{gap:2vw}
  .stand .specs dt{font-size:.84rem}
@@ -59,7 +59,7 @@
  .showroom{--switch:66px;--base-h:248px}
  .model-switch button{font-size:.92rem;padding:7px 14px;min-height:39px}
  .showroom .exhibit{min-height:max(308px,calc(100svh - var(--switch) - var(--bar) - var(--base-h)))}
- .showroom .exhibit h2{font-size:27vw;top:calc(50% - 35vw)}
+ .showroom .exhibit h2{font-size:24.6vw;top:calc(50% - 35vw)}
  .showroom .exhibit .art{width:97vw;top:56%}
  .stand{grid-template-columns:1fr;gap:16px;padding:22px 5vw;min-height:var(--base-h)}
  .stand .specs{gap:15px}
