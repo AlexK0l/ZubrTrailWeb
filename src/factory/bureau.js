@@ -4,6 +4,7 @@ if($('.drawing-board')){
   connectKeys(grains,i=>{
     switchView(grains,all('[data-drawing]'),i);
     sets.forEach((s,n)=>s.hidden=n!==i);
+    all('[data-proof]').forEach((a,n)=>a.hidden=n!==i);
   });
   connectKeys(pins,i=>{
     for(const set of sets)switchView(pins,[...set.querySelectorAll('[data-callout]')],i);

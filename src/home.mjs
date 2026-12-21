@@ -1,26 +1,25 @@
 import {plantImage,production} from './production.mjs';
 import {picture} from './equipment.mjs';
-import {products, variants, scenarios, page} from './data.mjs';
+import {products, allVariants as variants, scenarios, types, page} from './data.mjs';
 import {action, brand, cargos, grid, heading, icon, label, ownerLinks} from './layout.mjs';
 
 function drive(){
- return `<section class="cinema" aria-label="Техника в работе" aria-roledescription="Карусель">
- <div aria-live="polite">${scenarios.map(([name,title,copy,img],i)=>`
+ return `<section class="routes" aria-label="Техника в работе" aria-roledescription="Карусель">
+ <div aria-live="polite">${scenarios.map(([name,title,copy],i)=>`
  <article data-slide ${i?'hidden':''}>
- <img class="backdrop" alt="" src="${picture(products[i],i===1?8:0)}" ${i?'loading="lazy"':'fetchpriority="high"'}>
- <div class="wrap story">
- ${label('ZubrTrail &nbsp; / &nbsp; Сделано в Беларуси')}
+ <div class="route-copy">${label('0'+(i+1)+' &nbsp; / &nbsp; '+name)}
  <h${i?2:1}>${title}</h${i?2:1}>
  <p>${copy}</p>
- <div class="actions">${action('Каталог техники','catalog.html','red','grid')}${action('Подобрать по грузу','select.html','glass')}</div>
- </div>
- <div class="caption"><a href="${page(products[i])}"><strong>${products[i].id}</strong> ${products[i].name} ${icon('plus')}</a></div>
- </article>`).join('')}</div>
- <div class="wrap film-controls">
- <button class="square" data-move="-1" aria-label="Предыдущий сюжет">${icon('prev')}</button>
- <button class="square" data-move="1" aria-label="Следующий сюжет">${icon('next')}</button>
- <div class="markers">${scenarios.map(([name],i)=>`<button data-index="${i}" aria-label="${name}" aria-pressed="${!i}"></button>`).join('')}</div>
- </div></section>
+ <div class="actions">${action('Смотреть модели','catalog.html?cargo='+products[i].cargo,'red','grid')}${action('Подбор','select.html','glass')}</div></div>
+ <a href="${page(products[i])}" class="route-photo"><img alt="${products[i].name}" src="${picture(products[i],i===1?8:0)}" ${i?'loading="lazy"':'fetchpriority="high"'}>
+ <b>${products[i].id} ${icon('plus')}</b></a></article>`).join('')}</div>
+ <div class="route-controls"><button class="square" data-move="-1" aria-label="Предыдущий сюжет">${icon('prev')}</button>
+ ${scenarios.map(([name],i)=>`<button data-index="${i}" aria-label="${name}" aria-pressed="${!i}">0${i+1}</button>`).join('')}
+ <button class="square" data-move="1" aria-label="Следующий сюжет">${icon('next')}</button></div></section>
+ <div class="fast-track"><form class="wrap" action="catalog.html"><b>Найти технику</b>
+ <input type="search" name="q" placeholder="Например, ZubrTrail 510" aria-label="Модель">
+ <select name="cargo" aria-label="Груз"><option value="">Все грузы</option>${types.map((s,i)=>`<option value="${i}">${s}</option>`).join('')}</select>
+ <button class="btn black">${icon('search')}Найти</button></form></div>
  <section class="wrap section">${heading('Что перевозите?','Другой груз','request.html?topic=1')}${cargos()}</section>
  <section class="pale"><div class="wrap section">${heading('Модельный ряд','Все модели')}${grid(products.slice(0,3))}</div></section>
  <section class="plant-split"><img loading="lazy" src="${plantImage('plant')}" alt="${production.plant.alt}"><div>${label('Бобруйск, Беларусь')}<h2>Завод «Спецавтотехника»</h2><p>Проектируем и выпускаем технику для сельского хозяйства, строительства и промышленности. Подбираем кузов и шасси под ваш груз и тягач.</p>${action('О производстве','about.html')}</div></section>
@@ -40,16 +39,16 @@ export function gallery(){
  return `<!doctype html><html lang="ru"><head>
  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
  <title>ZubrTrail — варианты сайта</title><link rel="icon" href="drive/assets/favicon.svg">
- <link rel="stylesheet" href="drive/assets/site.css?v=10"></head>
+ <link rel="stylesheet" href="drive/assets/site.css?v=12"></head>
  <body class="gallery"><main class="wrap">
  <div class="gallery-top">${brand.replace('assets/','drive/assets/')}<span>Дизайн сайта &nbsp; / &nbsp; 2026</span></div>
- <div class="gallery-intro"><h1>Завод и пять новых версий</h1>
+ <div class="gallery-intro"><h1>12 вариантов ZubrTrail</h1>
  <div class="modes" role="group" aria-label="Размер предпросмотра">
  <button data-screen="desktop" aria-pressed="true">Компьютер</button>
  <button data-screen="mobile" aria-pressed="false">Смартфон</button></div></div>
- <div class="previews">${entries(ids.slice(2))}</div>
- <h2 class="previous">Первые два варианта</h2>
- <div class="previews">${entries(ids.slice(0,2))}</div>
+ <div class="previews">${entries(ids.slice(8))}</div>
+ <h2 class="previous">Обновлённые варианты 1–8</h2>
+ <div class="previews">${entries(ids.slice(0,8))}</div>
  <script>
  const canvases=document.querySelectorAll('.sample');
  function sizePreviews(){

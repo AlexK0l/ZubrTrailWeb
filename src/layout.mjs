@@ -61,9 +61,9 @@ export function html(v,file,title,content,shell,description='Прицепы и �
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${title} — ZubrTrail</title><meta name="description" content="${description}">
 <link rel="icon" href="assets/favicon.svg">
-<link rel="stylesheet" href="assets/site.css?v=11">
+<link rel="stylesheet" href="assets/site.css?v=12">
 ${home&&v==='mosaic'&&variants[v][2]?`<link rel="preload" as="image" href="${plantImage(variants[v][2])}">`:''}
-<script src="assets/site.js?v=11" defer></script></head>
+<script src="assets/site.js?v=12" defer></script></head>
 <body class="${frame.base||''}${v} ${home?'home':'inner'}" data-version="${v}">${['pro','bureau','podium'].includes(v)?frame.top.replace('assets/logo-outline.svg','assets/logo.svg'):frame.top}
 <main id="content">${content}</main>${frame.bottom}</body></html>`;
 }
@@ -77,7 +77,7 @@ export function params(m,count=4){
  return `<dl class="specs">${Object.entries(m.params).slice(0,count).map(([key,val])=>`<div><dt>${key}</dt><dd>${val}</dd></div>`).join('')}</dl>`;
 }
 export function card(m,extended=false){
- return `<article class="card" data-model="${slug(m)}" data-cargo="${m.cargo}" data-side="${m.side}" data-rear="${m.rear}" data-kind="${m.kind}" data-terms="${m.id} ${m.name} ${types[m.cargo]} ${m.category} ${m.tags} ${Object.values(m.params).join(' ')}">
+ return `<article class="card" data-model="${slug(m)}" data-axis="${m.specs['Количество осей, шт']||''}" data-cargo="${m.cargo}" data-side="${m.side}" data-rear="${m.rear}" data-kind="${m.kind}" data-terms="${m.id} ${m.name} ${types[m.cargo]} ${m.category} ${m.tags} ${Object.values(m.params).join(' ')}">
  <a class="card-link" href="${page(m)}">${art(m)}<h3>${m.id}</h3><p>${m.name}</p></a>
  ${extended?'<p class="use">'+m.about+'</p>':''}
  ${params(m,extended?4:2)}

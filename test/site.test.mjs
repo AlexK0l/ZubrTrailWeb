@@ -4,10 +4,11 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join, resolve, dirname } from 'node:path';
 import { Script } from 'node:vm';
-import { variants, products, types, topics, slug, page } from '../src/data.mjs';
+import { variants as classic, allVariants, interactive, products, types, topics, slug, page } from '../src/data.mjs';
 import logic from '../src/logic.js';
 import {production,plantImage} from '../src/production.mjs';
 
+const variants={...classic,motion:allVariants.motion};
 const root=fileURLToPath(new URL('../dist/',import.meta.url));
 const read=f=>readFileSync(f,'utf8');
 const models=products.map(m=>({model:slug(m),kind:m.kind,side:String(m.side),rear:String(m.rear),cargo:String(m.cargo),terms:[m.id,m.name,types[m.cargo],m.tags].join(' ')}));
@@ -57,10 +58,10 @@ function checkLinks(file,base){
   if(u.searchParams.has('model'))assert.ok(known.includes(u.searchParams.get('model')),raw);
  }
 }
-test('Страница выбора открывает восемь версий',()=>{
+test('Страница выбора открывает двенадцать версий',()=>{
  const f=join(root,'index.html');
  checkLinks(f,root);
- for(const v of Object.keys(variants))assert.ok(read(f).includes(v+'/index.html'));
+ for(const v of Object.keys(allVariants))assert.ok(read(f).includes(v+'/index.html'));
 });
 for(const v of Object.keys(variants)){
  const dir=join(root,v);
@@ -97,7 +98,7 @@ test('У главных разные маршруты и навигация',()=
  assert.equal((film.match(/data-slide/g)||[]).length,3);
  assert.match(film,/class="cargos"/);
  assert.match(desk,/class="rail"/);
- assert.equal((desk.match(/data-machine="/g)||[]).length,products.filter(m=>m.kind==='semi').length);
+ assert.equal((desk.match(/data-machine="/g)||[]).length,products.length);
  assert.equal((desk.match(/data-material="/g)||[]).length,types.length);
  assert.equal((factory.match(/class="chapter"/g)||[]).length,3);
  for(const text of [desk,factory])assert.doesNotMatch(text,/class="(?:top|foot-grid|cinema|card|owners)"/);
@@ -111,9 +112,9 @@ test('Вариантам соответствуют три способа про
  assert.equal((order.match(/<section data-stage/g)||[]).length,3);
  for(const field of ['load','truck','unload','topic','model','note','person','contact'])assert.match(order,new RegExp('name="'+field+'"'));
 });
-test('Галерея содержит все восемь страниц и два режима',()=>{
+test('Галерея содержит все двенадцать страниц и два режима',()=>{
  const index=read(join(root,'index.html'));
- assert.equal((index.match(/<iframe /g)||[]).length,8);
+ assert.equal((index.match(/<iframe /g)||[]).length,12);
  for(const screen of ['desktop','mobile'])assert.ok(index.includes('data-screen="'+screen+'"'));
  new Script(index.split('<script>')[1].split('</script>')[0]);
 });
@@ -121,7 +122,7 @@ test('Галерея содержит все восемь страниц и дв
 
 const additions=['panorama','bureau','mosaic','indexer','podium'];
 test('Пять новых композиций наследуют заказ и навигацию «Завода»',()=>{
-  const counts=[[/<button [^>]+data-scene>/g,4],[/class="pin"/g,4],[/class="tile"/g,5],[/class="folio-line/g,6],[/data-unit="/g,products.length]];
+  const counts=[[/<button [^>]+data-scene>/g,4],[/class="pin"/g,4],[/class="tile"/g,5],[/class="folio-line/g,7],[/data-unit="/g,products.length]];
   for(const [i,v] of additions.entries()){
     const home=read(join(root,v,'index.html')), [selector,count]=counts[i];
     assert.equal((home.match(selector)||[]).length,count,v);
@@ -134,8 +135,8 @@ test('Пять новых композиций наследуют заказ и 
 test('Вариант 3 и его продолжения стоят рядом. Нумерация сохранена',()=>{
   const gallery=read(join(root,'index.html'));
   const keys=[...gallery.matchAll(/<iframe [^>]*src="(\w+)\/index.html"/g)].map(m=>m[1]);
-  assert.deepEqual(keys,['works',...additions,'drive','pro']);
-  assert.deepEqual([...gallery.matchAll(/Вариант (\d+)/g)].map(m=>m[1]),['3','4','5','6','7','8','1','2']);
+  assert.deepEqual(keys,['cargo','fleet','passport','motion','drive','pro','works',...additions]);
+  assert.deepEqual([...gallery.matchAll(/Вариант (\d+)/g)].map(m=>m[1]),['9','10','11','12','1','2','3','4','5','6','7','8']);
 });
 test('Схема, карточки моделей и витрина используют одни параметры',()=>{
   for(const m of products){
@@ -149,11 +150,11 @@ test('Схема, карточки моделей и витрина исполь
     }
   }
 });
-test('Публикация охватывает все восемь независимых сайтов',()=>{
+test('Публикация охватывает все двенадцать независимых сайтов',()=>{
   const workflow=read(join(root,'../.github/workflows/pages.yml'));
   for(const prefix of ['for variant in','git add -- .nojekyll','for section in']){
     const line=workflow.split('\n').find(line=>line.includes(prefix));
-    for(const v of Object.keys(variants))assert.ok(line.includes(' '+v),v);
+    for(const v of Object.keys(allVariants))assert.ok(line.includes(' '+v),v);
   }
 });
 
@@ -228,7 +229,7 @@ test('Полная выгрузка завода и фотографии во в
  }
 });
 
-test('Архив завода во всех восьми версиях и локальные копии оригиналов',()=>{
+test('Архив завода на страницах о производстве и локальные копии оригиналов',()=>{
  const used=new Set();
  const files=Object.values(production).map(p=>p.file);
  assert.equal(new Set(files).size,6);
@@ -240,7 +241,7 @@ test('Архив завода во всех восьми версиях и ло�
   const about=read(join(dir,'about.html'));
   assert.ok(about.includes(plantImage('assembly'))&&about.includes(production.assembly.alt),v);
   const html=readdirSync(dir).filter(p=>p.endsWith('.html')).map(p=>read(join(dir,p))).join('\n');
-  const present=readdirSync(join(dir,'assets/img'));
+  const present=readdirSync(join(dir,'assets/img')).filter(name=>name.startsWith('hd-'));
   assert.ok(about.includes('восстановлены с помощью ИИ'));
   assert.deepEqual(present.sort(),files.map(file=>'hd-'+file).filter(file=>html.includes('assets/img/'+file)).sort());
   for(const file of present){
@@ -255,33 +256,50 @@ test('Архив завода во всех восьми версиях и ло�
  assert.deepEqual([...used].sort(),files.sort());
 });
 
-import {closeups,placements} from '../src/brand/placements.mjs';
-import {mockName} from '../src/brand/plates.mjs';
-test('Макеты маркировки привязаны к правильным обложкам и исходным файлам',()=>{
- const photos=join(root,'photos');
- const previews=[...Object.keys(closeups),...Object.keys(placements)];
- assert.equal(new Set(previews).size,69);
- assert.deepEqual(readdirSync(join(photos,'zubr')).sort(),previews.map(mockName).sort());
- for(const file of previews){
-  assert.ok(existsSync(join(photos,file)));
-  if(!placements[file])continue;
-  const [w,h,...marks]=placements[file];
-  const svg=read(join(photos,'zubr',mockName(file)));
-  assert.ok(svg.includes(readFileSync(join(photos,file)).toString('base64')));
-  for(const [id,x,y,x2,y2,dx,dy] of marks){
-   if(id)assert.ok(products.some(m=>m.id==='ZubrTrail '+id),String(id));
-   for(const [a,b] of [[x,y],[x2,y2],[x+dx,y+dy],[x2+dx,y2+dy]])assert.ok(a>=0&&a<=w&&b>=0&&b<=h,file);
-  }
+import {closeups,mockName} from '../src/brand/plates.mjs';
+import {picture} from '../src/equipment.mjs';
+
+test('Только пять согласованных крупных планов. Остальные кадры исходные',()=>{
+ const previews=['500.webp','510.webp','515.webp','545-detail.webp','545.webp'];
+ assert.deepEqual(Object.values(closeups).sort(),previews);
+ assert.deepEqual(readdirSync(join(root,'photos/zubr')).sort(),previews);
+ for(const file of readdirSync(join(root,'../src/photos'))){
+  assert.ok(readFileSync(join(root,'photos',file)).equals(readFileSync(join(root,'../src/photos',file))),file);
  }
  for(const m of products){
-  const cover=m.photos[0].split('/').at(-1);
-  assert.ok(mockName(cover),m.id);
-  if(placements[cover])assert.ok(placements[cover].slice(2).some(([code])=>'ZubrTrail '+code===m.id),m.id);
+  const frames=m.photos.map(url=>{
+   const name=url.split('/').at(-1);
+   const preview=mockName(name);
+   return ['../photos/'+(preview?'zubr/'+preview:name),'../photos/'+name];
+  });
   for(const v of Object.keys(variants)){
-   const pageHtml=read(join(root,v,m.key+'.html'));
-   assert.ok(pageHtml.includes('src="../photos/zubr/'+mockName(cover)+'"'),v+'/'+m.id);
-   assert.ok(pageHtml.includes('data-original="../photos/'+cover+'"'));
-   assert.ok(pageHtml.includes('Заводское фото'));
+   const content=read(join(root,v,page(m)));
+   const shown=[...content.matchAll(/<img src="([^"]+)" data-original="([^"]+)"/g)].map(match=>match.slice(1));
+   assert.deepEqual(shown,frames,v+' '+m.key);
   }
+ }
+});
+test('Три интерактивных сайта используют те же данные и реальные кадры',()=>{
+ for(const v of Object.keys(interactive)){
+  const dir=join(root,v),js=read(join(dir,'assets/site.js'));
+  new Script(js);
+  const items=JSON.parse(js.split('const items=')[1].split(',goods=')[0]);
+  assert.equal(items.length,products.length);
+  for(const m of products){
+   assert.ok(read(join(dir,page(m))).includes('data-page="'+m.key+'"'));
+   assert.deepEqual(items[m.n].specs,m.specs);
+   assert.deepEqual(items[m.n].pics,m.photos.map((_,i)=>[picture(m,i),picture(m,i,true)===picture(m,i)?null:picture(m,i,true)]));
+  }
+  assert.ok(read(join(dir,'catalog.html')).includes('data-page="catalog"'));
+  for(const name of ['cargo','hd-welding','hd-cutting','hd-assembly'])assert.ok(existsSync(join(dir,'assets/img/'+name+'.webp')));
+  assert.doesNotMatch(js,/media\/|function analysis/);
+ }
+});
+test('Общий оранжевый акцент и ссылки на каталоги',()=>{
+ for(const v of Object.keys(allVariants)){
+  const css=read(join(root,v,'assets/site.css'));
+  assert.ok(css.includes('--orange:#FFAB00;'));
+  assert.doesNotMatch(css,/#(?:ff781d|ff8426|ff8942|f87420|ff711f|f65425|ffa959|ee7b17)/i);
+  assert.ok(read(join(root,'index.html')).includes('href="'+v+'/catalog.html"'));
  }
 });

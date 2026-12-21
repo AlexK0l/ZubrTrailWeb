@@ -1,4 +1,5 @@
 import {products, page} from '../data.mjs';
+import {picture} from '../equipment.mjs';
 import {action,icon} from '../layout.mjs';
 
 const repeat=(n,draw)=>Array.from({length:n},(_,i)=>draw(i)).join('');
@@ -40,6 +41,7 @@ export function bureau(){
  <div data-drawing>${draw(false)}</div><div data-drawing hidden>${draw(true)}</div>
  ${callouts.map(([name,x,y],i)=>`<button class="pin" aria-label="${name}" aria-pressed="${!i}" style="left:${x}%;top:${y}%">${icon('plus')}</button>`).join('')}
  </div><div class="plan-note"><span>Вид сбоку</span><span>Схема условная, без масштаба</span></div></div>
+ <aside class="drawing-proof">${[0,6].map(n=>`<a data-proof href="${page(products[n])}" ${n?'hidden':''}><img alt="${products[n].name}" src="${picture(products[n])}"><strong>${products[n].id} ↗</strong><span>${products[n].name}</span></a>`).join('')}</aside>
  <div class="drawing-info" aria-live="polite">
  ${[0,6].map(n=>{
  const m=products[n];

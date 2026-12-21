@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   build:
-    name: Build and test eight variants
+    name: Build and test twelve variants
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -58,23 +58,24 @@ jobs:
         with:
           name: zubrtrail
           path: site
-      - name: Update the eight sites and gallery
+      - name: Update the twelve sites and gallery
         working-directory: published
         run: |
           set -euo pipefail
           test -s ../site/index.html
-          for variant in drive pro works panorama bureau mosaic indexer podium; do
+          for variant in drive pro works panorama bureau mosaic indexer podium cargo fleet passport motion; do
             test -s "../site/$variant/index.html"
             # Checkout and artifact extraction can give same-size revisions the same mtime.
             rsync -r --checksum --delete "../site/$variant/" "$variant/"
             diff -qr "../site/$variant" "$variant"
           done
-          mkdir -p photos
+          mkdir -p photos/zubr
+          rsync -r --checksum --delete ../site/photos/zubr/ photos/zubr/
           rsync -r --checksum ../site/photos/ photos/
           cp ../site/index.html index.html
           touch .nojekyll
           echo "$GITHUB_SHA" > version.txt
-          git add -- .nojekyll version.txt index.html photos drive pro works panorama bureau mosaic indexer podium
+          git add -- .nojekyll version.txt index.html photos drive pro works panorama bureau mosaic indexer podium cargo fleet passport motion
           if ! git diff --cached --quiet; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -87,7 +88,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
-      - name: Verify the deployed revision and all eight sites and their catalogs
+      - name: Verify the deployed revision and all twelve sites and their catalogs
         env:
           SITE_URL: https://alexk0l.github.io/ZubrTrailWeb
         run: |
@@ -102,18 +103,17 @@ jobs:
           cover=$(find site/photos -type f -name '*.webp' | sort | sed -n '1p')
           curl -fsSL --retry 4 --retry-all-errors --max-time 30 "$SITE_URL/${cover#site/}?rev=$GITHUB_SHA" -o "$RUNNER_TEMP/actual-photo"
           cmp "$RUNNER_TEMP/actual-photo" "$cover"
-          preview=$(find site/photos/zubr -type f -name '*.svg' | sort | sed -n '1p')
-          for file in site/photos/zubr/500.webp "$preview"; do
+          for file in site/photos/zubr/*.webp; do
             curl -fsSL --retry 4 --retry-all-errors --max-time 30 "$SITE_URL/${file#site/}?rev=$GITHUB_SHA" -o "$RUNNER_TEMP/preview"
             cmp "$RUNNER_TEMP/preview" "$file"
           done
-          for section in '' drive/ pro/ works/ panorama/ bureau/ mosaic/ indexer/ podium/; do
+          for section in '' drive/ pro/ works/ panorama/ bureau/ mosaic/ indexer/ podium/ cargo/ fleet/ passport/ motion/; do
             page="$SITE_URL/$section"
             curl -fsSL --retry 4 --retry-all-errors --retry-delay 4 --max-time 30 \
               "${page}?rev=$GITHUB_SHA" -o "$RUNNER_TEMP/page.html"
             cmp "$RUNNER_TEMP/page.html" "site/${section}index.html"
             if [[ -n "$section" ]]; then
-              for file in about.html catalog.html sat500.html sat133.html assets/logo.svg assets/logo-outline.svg site/${section}assets/img/*; do
+              for file in about.html catalog.html sat500.html sat133.html assets/logo.svg assets/logo-outline.svg assets/site.js assets/site.css site/${section}assets/img/*; do
                 file="${file#site/${section}}"
                 curl -fsSL --retry 4 --retry-all-errors --retry-delay 4 --max-time 30 \
                   "${page}${file}?rev=$GITHUB_SHA" -o "$RUNNER_TEMP/asset"

@@ -48,7 +48,7 @@ function comparison(){
  return `<div class="wrap section">${intro('Сравнение моделей','Добавьте до трёх моделей. Прочерк означает, что параметр не указан или неприменим.')}
  <div id="compare-list" class="actions">${products.map(compareBtn).join('')}</div>
  <div id="compare-empty" class="empty"><h2>Выберите первую модель</h2><p>Для быстрого старта можно сопоставить два зерновоза по типу разгрузки.</p>${action('Сравнить '+products[0].id+' и '+products[6].id,'compare.html?ids=sat500,sat510')}</div>
- <div id="compare-box" hidden><div class="scrolltable" tabindex="0" role="region" aria-label="Характеристики выбранных моделей">
+ <div id="compare-box" hidden><label class="difference-switch"><input type="checkbox" id="differences">Только различия</label><div class="scrolltable" tabindex="0" role="region" aria-label="Характеристики выбранных моделей">
  <table><tbody><tr><th>Техника</th>${cols(m=>`<a href="${page(m)}">${art(m)}<b>${m.id}</b><p>${m.name}</p></a>`)}</tr>
  ${values.map(key=>`<tr class="row"><th scope="row">${key}</th>${cols(m=>m.specs[key]||'—')}</tr>`).join('')}
  <tr><th>Предложение</th>${cols(m=>action('КП на '+m.id,'request.html?model='+slug(m),'red'))}</tr></tbody></table>
@@ -73,9 +73,10 @@ function lease(){
  <div class="callout"><div><h3>Данные для расчёта</h3><p>Укажите модель, количество единиц, страну, желаемый срок и размер аванса. Условия и график платежей определяет лизинговая компания.</p></div>${action('Выбрать модель','catalog.html','black')}</div></div>`;
 }
 function about(){
- const milestones=[['1946','В Бобруйске открывается авторемонтная мастерская на улице Карла Либкнехта.'],['1960','Мастерская становится заводом нестандартного оборудования. Здесь начинают выпускать специализированную технику для перевозки грузов.'],['1997','Предприятие получает имя «Спецавтотехника». Прицепы и полуприцепы становятся основной продукцией.'],['2026','Завод регистрирует марку ZubrTrail. Зубр в названии напоминает о белорусском происхождении техники.']];
+ const milestones=[['1946','В Бобруйске открывается авторемонтная мастерская на улице Карла Либкнехта.'],['1960','Мастерская становится заводом нестандартного оборудования. Здесь начинают выпускать специализированную технику для перевозки грузов.'],['1997','Предприятие получает имя «Спецавтотехника». Прицепы и полуприцепы становятся основной продукцией.']];
  return `<div class="wrap">${breadcrumbs('О заводе')}</div>
  <section class="plant-split"><img src="${plantImage('assembly')}" alt="${production.assembly.alt}"><div>${label('Бобруйск, Беларусь')}<h1>Завод «Спецавтотехника»</h1><p>Разрабатываем прицепы и полуприцепы для перевозки зерна, леса, строительных грузов и спецтехники. Работаем с типовыми моделями и индивидуальными заданиями.</p>${action('Наши контакты','contacts.html')}${archiveNote}</div></section>
+ <div class="wrap plant-tour">${['wheel','yard'].map(role=>`<figure><img loading="lazy" src="${plantImage(role)}" alt="${production[role].alt}"><figcaption>${production[role].alt}</figcaption></figure>`).join('')}</div>
  <section class="wrap section">${heading('История предприятия')}<div class="timeline">${milestones.map(([y,t])=>`<div><strong>${y}</strong><p>${t}</p></div>`).join('')}</div></section>${endcap()}`;
 }
 function contacts(){

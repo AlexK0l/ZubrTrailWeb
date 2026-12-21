@@ -6,7 +6,7 @@
 .model-switch{position:relative;display:flex;justify-content:flex-start;align-items:center;height:var(--switch);gap:clamp(8px,2vw,40px);padding:0 var(--gutter);overflow:auto;scrollbar-width:none;scroll-behavior:smooth}
 .model-switch button{min-height:44px;font-weight:bold;flex:none;color:#59595b;border-radius:22px;padding:8px 18px;font-size:clamp(.95rem,1.23vw,1.6rem)}
 .model-switch [aria-pressed=true]{background:#141415;color:white}
-.model-switch button:hover{color:#f65425}
+.model-switch button:hover{color:#FFAB00}
 .showroom .exhibit{position:relative;isolation:isolate;display:grid;place-items:center;min-height:max(420px,calc(100svh - var(--switch) - var(--bar) - var(--base-h)));overflow:hidden}
 .showroom .exhibit h2{color:#df151e;font:700 clamp(3rem,7.3vw,8.5rem)/1 Inter,sans-serif;letter-spacing:-.05em;margin:0 0 2vh}
 .showroom .exhibit{align-content:center;padding-block:12px 30px}

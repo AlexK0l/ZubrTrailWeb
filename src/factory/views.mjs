@@ -5,7 +5,7 @@ import {products, types, questions, page, slug} from '../data.mjs';
 import {action, art, compareBtn, icon, params, phone} from '../layout.mjs';
 import {bureau} from './bureau.mjs';
 
-const factoryShots={road:'sat47k',grain:'sat500',hangar:'sat545-3'};
+const factoryShots={road:'sat47k',grain:'sat500',hangar:'sat545-3',wood:'sat150',platform:'sat173',container:'sat700',stone:'sat545',dump:'sat118',harvest:'sat510'};
 const photo=(name,alt='')=>`<img class="shot shot-${name}" src="${factoryShots[name]?picture(products.find(m=>m.key===factoryShots[name])):plantImage(name)}" alt="${alt}">`;
 import {catalogFilters,attributes,emptyResults,kindName} from '../catalog.mjs';
 const shortcuts={
@@ -30,43 +30,42 @@ function option(v,home,catalog,product=works.product){
  return {...works,home,catalog,product,shell:file=>frame(v,file)};
 }
 const scenes=[
- ['hangar','Техника','Серийные модели','Прицепы и<br>полуприцепы','Смотреть каталог','catalog'],
- ['plant','Завод','Бобруйск, Беларусь','Производство<br>техники','История завода','about','frame'],
- ['design','Под заказ','Конструкторское бюро','Индивидуальный<br>заказ','Составить задание','request?topic=1','plant'],
- ['wheel','Сервис','Для владельцев','Сервис и<br>запчасти','Выбрать услугу','service','assembly']
+ ['harvest','Агро','Сельское хозяйство · зерно','С поля<br>на элеватор','Зерновозы','catalog?cargo=0',null,'sat510'],
+ ['stone','Карьер','Строительство · песок и щебень','Из карьера<br>на стройку','Самосвалы','catalog?cargo=1','dump','sat545'],
+ ['wood','Щепа','Лесная отрасль · щепа и опилки','Разгрузка<br>под крышей','Подвижный пол','catalog?cargo=2','frame','sat150'],
+ ['platform','Тралы','Логистика · спецтехника','Перевозка<br>спецтехники','Тралы','catalog?cargo=3','assembly','sat173']
 ];
 function panorama(){
  return `<h1 class="screen-label">Завод прицепной техники ZubrTrail</h1>
  <div class="screen">
- <div class="scenes" aria-live="polite">${scenes.map(([img,,tag,title,cta,id,side],i)=>`<section class="scene${side?' pair':''}" ${i?'hidden':''}>
- ${side?photo(side):''}${photo(img)}<div><p class="kicker">${tag}</p><h2>${title}</h2>${action(cta,path(id))}</div></section>`).join('')}</div>
+ <div class="scenes" aria-live="polite">${scenes.map(([img,,tag,title,cta,id,side,model],i)=>`<section class="scene${side?' pair':''}" ${i?'hidden':''}>
+ ${side?photo(side):''}${photo(img)}<div><p class="kicker">${tag}</p><h2>${title}</h2><div class="actions">${action(cta,path(id))}${action(products.find(m=>m.key===model).id,model+'.html','glass')}</div></div></section>`).join('')}</div>
  <div class="filmstrip" role="group" aria-label="Сюжеты">${scenes.map(([img,title],i)=>`<button aria-pressed="${i===0}" data-scene>${photo(img)}<span>${title}</span></button>`).join('')}</div></div>`;
 }
 const tiles=[
- ['frame','О заводе','Производство','about'],
- ['grain','Каталог','Серийные модели','catalog'],
- ['','Под заказ','Индивидуальное задание','request?topic=1'],
- ['wheel','Сервис','Ремонт и запчасти','service'],
- ['design','Подбор','По типу груза','select']
+ ['assembly','Сервис','Ремонт и гарантия','service'],
+ ['grain','Каталог','Выбор техники','catalog'],
+ ['','Запчасти','Подбор по VIN','request?topic=4'],
+ ['design','Заказ','Индивидуальный проект','request?topic=1'],
+ ['frame','О заводе','Бобруйск, Беларусь','about']
 ];
 function mosaic(){
- return `<h1 class="screen-label">ZubrTrail. Производство прицепов и полуприцепов</h1>
+ return `<form class="owner-request" action="request.html"><h1>Владельцам</h1>
+ <select name="model" aria-label="Модель техники"><option value="">Выберите модель</option>${products.map(m=>`<option value="${m.key}">${m.label}</option>`).join('')}</select>
+ <select name="topic" aria-label="Тема запроса"><option value="3">Обслуживание</option><option value="4">Запчасти</option></select>
+ <button class="btn red">Составить запрос</button></form>
  <div class="wall">${tiles.map(([img,title,label,id])=>`<a class="tile" href="${path(id)}">${img?photo(img):''}<div><p class="kicker">${label}</p><h2>${title}</h2></div>${icon('plus')}</a>`).join('')}</div>
  <nav class="utility" aria-label="Дополнительно"><a href="lease.html">Лизинг</a><a href="compare.html">Сравнение</a><a href="contacts.html">Контакты</a>${phone}</nav>`;
 }
-const contents=[
- ['Каталог','road','22 исполнения для семи видов груза','catalog'],
- ['Завод','frame','История производства в Бобруйске','about'],
- ['Под заказ','design','Задание для конструкторов','request?topic=1'],
- ['Лизинг','grain','Программы в Беларуси и России','lease'],
- ['Сервис','wheel','Ремонт, гарантия и запчасти','service'],
- ['Контакты','yard','Отдел продаж и схема проезда','contacts']
-];
 function indexer(){
- return `<div class="folio"><div class="folio-pages"><h1 class="kicker">Завод прицепной техники</h1>
- <nav aria-label="Оглавление">${contents.map(([title,img,caption,id],i)=>`<a href="${path(id)}" class="folio-line ${i===0?'shown':''}">
- <span>${title}</span>${icon('plus')}</a>`).join('')}</nav></div>
- <div class="folio-photos">${contents.map(([,img,caption],i)=>`<figure ${i?'hidden':''}>${photo(img)}<figcaption>${caption}</figcaption></figure>`).join('')}</div></div>`;
+ const groups=types.map((title,i)=>({title,models:products.filter(m=>m.cargo===i)}));
+ return `<div class="folio"><div class="folio-pages"><h1 class="kicker">Каталог по виду груза</h1>
+ <form action="catalog.html" class="index-search"><input type="search" name="q" aria-label="Поиск модели" placeholder="Модель или назначение">
+ <button class="square" aria-label="Найти">${icon('search')}</button></form>
+ <nav aria-label="Группы техники">${groups.map(({title,models},i)=>`<a href="catalog.html?cargo=${i}" class="folio-line ${i===0?'shown':''}">
+ <span>${title}</span><small>${String(models.length).padStart(2,'0')}</small>${icon('plus')}</a>`).join('')}</nav>
+ <a class="index-other" href="request.html?topic=1">Другой груз · запросить разработку ↗</a></div>
+ <div class="folio-photos">${groups.map(({models:[m]},i)=>`<figure ${i?'hidden':''}><img class="shot" src="${picture(m)}" alt="${m.name}"><figcaption>${m.category} / ${m.id}</figcaption></figure>`).join('')}</div></div>`;
 }
 const deck=products.map(m=>`<article data-deck="${slug(m)}" ${m.n?'hidden':''}>
  <div class="exhibit"><h2>${m.id}</h2>${art(m)}</div>
@@ -74,8 +73,8 @@ const deck=products.map(m=>`<article data-deck="${slug(m)}" ${m.n?'hidden':''}>
  ${action('О модели',page(m),'light')}</div></article>`).join('');
 function podium(){
  return `<h1 class="screen-label">Модельный ряд ZubrTrail</h1>
- <div class="showroom"><div class="model-switch" role="group" aria-label="Модель">${products.map(m=>`<button aria-pressed="${!m.n}" data-unit="${slug(m)}">${m.label}</button>`).join('')}</div>
- <div class="deck" aria-live="polite">${deck}</div>
+ <div class="showroom"><div class="showroom-tools"><select id="deck-group" aria-label="Фильтр витрины по грузу"><option value="">Все грузы</option>${types.map((name,i)=>`<option value="${i}">${name}</option>`).join('')}</select><div class="model-switch" role="group" aria-label="Модель">${products.map(m=>`<button aria-pressed="${!m.n}" data-unit="${slug(m)}" data-group="${m.cargo}">${m.label}</button>`).join('')}</div>
+ <output id="deck-position"></output></div><div class="deck" aria-live="polite">${deck}</div>
  <button class="spin prior" data-move="-1" aria-label="Предыдущая модель">${icon('prev')}</button>
  <button class="spin later" data-move="1" aria-label="Следующая модель">${icon('next')}</button></div>`;
 }

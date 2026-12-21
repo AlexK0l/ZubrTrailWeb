@@ -40,13 +40,15 @@ const unloading=`<div class="unload-options"><h3>Разгрузка</h3>
  <button data-side="sat510" aria-pressed="true">Боковая</button></div>`;
 export function home(){
  const search=`<form class="desk-search" action="catalog.html"><input type="search" name="q" aria-label="Поиск по каталогу" placeholder="Поиск по каталогу"><button class="square" aria-label="Найти">${icon('search')}</button></form>`;
- return `<div class="desk">${headline('Подбор полуприцепа',search)}
+ return `<div class="desk">${headline('Подбор техники',search)}
  <div class="config">
  <aside class="choices"><h2>Что перевозите?</h2>${picker()}${unloading}
- <label class="version-select">Исполнение<select id="choose-version">${products.filter(m=>m.kind==='semi').map(m=>`<option value="${m.key}">${m.label}</option>`).join('')}</select></label>
+ <label class="version-select">Число осей<select id="choose-axis"><option value="">Любое</option>${[1,2,3,4].map(n=>`<option value="${n}">${n}</option>`).join('')}</select></label>
+ <label class="version-select">Исполнение<select id="choose-version">${products.map(m=>`<option value="${m.key}">${m.label}</option>`).join('')}</select></label>
+ <a class="config-total" href="catalog.html"></a>
  <a class="special" href="request.html?topic=1">${mark('plus')}Другой груз</a></aside>
  <div class="live" aria-live="polite">
- ${products.filter(m=>m.kind==="semi").map(m=>`<article data-machine="${slug(m)}" data-rear="${m.rear}" data-side-load="${m.side}" data-kind="${m.cargo}" ${m.key==='sat510'?'':'hidden'}>
+ ${products.map(m=>`<article data-machine="${slug(m)}" data-axis="${m.specs['Количество осей, шт']||''}" data-rear="${m.rear}" data-side-load="${m.side}" data-kind="${m.cargo}" ${m.key==='sat510'?'':'hidden'}>
   <div class="drawing"><div class="drawing-title"><h2>${m.id}</h2><p>${m.name}</p></div>${figure(m)}${params(m,3)}</div>
   <div class="tools">${compareBtn(m)}<a class="spec-link" href="${page(m)}">Все характеристики</a>${price(m)}</div>
  </article>`).join('')}</div>

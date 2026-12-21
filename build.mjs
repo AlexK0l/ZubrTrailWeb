@@ -1,6 +1,6 @@
 import {mkdir,readFile,writeFile,cp,rm} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
-import {products,variants,slug,page} from './src/data.mjs';
+import {products,allVariants as variants,interactive,slug,page} from './src/data.mjs';
 import {html,tabs} from './src/layout.mjs';
 import {homes,gallery} from './src/home.mjs';
 import {sections,product} from './src/pages.mjs';
@@ -11,7 +11,9 @@ import {tradeName} from './src/products.mjs';
 import {plantImage,production} from './src/production.mjs';
 import {makeLivery} from './src/brand/plates.mjs';
 import {brandAssets} from './src/brand/assets.mjs';
-const designs={drive:{},pro,works,...factory};
+import {buildInteractive} from './src/interactive/build.mjs';
+import * as motion from './src/motion/views.mjs';
+const designs={drive:{},pro,works,...factory,motion};
 
 process.chdir(fileURLToPath(new URL('.',import.meta.url)));
 const target=process.argv[2];
@@ -33,6 +35,11 @@ for(const v of builds){
   if(target)await album(dir+'/photos');
   await cp('assets',dir+'/assets',{recursive:true,filter:path=>!path.endsWith('.webp')});
   await brandAssets(dir+'/assets');
+  if(interactive[v]){
+    await buildInteractive(dir,v,!!target);
+    continue;
+  }
+  if(v==='motion')for(const banner of ['hero','road'])await cp('assets/img/'+banner+'.webp',dir+'/assets/img/'+banner+'.webp');
   const design=designs[v];
   const extra=async ext=>{
     const list=factory[v]?['works/theme','factory/base','factory/'+v]:v==='drive'?[]:[v+'/theme'];
@@ -40,7 +47,7 @@ for(const v of builds){
     return chunks.join('\n');
   };
   await writeFile(dir+'/assets/site.js',js+'\n'+await extra('js'));
-  await writeFile(dir+'/assets/site.css',await readFile('src/site.css','utf8')+'\n'+await extra('css')+'\n'+await readFile('src/catalog.css','utf8')+'\n'+await readFile('src/equipment.css','utf8'));
+  await writeFile(dir+'/assets/site.css',await readFile('src/site.css','utf8')+'\n'+await extra('css')+'\n'+await readFile('src/catalog.css','utf8')+'\n'+await readFile('src/equipment.css','utf8')+'\n'+await readFile('src/revision.css','utf8'));
   const images=new Set();
   const write=(file,title,body,desc)=>{
     const output=html(v,file,title,target?body.replaceAll('../photos/','photos/'):body,design.shell,desc);

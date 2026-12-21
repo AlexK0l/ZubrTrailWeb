@@ -1,4 +1,5 @@
 
+import {products,page} from './data.mjs';
 import {icon} from './layout.mjs';
 import {mockName} from './brand/plates.mjs';
 
@@ -24,10 +25,13 @@ export function equipmentGallery(m){
  <div><strong>${m.id}</strong> <span aria-live="polite"></span></div></dialog></section>`;
 }
 export function specifications(m){
+ const alternatives=products.filter(o=>o.id===m.id&&o!==m);
  return `<section class="tech-data" aria-label="Все характеристики">
+ ${alternatives.length?`<div class="siblings"><b>Другие исполнения ${m.id}</b>${alternatives.map(o=>`<a href="${page(o)}">${o.name} ↗</a>`).join('')}</div>`:''}
  <div class="tech-title"><h2>Технические характеристики</h2>
  <a href="${m.source}" target="_blank" rel="noopener">Карточка на satpricep.by ↗</a></div>
  <dl>${Object.entries(m.specs).map(([field,value])=>`<div><dt>${field.replace('Объем кузова, м3','Объём кузова, м³').replace('Грузоподъемность','Грузоподъёмность').replace('Подъемная','Подъёмная').replace('Колеса (количество)','Колёса').replace('Запасные колеса','Запасные колёса').replace('Прицеп/ полуприцеп','Тип техники').replace('Масса снаряжённого полуприцепа, т','Снаряжённая масса, т')}</dt><dd>${value}</dd></div>`).join('')}</dl>
- <p>Маркировка ZubrTrail на фото показана в виде макета. На отдельных снимках с обработкой ИИ возможны отличия в деталях. Характеристики приведены по данным производителя. Комплектацию уточняйте при заказе.</p>
+ <div class="spec-actions"><button type="button" class="btn outline" data-print>${icon('print')} Печать / PDF</button><a class="btn black" href="request.html?model=${m.key}&amp;topic=5">Уточнить наличие</a></div>
+ <p>${m.photos.some((_,i)=>picture(m,i)!==picture(m,i,true))?'Маркировка ZubrTrail на отдельных фото смоделирована с помощью ИИ. Кнопка «Заводское фото» показывает оригинал.':'На заводских фотографиях сохранена исходная маркировка.'} Характеристики приведены по данным производителя. Комплектацию уточняйте при заказе.</p>
  </section>`;
 }

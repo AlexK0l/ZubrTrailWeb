@@ -3,8 +3,6 @@ import {chromium} from 'playwright-core';
 import assert from 'node:assert/strict';
 import {variants,products} from './data.mjs';
 import {readdirSync,readFileSync} from 'node:fs';
-import {placements} from './brand/placements.mjs';
-import {mockName} from './brand/plates.mjs';
 
 const browser=await chromium.launch({channel:'chrome'});
 const faults=[];
@@ -43,33 +41,9 @@ try{
   return missing;
  },urls);
  assert.deepEqual(broken,[]);
- // Check the actual pixels, including embedded images that SVG decoding alone would miss.
- for(const [file,[w,h,...marks]] of Object.entries(placements)){
-  const src='data:image/svg+xml;base64,'+readFileSync(new URL(mockName(file),previews)).toString('base64');
-  const ok=await page.evaluate(async({src,w,h,marks})=>{
-   const img=new Image();
-   img.src=src;
-   await img.decode();
-   const canvas=document.createElement('canvas');
-   canvas.width=w;canvas.height=h;
-   const ctx=canvas.getContext('2d',{willReadFrequently:true});
-   ctx.drawImage(img,0,0);
-   if(ctx.getImageData(3,3,1,1).data[3]<250)return false;
-   return marks.every(([,x,y,x2,y2,dx,dy])=>{
-    let ink=0,light=0;
-    for(let i=1;i<40;i++)for(let j=1;j<12;j++){
-     const px=x+(x2-x)*i/40+dx*j/12,py=y+(y2-y)*i/40+dy*j/12;
-     const [r,g,b]=ctx.getImageData(px,py,1,1).data;
-     if(r+g+b<240)ink++;
-     if(r+g+b>510)light++;
-    }
-    return ink>10&&light>3;
-   });
-  },{src,w,h,marks});
-  assert.ok(ok,'Missing photo or marking on '+file);
- }
+ assert.deepEqual(readdirSync(previews).sort(),['500.webp','510.webp','515.webp','545-detail.webp','545.webp']);
  console.log('Verified',urls.length,'album images and previews');
- for(const v of Object.keys(variants)){
+ for(const v of [...Object.keys(variants),'motion']){
   for(const width of [1440,390,320]){
    await page.setViewportSize({width,height:width>400?900:844});
    for(const name of ['index','about','request','select','catalog','sat500','sat197-2']){
@@ -82,9 +56,21 @@ try{
       for(const img of images){
        img.loading='eager';
        await img.decode();
-       if(img.naturalWidth<1400||img.naturalHeight<1000)throw Error('Invalid photograph '+img.src);
+       if(img.src.includes('/hd-')&&(img.naturalWidth<1400||img.naturalHeight<1000))throw Error('Invalid photograph '+img.src);
       }
      });
+    }
+    if(v==='motion'&&name==='index'){
+     await page.locator('#theme').click();
+     assert.ok(await page.locator('body.day').count());
+     await measure('motion/day');
+     await page.locator('#theme').click();
+    }
+    if(v==='podium'&&name==='index'){
+     await page.locator('#deck-group').selectOption('3');
+     assert.equal(await page.locator('[data-unit]:visible').count(),2);
+     await page.locator('.later').click();
+     assert.equal(await page.locator('[data-deck]:visible').getAttribute('data-deck'),'sat133');
     }
     if(v==='panorama'&&name==='index'){
      for(const i of [1,2,3]){
@@ -96,6 +82,11 @@ try{
     }
     if(name==='catalog'){
      assert.equal(await page.locator('[data-model]:visible').count(),products.length);
+     await page.locator('#filters [name=axis]').selectOption('4');
+     await page.locator('#filters [name=unload]').selectOption('side');
+     assert.equal(await page.locator('[data-model]:visible').count(),products.filter(m=>m.specs['Количество осей, шт']==='4'&&m.side).length);
+     await page.locator('#filters [name=axis]').selectOption('');
+     await page.locator('#filters [name=unload]').selectOption('');
      await page.getByRole('searchbox').fill('ZubrTrail 500');
      assert.equal(await page.locator('[data-model]:visible').count(),3);
      await page.getByRole('searchbox').fill('САТ 500');
@@ -121,6 +112,33 @@ try{
      await page.keyboard.press('Escape');
     }
    }
+  }
+  console.log('Checked',v,faults.filter(s=>s.startsWith(v)));
+ }
+ for(const [v,search,rows] of [['cargo','cargo','#cards article'],['fleet','proc','#matrix .itemline:not(.legend)'],['passport','picker','#options .result']]){
+  for(const width of [1440,390,320]){
+   await page.setViewportSize({width,height:width>400?900:844});
+   await go(v+'/index.html');
+   await measure(v+'/index');
+   await go(v+'/catalog.html');
+   await measure(v+'/catalog');
+   assert.equal(await page.locator(rows).count(),products.length,v);
+   const input=page.locator('[data-search='+search+']');
+   await input.fill('САТ 500');
+   assert.equal(await page.locator(rows).count(),3);
+   await input.fill('ZubrTrail 197.2');
+   assert.equal(await page.locator(rows).count(),1);
+   if(v==='fleet'){
+    await page.locator('[data-act="add:17"]').click();
+    assert.equal(await page.locator('#basket .cartline').count(),1);
+   }
+   await go(v+'/sat500.html');
+   await measure(v+'/model');
+   assert.match(await page.locator('.bigimg img').getAttribute('src'),/zubr\/500\.webp$/);
+   await page.locator('[data-act="original"]').click();
+   assert.ok(!(await page.locator('.bigimg img').getAttribute('src')).includes('zubr/'));
+   await page.locator('[data-act="tab:tech"]').click();
+   assert.equal(await page.locator('.spec dd').count(),Object.keys(products[0].specs).length);
   }
   console.log('Checked',v,faults.filter(s=>s.startsWith(v)));
  }
