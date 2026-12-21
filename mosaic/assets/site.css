@@ -117,7 +117,8 @@ footer{padding-top:var(--pad)}
 .owners p{margin-top:10px;color:var(--muted)}
 .owners .icon{position:absolute;right:22px;top:calc(50% - 11px);color:var(--red)}
 .plant-split{gap:0;background:var(--ink);color:white}
-.plant-split img{object-fit:cover;height:100%;width:100%;object-position:72% 50%}
+.plant-split img{object-fit:cover;height:100%;width:100%;object-position:45% 36%}
+.drive.home .plant-split img{object-position:42% 52%}
 .plant-split>div{padding:var(--pad) var(--edge) var(--pad) 4.7vw}
 .plant-split h1,.plant-split h2{font-size:clamp(2rem,3.55vw,4.2rem)}
 .endcap{background:var(--red);color:white;padding-block:var(--pad)}
@@ -432,8 +433,9 @@ td .btn{font-size:.94rem;padding:10px 15px}
 .chapter+.chapter{border-left:1px solid #ffffff5c}
 .chapter img,.chapter:after,.ledger aside>img,.ledger aside:after{position:absolute;inset:0;width:100%;height:100%;z-index:-1;object-fit:cover}
 .chapter img{transition:filter .55s,transform .85s;object-position:50% 44%}
-.chapter .photo-plant,.ledger .photo-plant{object-position:75% 50%}
-.chapter .photo-design{object-position:53% 56%}
+.chapter .photo-plant{object-position:26% 52%}
+.chapter .photo-design,.ledger .photo-design{object-position:89% 40%}
+.ledger .photo-assembly{object-position:36% 36%}
 .chapter:after,.ledger aside:after{content:'';background:linear-gradient(180deg,#00000008,#0000 40%,#0004 61%,#090a0bd9 90%,#0a0a0aee)}
 .chapter-title{width:100%;padding:0 2.8vw clamp(36px,4.4vw,92px)}
 .chapter-title>div{justify-content:space-between;gap:10px}
@@ -533,8 +535,8 @@ td .btn{font-size:.94rem;padding:10px 15px}
  .chapters{display:grid;grid-template-rows:repeat(3,minmax(170px,1fr));min-height:calc(100svh - var(--bar) - var(--base))}
  .chapter+.chapter{border-left:none;border-top:1px solid #fff7}
  .chapter .photo-road{object-position:50% 44%}
- .chapter .photo-plant{object-position:60% 65%}
- .chapter .photo-design{object-position:50% 50%}
+ .chapter .photo-plant{object-position:46% 52%}
+ .chapter .photo-design{object-position:80% 34%}
  .chapter:after{background:linear-gradient(90deg,#090909be,transparent 95%),linear-gradient(0deg,#0007,transparent 70%)}
  .chapter-title{padding:26px 5vw}
  .chapter h2{font-size:clamp(2rem,8vw,3.2rem)}
@@ -547,7 +549,8 @@ td .btn{font-size:.94rem;padding:10px 15px}
  .ledger h1{font-size:clamp(2.5rem,8vw,4.6rem)}
  .ledger h1 br{display:none}
  .ledger .photo-road{object-position:50% 39%}
- .ledger .photo-design{object-position:50% 54%}
+ .ledger .photo-design{object-position:79% 27%}
+ .ledger aside:after{background:linear-gradient(90deg,#090909ce,transparent 90%),linear-gradient(0deg,#09090984,transparent 80%)}
  .directory{padding:32px 5vw 46px}
  .directory summary{padding:22px 0}
  .progress-labels{margin-bottom:30px}
@@ -593,7 +596,6 @@ td .btn{font-size:.94rem;padding:10px 15px}
 }
 @media print{.mast,.factory-base,.tail{display:none}.dossier .specs,.dossier .specs dt{background:white;color:black}}
 
-
 /* Five editions share the factory navigation drawer and the three-step brief. */
 .edition{--gutter:clamp(22px,4vw,110px);--red:#db151e;--bar:clamp(76px,6.2vw,99px);--edge:var(--gutter)}
 .edition .mast{padding-inline:var(--gutter);gap:clamp(22px,3vw,60px)}
@@ -608,7 +610,10 @@ td .btn{font-size:.94rem;padding:10px 15px}
 .edition .mast #nav>.links{flex-direction:column}
 .edition .kicker{font:700 clamp(.81rem,.99vw,1.05rem)/1.4 Inter,sans-serif;letter-spacing:.115em;text-transform:uppercase}
 .shot{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;z-index:-1}
-.shot-plant{object-position:72% 45%}
+.shot-plant{object-position:30% 52%}
+.shot-frame{object-position:82% 50%}
+.shot-wheel{object-position:76% 50%}
+.shot-design{object-position:87% 35%}
 .shot-grain{object-position:79% center}
 .edition .assortment{padding:var(--pad) var(--gutter)}
 .assort-head,.assort-head a,.assort-filters{display:flex;align-items:center;gap:18px}
@@ -704,7 +709,7 @@ td .btn{font-size:.94rem;padding:10px 15px}
 .tile:first-child>div,.tile:first-child>.icon{margin-top:1vw}
 .tile .shot{transition:transform .65s}
 .tile:after{content:'';position:absolute;z-index:-1;inset:0;background:linear-gradient(0deg,#090909eb,transparent 75%)}
-.tile:first-child:after{background:linear-gradient(#090909b8,transparent 60%)}
+.tile:first-child:after{background:linear-gradient(#090909ce,transparent 57%)}
 .tile:nth-child(3):after{display:none}
 .tile:nth-child(5):after{background:linear-gradient(90deg,#080808e3,#08080855)}
 .tile h2{font-size:clamp(2rem,3.8vw,6.8rem);margin-top:8px;line-height:1.12}
@@ -747,7 +752,7 @@ td .btn{font-size:.94rem;padding:10px 15px}
  .wall{grid-template-columns:1fr 1fr;grid-template-rows:1.3fr 1fr 1fr;gap:7px;padding:0 8px;min-height:max(600px,calc(100svh - var(--bar) - 64px))}
  .tile:first-child,.tile:nth-child(2),.tile:nth-child(3),.tile:nth-child(4),.tile:nth-child(5){grid-area:auto;padding:15px;align-self:stretch;border:0;align-items:flex-end}
  .tile:first-child{grid-column:span 2}
- .tile:first-child .shot{object-position:center 40%}
+ .tile:first-child .shot{object-position:66% 40%}
  .tile:first-child:after{background:linear-gradient(transparent,#000b)}
  .tile:not(:first-child){flex-direction:column-reverse;align-items:flex-start}
  .tile .icon{width:30px;padding:6px;align-self:flex-end}
