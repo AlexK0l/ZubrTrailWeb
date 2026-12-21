@@ -1,0 +1,64 @@
+name: Publish ZubrTrail on GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: zubrtrail-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build and test three variants
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Build gallery and websites
+        run: node build.mjs
+      - name: Test pages, models and assets
+        run: node --test
+      - name: Upload static site
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+
+  deploy:
+    name: Publish and verify Pages
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+      - name: Check public gallery and each site
+        env:
+          SITE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          set -euo pipefail
+          for section in '' drive/ pro/ works/; do
+            page="${SITE_URL%/}/${section}"
+            curl --fail --silent --show-error --location --retry 5 --retry-all-errors \
+              --retry-delay 4 --max-time 25 "$page" -o "$RUNNER_TEMP/page.html"
+            grep -q 'ZubrTrail' "$RUNNER_TEMP/page.html"
+            echo "Verified $page"
+          done
