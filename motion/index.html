@@ -3,39 +3,57 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Прицепы и полуприцепы из Беларуси — ZubrTrail</title><meta name="description" content="Прицепы и полуприцепы ZubrTrail из Бобруйска. Подбор техники по грузу, характеристики, покупка и обслуживание.">
 <link rel="icon" href="assets/favicon.svg">
-<link rel="stylesheet" href="assets/site.css?v=12">
+<script>
+(()=>{
+ if(self!==top||matchMedia('(prefers-reduced-motion: reduce)').matches||navigator.connection?.saveData)return;
+ const root=document.documentElement;
+ const key='zubr-power-transition-path';
+ let viaLink=false;
+ try{
+  viaLink=sessionStorage.getItem(key)===location.pathname;
+  sessionStorage.removeItem(key);
+ }catch{}
+ root.dataset.powerEntry=viaLink?'navigation':'direct';
+ root.classList.add('power-entering');
+ // Leave the entire document accessible even if the deferred bundle fails.
+ setTimeout(()=>root.classList.remove('power-entering','power-arrived'),3800);
+})();
+</script><link rel="stylesheet" href="assets/site.css?v=13">
 
-<script src="assets/site.js?v=12" defer></script></head>
-<body class="motion home" data-version="motion"><a class="skip" href="#content">Перейти к содержанию</a>
+<script src="assets/site.js?v=13" defer></script></head>
+<body class="motion home" data-version="motion"><div class="power-page-wipe" aria-hidden="true">
+ <div class="power-page-wipe__layer power-page-wipe__layer--red"></div>
+ <div class="power-page-wipe__layer power-page-wipe__layer--dark"></div>
+ <span class="power-page-wipe__brand">ZUBR <b>TRAIL</b></span></div><a class="skip" href="#content">Перейти к содержанию</a>
  <header class="motion-head"><div class="wrap"><a class="brand" href="index.html" aria-label="ZubrTrail, главная"><img src="assets/logo-outline.svg" width="172" height="60" alt="ZubrTrail"></a><a class="catalog-link" href="catalog.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Каталог</a>
- <nav id="nav" aria-label="Разделы сайта"><a href="index.html#technology">Технологии</a><a href="about.html">Производство</a><a href="request.html?topic=6">Показ техники</a><a href="index.html#reading">Материалы</a><a href="contacts.html">Контакты</a></nav>
+ <nav id="nav" aria-label="Разделы сайта"><a href="#technology">Технологии</a><a href="about.html">Производство</a><a href="request.html?topic=6">Показ техники</a><a href="#reading">Материалы</a><a href="contacts.html">Контакты</a></nav>
  <div class="motion-tools"><a href="compare.html" class="square" aria-label="Сравнить"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 20V10m8 10V3m8 17V7"/></svg><b data-count hidden></b></a>
  <button class="square" id="theme" type="button" aria-label="Переключить тему">☀</button>
  <button class="square mobile" data-menu aria-controls="nav" aria-label="Меню" aria-expanded="false"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 5h20M2 12h20M2 19h20"/></svg></button></div></div></header>
- <div class="motion-progress"></div>
+ <div class="motion-progress" aria-hidden="true"></div>
 <main id="content"><section class="motion-hero"><img class="motion-bg" src="assets/img/hero.webp" alt="Красный автопоезд на фоне заката" fetchpriority="high">
  <div class="wrap">
  <p class="eyebrow">ZubrTrail / Инженерия перевозок</p>
- <h1>Современные<br>полуприцепы<br><em>для ваших задач</em></h1>
+ <h1><span class="power-headline-line"><span class="power-headline-inner" style="--line-i:0">Современные</span></span> <span class="power-headline-line"><span class="power-headline-inner" style="--line-i:1">полуприцепы</span></span> <span class="power-headline-line"><span class="power-headline-inner" style="--line-i:2"><em>для ваших задач</em></span></span></h1>
  <p class="motion-lead">Техника для сельского хозяйства, строительства и промышленной логистики.</p>
- <div class="actions"><a class="btn red" href="catalog.html?kind=semi">Выбрать полуприцеп ↗</a><a class="btn glass" href="request.html?topic=6">Запросить показ ↗</a></div>
+ <div class="actions"><a class="btn red" href="catalog.html?kind=semi">Выбрать полуприцеп <span class="move-arrow" aria-hidden="true">↗</span></a><a class="btn glass" href="request.html?topic=6">Запросить показ <span class="move-arrow" aria-hidden="true">↗</span></a></div>
  <div class="motion-facts"><span>22 исполнения</span><span>7 видов груза</span><span>Производство в Беларуси</span></div>
  </div></section>
- <section class="wrap section"><p class="eyebrow">Каталог</p><h2>Модельный ряд</h2>
- <div class="motion-cards"><a href="sat150.html"><img src="../photos/oalnyljoawgyzazwyqqbh994jvhu7ll2.webp" alt="Подвижный пол, 3 оси" loading="lazy"><div><small>С подвижным полом</small><h3>ZubrTrail 150 ↗</h3><p>Подвижный пол, 3 оси</p></div></a><a href="sat500.html"><img src="../photos/zubr/500.webp" alt="Зерновоз с вынесенной осью" loading="lazy"><div><small>Зерновозы</small><h3>ZubrTrail 500 ↗</h3><p>Зерновоз с вынесенной осью</p></div></a><a href="sat545.html"><img src="../photos/k1h10tauu9k4auc0jhnn4l8boi8he0tm.webp" alt="Алюминиевый самосвал, 4 оси" loading="lazy"><div><small>Самосвалы</small><h3>ZubrTrail 545 ↗</h3><p>Алюминиевый самосвал, 4 оси</p></div></a></div>
- <div class="motion-all"><a class="btn outline" href="catalog.html">Все 22 исполнения ↗</a></div></section>
- <section id="technology"><div class="wrap section"><p class="eyebrow">Инженерные решения</p><h2>Технологии разгрузки</h2>
- <div class="motion-tech"><a href="sat500.html"><strong>01</strong><h3>Задняя разгрузка</h3><p>Для приёмных площадок, где автопоезд может встать задним бортом к месту выгрузки.</p><b>ZubrTrail 500 ↗</b></a><a href="sat515.html"><strong>02</strong><h3>Боковая разгрузка</h3><p>Если зерно принимают сбоку, уточните рабочую сторону и высоту проёма склада.</p><b>ZubrTrail 515 ↗</b></a><a href="sat150.html"><strong>03</strong><h3>Подвижный пол</h3><p>Пол перемещает щепу и опилки к задним дверям. При разгрузке кузов остаётся горизонтальным.</p><b>ZubrTrail 150 ↗</b></a></div>
+ <section id="models" class="wrap section"><div class="motion-section-title"><p class="eyebrow">Каталог</p><h2>Модельный ряд</h2></div>
+ <div class="motion-cards"><a href="sat150.html"><span class="motion-image"><img src="../photos/oalnyljoawgyzazwyqqbh994jvhu7ll2.webp" alt="Подвижный пол, 3 оси" loading="lazy"></span><div><small>С подвижным полом</small><h3>ZubrTrail 150 <span class="move-arrow" aria-hidden="true">↗</span></h3><p>Подвижный пол, 3 оси</p></div></a><a href="sat500.html"><span class="motion-image"><img src="../photos/zubr/500.webp" alt="Зерновоз с вынесенной осью" loading="lazy"></span><div><small>Зерновозы</small><h3>ZubrTrail 500 <span class="move-arrow" aria-hidden="true">↗</span></h3><p>Зерновоз с вынесенной осью</p></div></a><a href="sat545.html"><span class="motion-image"><img src="../photos/k1h10tauu9k4auc0jhnn4l8boi8he0tm.webp" alt="Алюминиевый самосвал, 4 оси" loading="lazy"></span><div><small>Самосвалы</small><h3>ZubrTrail 545 <span class="move-arrow" aria-hidden="true">↗</span></h3><p>Алюминиевый самосвал, 4 оси</p></div></a></div>
+ <div class="motion-all"><a class="btn outline" href="catalog.html">Все 22 исполнения <span class="move-arrow" aria-hidden="true">↗</span></a></div></section>
+ <section id="technology"><div class="wrap section"><div class="motion-section-title"><p class="eyebrow">Инженерные решения</p><h2>Технологии разгрузки</h2></div>
+ <div class="motion-tech"><a href="sat500.html"><strong>01</strong><h3>Задняя разгрузка</h3><p>Для приёмных площадок, где автопоезд может встать задним бортом к месту выгрузки.</p><b>ZubrTrail 500 <span class="move-arrow" aria-hidden="true">↗</span></b></a><a href="sat515.html"><strong>02</strong><h3>Боковая разгрузка</h3><p>Если зерно принимают сбоку, уточните рабочую сторону и высоту проёма склада.</p><b>ZubrTrail 515 <span class="move-arrow" aria-hidden="true">↗</span></b></a><a href="sat150.html"><strong>03</strong><h3>Подвижный пол</h3><p>Пол перемещает щепу и опилки к задним дверям. При разгрузке кузов остаётся горизонтальным.</p><b>ZubrTrail 150 <span class="move-arrow" aria-hidden="true">↗</span></b></a></div>
  </div></section>
  <section class="wrap section"><div class="motion-plant">
- <img src="assets/img/hd-welding.webp" alt="Сварка самосвала в цехе завода «Спецавтотехника»" loading="lazy">
- <div><p class="eyebrow">Бобруйск</p><h2>Собственное<br>производство</h2><p>Плазменная резка, сварка и сборка прицепной техники на заводе «Спецавтотехника».</p>
- <a class="btn outline" href="about.html">Узнать о заводе ↗</a><small class="archive-note">Фотографии производства восстановлены с помощью ИИ по материалам архива завода.</small></div></div></section>
+ <div class="motion-image"><img src="assets/img/hd-welding.webp" alt="Сварка самосвала в цехе завода «Спецавтотехника»" loading="lazy"></div>
+ <div><div class="motion-section-title"><p class="eyebrow">Бобруйск</p><h2>Собственное<br>производство</h2></div><p>Плазменная резка, сварка и сборка прицепной техники на заводе «Спецавтотехника».</p>
+ <a class="btn outline" href="about.html">Узнать о заводе <span class="move-arrow" aria-hidden="true">↗</span></a><small class="archive-note">Фотографии производства восстановлены с помощью ИИ по материалам архива завода.</small></div></div></section>
  <section class="wrap scenic-road"><img class="motion-bg" src="assets/img/road.webp" alt="Автопоезд на загородной трассе" loading="lazy">
- <p class="eyebrow">ZubrTrail</p><h2>Какой прицеп<br>нужен <em>вам?</em></h2><a class="btn red" href="select.html">Подобрать по грузу ↗</a></section>
- <section class="wrap section" id="reading"><p class="eyebrow">Материалы</p><h2>Перед покупкой</h2>
- <div class="motion-cards"><a href="compare.html?ids=sat500,sat510"><img src="../photos/v0k4ibstjnj10k4515enlg34jvo5977d.webp" alt="" loading="lazy"><div><h3>Как сравнить зерновозы ↗</h3></div></a><a href="request.html?topic=1&amp;model=sat173"><img src="../photos/9vkaqye6si29628dqv49p66n2bz86d9g.webp" alt="" loading="lazy"><div><h3>Что указать в задании на трал ↗</h3></div></a><a href="lease.html"><img src="../photos/m6ztofe0w480339up9vxj85b9a117s3x.webp" alt="" loading="lazy"><div><h3>Как оформить лизинг ↗</h3></div></a></div></section>
- <div class="endcap"><div class="wrap"><div><h2>Обсудим вашу задачу</h2><p>Укажите груз и условия работы на маршруте.</p></div><a class="btn light" href="request.html">Запросить КП ↗</a></div></div></main><footer><div class="wrap"><div class="foot-grid">
+ <div class="motion-section-title"><p class="eyebrow">ZubrTrail</p><h2>Какой прицеп<br>нужен <em>вам?</em></h2></div><a class="btn red" href="select.html">Подобрать по грузу <span class="move-arrow" aria-hidden="true">↗</span></a></section>
+ <section class="wrap section" id="reading"><div class="motion-section-title"><p class="eyebrow">Материалы</p><h2>Перед покупкой</h2></div>
+ <div class="motion-cards"><a href="compare.html?ids=sat500,sat510"><span class="motion-image"><img src="../photos/v0k4ibstjnj10k4515enlg34jvo5977d.webp" alt="" loading="lazy"></span><div><h3>Как сравнить зерновозы <span class="move-arrow" aria-hidden="true">↗</span></h3></div></a><a href="request.html?topic=1&amp;model=sat173"><span class="motion-image"><img src="../photos/9vkaqye6si29628dqv49p66n2bz86d9g.webp" alt="" loading="lazy"></span><div><h3>Что указать в задании на трал <span class="move-arrow" aria-hidden="true">↗</span></h3></div></a><a href="lease.html"><span class="motion-image"><img src="../photos/m6ztofe0w480339up9vxj85b9a117s3x.webp" alt="" loading="lazy"></span><div><h3>Как оформить лизинг <span class="move-arrow" aria-hidden="true">↗</span></h3></div></a></div></section>
+ <div class="endcap"><div class="wrap"><div><h2>Обсудим вашу задачу</h2><p>Укажите груз и условия работы на маршруте.</p></div><a class="btn light" href="request.html">Запросить КП <span class="move-arrow" aria-hidden="true">↗</span></a></div></div></main><footer><div class="wrap"><div class="foot-grid">
  <div><a class="brand" href="index.html" aria-label="ZubrTrail, главная"><img src="assets/logo-outline.svg" width="172" height="60" alt="ZubrTrail"></a><p>Бобруйск, Беларусь</p></div>
  <div><h3>Техника</h3><a href="catalog.html">Каталог</a><a href="select.html">Подбор</a><a href="compare.html">Сравнение</a></div>
  <div><h3>Покупателям</h3><a href="lease.html">Лизинг</a><a href="service.html">Сервис и запчасти</a><a href="request.html?topic=6">Запросить показ</a></div>

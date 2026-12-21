@@ -3,16 +3,34 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>О заводе — ZubrTrail</title><meta name="description" content="Прицепы и полуприцепы ZubrTrail из Бобруйска. Подбор техники по грузу, характеристики, покупка и обслуживание.">
 <link rel="icon" href="assets/favicon.svg">
-<link rel="stylesheet" href="assets/site.css?v=12">
+<script>
+(()=>{
+ if(self!==top||matchMedia('(prefers-reduced-motion: reduce)').matches||navigator.connection?.saveData)return;
+ const root=document.documentElement;
+ const key='zubr-power-transition-path';
+ let viaLink=false;
+ try{
+  viaLink=sessionStorage.getItem(key)===location.pathname;
+  sessionStorage.removeItem(key);
+ }catch{}
+ root.dataset.powerEntry=viaLink?'navigation':'direct';
+ root.classList.add('power-entering');
+ // Leave the entire document accessible even if the deferred bundle fails.
+ setTimeout(()=>root.classList.remove('power-entering','power-arrived'),3800);
+})();
+</script><link rel="stylesheet" href="assets/site.css?v=13">
 
-<script src="assets/site.js?v=12" defer></script></head>
-<body class="motion inner" data-version="motion"><a class="skip" href="#content">Перейти к содержанию</a>
+<script src="assets/site.js?v=13" defer></script></head>
+<body class="motion inner" data-version="motion"><div class="power-page-wipe" aria-hidden="true">
+ <div class="power-page-wipe__layer power-page-wipe__layer--red"></div>
+ <div class="power-page-wipe__layer power-page-wipe__layer--dark"></div>
+ <span class="power-page-wipe__brand">ZUBR <b>TRAIL</b></span></div><a class="skip" href="#content">Перейти к содержанию</a>
  <header class="motion-head"><div class="wrap"><a class="brand" href="index.html" aria-label="ZubrTrail, главная"><img src="assets/logo-outline.svg" width="172" height="60" alt="ZubrTrail"></a><a class="catalog-link" href="catalog.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Каталог</a>
  <nav id="nav" aria-label="Разделы сайта"><a href="index.html#technology">Технологии</a><a href="about.html">Производство</a><a href="request.html?topic=6">Показ техники</a><a href="index.html#reading">Материалы</a><a href="contacts.html">Контакты</a></nav>
  <div class="motion-tools"><a href="compare.html" class="square" aria-label="Сравнить"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 20V10m8 10V3m8 17V7"/></svg><b data-count hidden></b></a>
  <button class="square" id="theme" type="button" aria-label="Переключить тему">☀</button>
  <button class="square mobile" data-menu aria-controls="nav" aria-label="Меню" aria-expanded="false"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 5h20M2 12h20M2 19h20"/></svg></button></div></div></header>
- <div class="motion-progress"></div>
+ <div class="motion-progress" aria-hidden="true"></div>
 <main id="content"><div class="wrap"><nav class="crumbs" aria-label="Хлебные крошки"><a href="index.html">Главная</a><span>О заводе</span></nav></div>
  <section class="plant-split"><img src="assets/img/hd-assembly.webp" alt="Сборка осей прицепной техники в цехе завода «Спецавтотехника»"><div><p class="eyebrow">Бобруйск, Беларусь</p><h1>Завод «Спецавтотехника»</h1><p>Разрабатываем прицепы и полуприцепы для перевозки зерна, леса, строительных грузов и спецтехники. Работаем с типовыми моделями и индивидуальными заданиями.</p><a class="btn red" href="contacts.html">Наши контакты</a><small class="archive-note">Фотографии производства восстановлены с помощью ИИ по материалам архива завода.</small></div></section>
  <div class="wrap plant-tour"><figure><img loading="lazy" src="assets/img/hd-axle.webp" alt="Ступица и оси в сборочном цехе"><figcaption>Ступица и оси в сборочном цехе</figcaption></figure><figure><img loading="lazy" src="assets/img/hd-yard.webp" alt="Готовые кузова на территории завода в Бобруйске"><figcaption>Готовые кузова на территории завода в Бобруйске</figcaption></figure></div>
