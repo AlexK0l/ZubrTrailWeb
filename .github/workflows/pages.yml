@@ -27,18 +27,12 @@ jobs:
           package-manager-cache: false
       - name: Build gallery and websites
         run: node build.mjs
-      - uses: actions/checkout@v6
-        with:
-          ref: gh-pages
-          path: previous
-          sparse-checkout: photos
-          persist-credentials: false
-      - name: Import and verify factory photographs
-        run: |
-          npm install --no-save --no-package-lock --ignore-scripts playwright-core@1.56.1
-          node src/photos.mjs
       - name: Test pages, models and assets
         run: node --test
+      - name: Check photos, catalog search and galleries in desktop and mobile Chrome
+        run: |
+          npm install --no-save --no-package-lock --ignore-scripts playwright-core@1.56.1
+          node src/check-browser.mjs
       - uses: actions/upload-artifact@v4
         with:
           name: zubrtrail
@@ -103,13 +97,16 @@ jobs:
             sleep 7
           done
           test "$live" = "$GITHUB_SHA"
+          cover=$(find site/photos -type f -name '*.webp' | sort | sed -n '1p')
+          curl -fsSL --retry 4 --retry-all-errors --max-time 30 "$SITE_URL/${cover#site/}?rev=$GITHUB_SHA" -o "$RUNNER_TEMP/actual-photo"
+          cmp "$RUNNER_TEMP/actual-photo" "$cover"
           for section in '' drive/ pro/ works/ panorama/ bureau/ mosaic/ indexer/ podium/; do
             page="$SITE_URL/$section"
             curl -fsSL --retry 4 --retry-all-errors --retry-delay 4 --max-time 30 \
               "${page}?rev=$GITHUB_SHA" -o "$RUNNER_TEMP/page.html"
             cmp "$RUNNER_TEMP/page.html" "site/${section}index.html"
             if [[ -n "$section" ]]; then
-              for file in catalog.html assets/logo.svg assets/logo-white.svg; do
+              for file in catalog.html sat500.html sat133.html assets/logo.svg assets/logo-white.svg; do
                 curl -fsSL --retry 4 --retry-all-errors --retry-delay 4 --max-time 30 \
                   "${page}${file}?rev=$GITHUB_SHA" -o "$RUNNER_TEMP/asset"
                 cmp "$RUNNER_TEMP/asset" "site/${section}${file}"

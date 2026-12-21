@@ -1,15 +1,16 @@
+import {equipmentGallery,specifications,picture} from '../equipment.mjs';
 import {products, types, questions, topics, page, slug} from '../data.mjs';
 import {action, art, brand, catalogLink, compareBtn, email, icon, params, phone} from '../layout.mjs';
 
 import {catalogFilters,attributes,emptyResults,kindName} from '../catalog.mjs';
 const sections=[
  ['Завод','about','plant','Производство','История предприятия в Бобруйске'],
- ['Каталог','catalog','road','Серийные модели','Прицепы и полуприцепы для шести видов груза'],
+ ['Каталог','catalog','road','Серийные модели','Прицепы и полуприцепы для семи видов груза'],
  ['Под заказ','request','design','По вашему заданию','От параметров груза до требований к кузову']
 ];
 const menu=[['Главная','index'],['О заводе','about'],['Каталог техники','catalog'],['Под заказ','request?topic=1'],['Подбор по грузу','select'],['Сравнение','compare'],['Лизинг','lease'],['Сервис и запчасти','service'],['Контакты','contacts']];
 const pathFor=k=>k==='request?topic=1'?'request.html?topic=1':k+'.html';
-const photo=(name,alt='')=>`<img src="assets/img/${name}.webp" class="photo-${name}" alt="${alt}">`;
+const photo=(name,alt='')=>`<img src="${name==='road'?picture(products.find(m=>m.key==='sat47k')):'assets/img/'+name+'.webp'}" class="photo-${name}" alt="${alt}">`;
 export function shell(file){
  const front=file==='index.html';
  return {top:`<a class="skip" href="#content">Перейти к содержанию</a>
@@ -19,7 +20,7 @@ export function shell(file){
  <div>${menu.slice(4).map(([name,id])=>`<a href="${pathFor(id)}">${name}${id==='compare'?'<b data-count hidden></b>':''}</a>`).join('')}${phone}${email}</div></nav></header>`,
  bottom:`<footer class="factory-base"><span>Бобруйск, Беларусь</span>${front?'':`<a href="index.html">Главная</a>`}
  <a href="lease.html">Лизинг</a><a href="service.html">Сервис</a>${phone}<a href="request.html">Запросить КП</a>
- ${front?'':'<small>© ZubrTrail. Изображения иллюстративные. Комплектацию уточняйте у производителя.</small>'}</footer><div id="notice" role="status"></div>`};
+ ${front?'':'<small>© ZubrTrail. Комплектацию уточняйте у производителя.</small>'}</footer><div id="notice" role="status"></div>`};
 }
 export function home(){
  return `<h1 class="screen-label">ZubrTrail. Завод прицепной техники</h1>
@@ -30,12 +31,12 @@ export function home(){
 const equipment=type=>products.filter(m=>m.cargo===type);
 const altRequest=`<a class="tail" href="request.html?topic=1"><span>Нужна своя конструкция?</span><b>Составить задание ${icon('plus')}</b></a>`;
 export function select(){
- const order=[0,3,2,1,4,5];
+ const order=[0,3,2,1,4,5,6];
  return `<div class="ledger"><aside>${photo('design')}<div><a href="index.html">ZubrTrail</a><h1>Что везём?</h1></div></aside>
  <section class="directory">
  <div class="directory-tools"><label>${icon('search')}<input type="search" id="lookup" placeholder="Поиск по модели или грузу" aria-label="Поиск по модели или грузу"></label>
  <a href="compare.html">${icon('compare')}Сравнить<b data-count hidden></b></a></div>
- ${order.map(i=>`<details name="family" data-family="${i}"><summary><span>${types[i]}</span><small>${equipment(i).map(m=>m.id).join(' / ')}</small>${icon('plus')}</summary>
+ ${order.map(i=>`<details name="family" data-family="${i}"><summary><span>${types[i]}</span><small>${[...new Set(equipment(i).map(m=>m.id))].join(' / ')}</small>${icon('plus')}</summary>
  ${equipment(i).map(m=>`<article data-line="${slug(m)}" data-terms="${m.id} ${m.name} ${m.tags} ${m.category} ${types[m.cargo]}">
  <a href="${page(m)}">${art(m)}<div><h2>${m.id}</h2><p>${m.name}</p></div></a>
  <p>${m.about}</p><div class="actions">${action('Смотреть модель',page(m))}${compareBtn(m)}</div></article>`).join('')}</details>`).join('')}
@@ -43,7 +44,7 @@ export function select(){
  ${altRequest}</section></div>`;
 }
 export function catalog(){
- return `<div class="ledger inventory"><aside>${photo('road')}<div><a href="index.html">ZubrTrail</a><h1>Каталог</h1></div></aside>
+ return `<div class="ledger inventory"><aside><img class="photo-road" src="${picture(products[0])}" alt=""><div><a href="index.html">ZubrTrail</a><h1>Каталог</h1></div></aside>
  <section class="stock">${catalogFilters()}
  <div class="stock-total"><span role="status" id="results"></span><a href="compare.html">${icon('compare')}Сравнить<b data-count hidden></b></a></div>
  <div class="stock-list">${products.map(m=>`<article ${attributes(m)}>
@@ -55,11 +56,11 @@ export function product(m){
  return `<div class="dossier">
  <section class="identity"><a href="catalog.html?cargo=${m.cargo}">${icon('grid')}${m.category}</a>
  <h1>${m.id}</h1><h2>${m.name}</h2><div class="actions">${action('Запросить КП','request.html?model='+slug(m))}${compareBtn(m)}</div></section>
- <div class="machine-plate">${art(m)}</div>
+ <div class="machine-plate">${equipmentGallery(m)}</div>
  ${params(m)}
  </div>
  <article class="editorial"><div><h2>Назначение</h2><p>${m.about}</p></div><div><h2>Для вашего маршрута</h2><p>${questions[m.n]}</p></div></article>
- ${altRequest}`;
+ ${specifications(m)}${altRequest}`;
 }
 export function about(){
  return `<div class="ledger"><aside>${photo('plant')}<div><p>Бобруйск, Беларусь</p><h1>Завод</h1></div></aside>

@@ -9,20 +9,20 @@ import logic from '../src/logic.js';
 
 const root=fileURLToPath(new URL('../dist/',import.meta.url));
 const read=f=>readFileSync(f,'utf8');
-const models=products.map(m=>({model:slug(m),kind:m.kind,cargo:String(m.cargo),terms:[m.id,m.name,types[m.cargo],m.tags].join(' ')}));
+const models=products.map(m=>({model:slug(m),kind:m.kind,side:String(m.side),rear:String(m.rear),cargo:String(m.cargo),terms:[m.id,m.name,types[m.cargo],m.tags].join(' ')}));
 const known=models.map(m=>m.model);
 
 test('Поиск по параметрам, латинским и кириллическим кодам',()=>{
- for(const [text,ids] of [['САТ-500',['sat500']],['sat 510',['sat510']],['САТ 47К',['sat47k']],['траЛ',['sat183','sat133']],['пшеница',['sat500','sat510']],['тракторный завод',[]]]){
+ for(const [text,ids] of [['САТ-500',['sat500','sat500-3','sat500-4']],['sat 510',['sat510','sat510-offset']],['САТ 47К',['sat47k']],['траЛ',['sat173','sat133']],['пшеница',['sat500','sat510','sat500-3','sat500-4','sat510-offset','sat515','sat118-grain']],['ТПС6-01',['tps6-01']],['тракторный завод',[]]]){
   assert.deepEqual(models.filter(m=>logic.matches(m,'',text)).map(m=>m.model),ids);
  }
  assert.equal(models.filter(m=>logic.matches(m,'1','зерно')).length,0);
 });
-test('Подбор по шести грузам и способу разгрузки',()=>{
+test('Подбор по всем видам груза и способу разгрузки',()=>{
  types.forEach((t,i)=>assert.ok(models.some(m=>logic.pick(m,String(i),'')),t));
- assert.deepEqual(models.filter(m=>logic.pick(m,'0','')).map(m=>m.model),['sat500','sat510']);
- assert.deepEqual(models.filter(m=>logic.pick(m,'0','side')).map(m=>m.model),['sat510']);
- assert.deepEqual(models.filter(m=>logic.pick(m,'0','rear')).map(m=>m.model),['sat500']);
+ assert.deepEqual(models.filter(m=>logic.pick(m,'0','')).map(m=>m.model),['sat500','sat510','sat500-3','sat500-4','sat510-offset','sat515','sat118-grain']);
+ assert.deepEqual(models.filter(m=>logic.pick(m,'0','side')).map(m=>m.model),['sat510','sat510-offset','sat515']);
+ assert.deepEqual(models.filter(m=>logic.pick(m,'0','rear')).map(m=>m.model),['sat500','sat510','sat500-3','sat500-4','sat510-offset','sat118-grain']);
 });
 test('Сравнение принимает до трёх уникальных известных кодов',()=>{
  assert.deepEqual(logic.selectedModels(['sat150','sat150','missing','sat510','sat500','sat183'],known),['sat150','sat510','sat500']);
@@ -50,7 +50,7 @@ function checkLinks(file,base){
   if(/^(https?:|tel:|mailto:)/.test(raw))continue;
   const u=new URL(raw.replaceAll('&amp;','&'),'file://'+file);
   const path=fileURLToPath(u);
-  assert.ok(path.startsWith(base),path);
+  assert.ok(path.startsWith(base)||path.startsWith(join(root,'photos')+'/'),path);
   assert.ok(existsSync(path),path);
   if(u.hash)assert.ok(read(path).includes('id="'+u.hash.slice(1)+'"'),raw);
   if(u.searchParams.has('model'))assert.ok(known.includes(u.searchParams.get('model')),raw);
@@ -63,9 +63,9 @@ test('Страница выбора открывает восемь версий
 });
 for(const v of Object.keys(variants)){
  const dir=join(root,v);
- test(v+' · 18 независимых HTML-страниц и все локальные ресурсы',()=>{
+ test(v+' · все страницы и локальные ресурсы',()=>{
   const files=readdirSync(dir).filter(p=>p.endsWith('.html'));
-  assert.equal(files.length,18);
+  assert.equal(files.length,12+products.length);
   files.forEach(f=>checkLinks(join(dir,f),dir+'/'));
   const css=join(dir,'assets/site.css');
   for(const [,url] of read(css).matchAll(/url\(([^)]+)\)/g)){
@@ -82,6 +82,10 @@ for(const v of Object.keys(variants)){
    assert.ok(compare.includes('data-col="'+slug(m)+'"'));
    assert.ok(file.includes('request.html?model='+slug(m)));
    assert.ok(Object.values(m.params).every(value=>file.includes(value)));
+   assert.ok(file.includes('href="'+m.source+'"'));
+   assert.equal((file.match(/data-frame>/g)||[]).length,m.photos.length);
+   for(const path of m.photos)assert.ok(file.includes('../photos/'+path.split('/').at(-1)));
+   for(const value of Object.values(m.specs))assert.ok(file.includes('<dd>'+value+'</dd>'),m.key+'/'+value);
   }
  });
 }
@@ -92,8 +96,8 @@ test('У главных разные маршруты и навигация',()=
  assert.equal((film.match(/data-slide/g)||[]).length,3);
  assert.match(film,/class="cargos"/);
  assert.match(desk,/class="rail"/);
- assert.equal((desk.match(/data-machine="/g)||[]).length,7);
- assert.equal((desk.match(/data-material="/g)||[]).length,6);
+ assert.equal((desk.match(/data-machine="/g)||[]).length,products.filter(m=>m.kind==='semi').length);
+ assert.equal((desk.match(/data-material="/g)||[]).length,types.length);
  assert.equal((factory.match(/class="chapter"/g)||[]).length,3);
  for(const text of [desk,factory])assert.doesNotMatch(text,/class="(?:top|foot-grid|cinema|card|owners)"/);
 });
@@ -101,7 +105,7 @@ test('Вариантам соответствуют три способа про
  assert.match(read(join(root,'drive/catalog.html')),/class="grid"/);
  assert.match(read(join(root,'pro/catalog.html')),/id="order"/);
  assert.match(read(join(root,'works/catalog.html')),/class="stock-list"/);
- assert.equal((read(join(root,'works/select.html')).match(/data-family=/g)||[]).length,6);
+ assert.equal((read(join(root,'works/select.html')).match(/data-family=/g)||[]).length,types.length);
  const order=read(join(root,'works/request.html'));
  assert.equal((order.match(/<section data-stage/g)||[]).length,3);
  for(const field of ['load','truck','unload','topic','model','note','person','contact'])assert.match(order,new RegExp('name="'+field+'"'));
@@ -137,7 +141,7 @@ test('Схема, карточки моделей и витрина исполь
     const deck=read(join(root,'podium/index.html')).split('data-deck="'+slug(m)+'"')[1].split('</article>')[0];
     assert.ok(deck.includes('href="'+page(m)+'"'));
     for(const value of Object.values(m.params).slice(0,2))assert.ok(deck.includes(value));
-    if(m.cargo===0){
+    if(['sat500','sat510'].includes(m.key)){
       const bureau=read(join(root,'bureau/index.html'));
       assert.ok(bureau.includes('href="'+page(m)+'"'));
       assert.ok(Object.values(m.params).every(value=>bureau.includes(value)));
@@ -176,15 +180,17 @@ test('Один видимый вход в каталог вне раскрыва
    assert.equal((svg.match(/<path/g)||[]).length,21);
    for(const path of svg.match(/<path[^>]+\/>/g))assert.ok(supplied.includes(path));
    assert.ok(!svg.includes('path88'));
+   assert.ok(!svg.includes('!important')&&!svg.includes('<style'));
+   assert.equal(svg.includes('<polygon'),asset==='logo-white');
   }
  }
 });
-test('Во всех каталогах фильтры по типу и грузу, поиск, девять видимых моделей',()=>{
+test('Во всех каталогах фильтры по типу и грузу, поиск, все исполнения',()=>{
  for(const v of Object.keys(variants)){
   const catalog=read(join(root,v,'catalog.html'));
   assert.ok(catalog.includes('id="filters"')&&catalog.includes('name="cargo"')&&catalog.includes('name="q"'));
   assert.equal((catalog.match(/name="kind"/g)||[]).length,3);
-  assert.equal((catalog.match(/data-model=/g)||[]).length,9);
+  assert.equal((catalog.match(/data-model=/g)||[]).length,products.length);
   for(const m of products){
    const card=catalog.split('data-model="'+slug(m)+'"')[1].split('</article>')[0];
    assert.ok(card.includes('data-kind="'+m.kind+'"')&&card.includes('href="'+page(m)+'"'));
@@ -195,10 +201,26 @@ test('Во всех каталогах фильтры по типу и груз�
 });
 test('Фильтры работают вместе для прицепов и полуприцепов',()=>{
  const query=(kind,cargo='',word='')=>models.filter(m=>logic.matches(m,cargo,word,kind)).map(m=>m.model);
- assert.deepEqual(query('trailer'),['sat135v','sat133']);
- assert.equal(query('semi').length,7);
- assert.deepEqual(query('trailer','1','САТ-135В'),['sat135v']);
+ assert.deepEqual(query('trailer'),['sat133']);
+ assert.equal(query('semi').length,21);
+ assert.deepEqual(query('trailer','1','САТ-135В'),[]);
  assert.deepEqual(query('trailer','3'),['sat133']);
- assert.deepEqual(query('semi','3'),['sat183']);
- assert.deepEqual(query('semi','3','сат133'),[]);
+ assert.deepEqual(query('semi','3'),['sat173']);
+ assert.deepEqual(query('semi','6'),['sat197','sat197-2']);
+});
+
+import {verifyAlbum} from '../src/photos.mjs';
+import {range} from '../src/range.mjs';
+test('Полная выгрузка завода и фотографии во всех карточках',()=>{
+ assert.deepEqual(known.slice().sort(),Object.keys(range).sort());
+ assert.equal(new Set(products.map(m=>m.source)).size,22);
+ assert.equal(new Set(products.map(m=>m.label)).size,22);
+ assert.equal(products.reduce((n,m)=>n+m.photos.length,0),196);
+ assert.equal(products.reduce((n,m)=>n+Object.keys(m.specs).length,0),341);
+ assert.equal(verifyAlbum(join(root,'photos')),193);
+ for(const m of products){
+  assert.match(m.source,/^https:\/\/www\.satpricep\.by\/catalog\//);
+  assert.deepEqual(m.photos.slice().sort(),range[m.key].photos.slice().sort());
+  assert.equal(Object.keys(m.params).length,4);
+ }
 });

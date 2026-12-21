@@ -1,9 +1,11 @@
+import {equipmentGallery,specifications,picture} from '../equipment.mjs';
 import * as works from '../works/views.mjs';
 import {products, types, questions, page, slug} from '../data.mjs';
 import {action, art, compareBtn, icon, params, phone} from '../layout.mjs';
 import {bureau} from './bureau.mjs';
 
-const photo=(name,alt='')=>`<img class="shot shot-${name}" src="assets/img/${name}.webp" alt="${alt}">`;
+const factoryShots={road:'sat47k',grain:'sat500',hangar:'sat545-3'};
+const photo=(name,alt='')=>`<img class="shot shot-${name}" src="${factoryShots[name]?picture(products.find(m=>m.key===factoryShots[name])):'assets/img/'+name+'.webp'}" alt="${alt}">`;
 import {catalogFilters,attributes,emptyResults,kindName} from '../catalog.mjs';
 const shortcuts={
  panorama:[['О заводе','about'],['Сервис','service']],
@@ -52,7 +54,7 @@ function mosaic(){
  <nav class="utility" aria-label="Дополнительно"><a href="lease.html">Лизинг</a><a href="compare.html">Сравнение</a><a href="contacts.html">Контакты</a>${phone}</nav>`;
 }
 const contents=[
- ['Каталог','road','Девять моделей для шести видов груза','catalog'],
+ ['Каталог','road','22 исполнения для семи видов груза','catalog'],
  ['Завод','frame','История производства в Бобруйске','about'],
  ['Под заказ','design','Задание для конструкторов','request?topic=1'],
  ['Лизинг','grain','Программы в Беларуси и России','lease'],
@@ -71,7 +73,7 @@ const deck=products.map(m=>`<article data-deck="${slug(m)}" ${m.n?'hidden':''}>
  ${action('О модели',page(m),'light')}</div></article>`).join('');
 function podium(){
  return `<h1 class="screen-label">Модельный ряд ZubrTrail</h1>
- <div class="showroom"><div class="model-switch" role="group" aria-label="Модель">${products.map(m=>`<button aria-pressed="${!m.n}" data-unit="${slug(m)}">${m.id}</button>`).join('')}</div>
+ <div class="showroom"><div class="model-switch" role="group" aria-label="Модель">${products.map(m=>`<button aria-pressed="${!m.n}" data-unit="${slug(m)}">${m.label}</button>`).join('')}</div>
  <div class="deck" aria-live="polite">${deck}</div>
  <button class="spin prior" data-move="-1" aria-label="Предыдущая модель">${icon('prev')}</button>
  <button class="spin later" data-move="1" aria-label="Следующая модель">${icon('next')}</button></div>`;
@@ -89,15 +91,15 @@ function assortment(v){
 }
 function sheet(m){
  const related=m.cargo===0?action('Сравнить зерновозы','compare.html?ids=sat500,sat510','outline'):'';
- return `<article class="sheet"><div class="sheet-pic">${art(m)}<p>Иллюстрация модели. Комплектация может отличаться.</p></div>
+ return `<article class="sheet"><div class="sheet-pic">${equipmentGallery(m)}</div>
  <section><a class="kicker" href="catalog.html">${m.category}</a><h1>${m.id}</h1><h2>${m.name}</h2><p>${m.about}</p>
  ${params(m)}<div class="actions">${action('Запросить КП','request.html?model='+slug(m))}${compareBtn(m)}</div>
  <details><summary>Что уточнить при заказе</summary><p>${questions[m.n]}</p>
  ${m.cargo===0?related:action('Запросить изменения','request.html?topic=1&amp;model='+slug(m),'outline')}</details>
- </section></article>`;
+ </section></article>${specifications(m)}`;
 }
 export const factory={
- panorama:option('panorama',panorama,assortment,['hangar','wheel']),
+ panorama:option('panorama',panorama,assortment,['wheel']),
  bureau:option('bureau',bureau,assortment,[],sheet),
  mosaic:option('mosaic',mosaic,assortment,['frame','wheel'],sheet),
  indexer:option('indexer',indexer,works.catalog,['frame','wheel']),

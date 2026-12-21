@@ -1,3 +1,4 @@
+import {equipmentGallery,specifications,picture} from '../equipment.mjs';
 import {products, types, questions, slug, page} from '../data.mjs';
 import {action, art, brand, catalogLink, compareBtn, email, icon, params, phone} from '../layout.mjs';
 
@@ -26,25 +27,26 @@ export function shell(file){
   top:`<a class="skip" href="#content">Перейти к содержанию</a>
   <header class="rail">${brand}${catalogLink(file)}<button type="button" class="square" data-menu aria-controls="nav" aria-expanded="false" aria-label="Меню">${icon('menu')}</button>
   <nav id="nav" aria-label="Разделы каталога">${menu}<section><strong>Отдел продаж</strong>${phone}${email}</section></nav></header>`,
-  bottom:`<div class="pro-note">© ZubrTrail <span>Изображения иллюстративные. Комплектацию уточняйте у производителя.</span></div>
+  bottom:`<div class="pro-note">© ZubrTrail <span>Комплектацию уточняйте у производителя.</span></div>
   <dialog id="zoom" aria-label="Увеличенное изображение модели"><button class="square" aria-label="Закрыть">${mark('close')}</button><div></div></dialog><div role="status" id="notice"></div>`
  };
 }
 const headline=(title,other='')=>`<div class="desk-heading"><h1>${title}</h1>${other}</div>`;
 const figure=m=>`<div class="render"><button class="enlarge" aria-label="Увеличить изображение ${m.id}">${art(m)}${mark('zoom')}</button></div>`;
 const price=m=>action('Запросить КП','request.html?model='+slug(m));
-const picker=()=>`<div class="material-options" role="group" aria-label="Вид груза">${types.map((s,i)=>`<button data-material="${i}" aria-pressed="${!i}"><i style="--x:${i%3*50}%;--y:${Math.floor(i/3)*100}%"></i>${s}</button>`).join('')}</div>`;
+const picker=()=>`<div class="material-options" role="group" aria-label="Вид груза">${types.map((s,i)=>`<button data-material="${i}" aria-pressed="${!i}"><i><img src="${picture(products.find(m=>m.cargo===i))}" alt=""></i>${s}</button>`).join('')}</div>`;
 const unloading=`<div class="unload-options"><h3>Разгрузка</h3>
  <button data-side="sat500" aria-pressed="false">Задняя</button>
- <button data-side="sat510" aria-pressed="true">Боковая и задняя</button></div>`;
+ <button data-side="sat510" aria-pressed="true">Боковая</button></div>`;
 export function home(){
  const search=`<form class="desk-search" action="catalog.html"><input type="search" name="q" aria-label="Поиск по каталогу" placeholder="Поиск по каталогу"><button class="square" aria-label="Найти">${icon('search')}</button></form>`;
  return `<div class="desk">${headline('Подбор полуприцепа',search)}
  <div class="config">
  <aside class="choices"><h2>Что перевозите?</h2>${picker()}${unloading}
+ <label class="version-select">Исполнение<select id="choose-version">${products.filter(m=>m.kind==='semi').map(m=>`<option value="${m.key}">${m.label}</option>`).join('')}</select></label>
  <a class="special" href="request.html?topic=1">${mark('plus')}Другой груз</a></aside>
  <div class="live" aria-live="polite">
- ${products.filter(m=>m.kind==="semi").map(m=>`<article data-machine="${slug(m)}" data-kind="${m.cargo}" ${m.id==='SAT510'?'':'hidden'}>
+ ${products.filter(m=>m.kind==="semi").map(m=>`<article data-machine="${slug(m)}" data-rear="${m.rear}" data-side-load="${m.side}" data-kind="${m.cargo}" ${m.id==='SAT510'?'':'hidden'}>
   <div class="drawing"><div class="drawing-title"><h2>${m.id}</h2><p>${m.name}</p></div>${figure(m)}${params(m,3)}</div>
   <div class="tools">${compareBtn(m)}<a class="spec-link" href="${page(m)}">Все характеристики</a>${price(m)}</div>
  </article>`).join('')}</div>
@@ -70,9 +72,9 @@ export function product(m){
  return `<div class="desk">
  <nav class="crumbs"><a href="catalog.html">Каталог</a><span>${m.id}</span></nav>
  ${headline(m.id,`<div class="actions">${compareBtn(m)}<button class="square" aria-label="Печать" data-print>${icon('print')}</button></div>`)}
- <div class="machine-data"><section><h2>${m.name}</h2><p>${m.about}</p>${figure(m)}</section>
+ <div class="machine-data"><section><h2>${m.name}</h2><p>${m.about}</p>${equipmentGallery(m)}</section>
  <div><h3>Характеристики</h3>${params(m)}${price(m)}
  ${action('Лизинг','lease.html?model='+slug(m),'outline')}</div></div>
- <details open><summary>Что уточнить при заказе</summary><p>${questions[m.n]}</p></details>
+ ${specifications(m)}<details open><summary>Что уточнить при заказе</summary><p>${questions[m.n]}</p></details>
  <details><summary>Сервис и документация</summary><p>Подготовьте VIN и год выпуска. <a class="spec-link" href="service.html">Перейти в сервис</a></p></details></div>`;
 }

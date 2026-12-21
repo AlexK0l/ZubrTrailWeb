@@ -1,6 +1,6 @@
 // Also bundled into each version as a classic script, including for file://.
 function normalize(value){
-  return value.toLowerCase().replace(/ё/g,'е').replace(/[сатк]/g,c=>({'с':'s','а':'a','т':'t','к':'k'})[c]).replace(/[\s-]+/g,'');
+  return value.toLowerCase().replace(/ё/g,'е').replace(/[саткп]/g,c=>({'с':'s','а':'a','т':'t','к':'k','п':'p'})[c]).replace(/[\s-]+/g,'');
 }
 function matches(item,cargo,text,kind=''){
   return (!kind || item.kind===kind) && (!cargo || item.cargo===cargo) && normalize(item.terms).includes(normalize(text));
@@ -10,7 +10,7 @@ function selectedModels(list,known){
 }
 function pick(item,cargo,unload){
   if(item.cargo!==cargo) return false;
-  return cargo!=='0'|| !unload || item.model===(unload==='side'?'sat510':'sat500');
+  return cargo!=='0'|| !unload || item[unload]==='true';
 }
 function goodContact(value){
   const v=value.trim();

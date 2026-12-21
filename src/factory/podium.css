@@ -3,21 +3,15 @@
 .podium .mast .shortcuts{margin-left:auto;margin-right:0}
 .podium.home .mast{border:none}
 .showroom{--base-h:clamp(138px,18svh,230px);--switch:clamp(64px,9svh,95px);position:relative}
-.model-switch{position:relative;display:flex;justify-content:center;align-items:center;height:var(--switch);gap:clamp(8px,2vw,40px);padding:0 var(--gutter);overflow:auto;scrollbar-width:none;scroll-behavior:smooth}
+.model-switch{position:relative;display:flex;justify-content:flex-start;align-items:center;height:var(--switch);gap:clamp(8px,2vw,40px);padding:0 var(--gutter);overflow:auto;scrollbar-width:none;scroll-behavior:smooth}
 .model-switch button{min-height:44px;font-weight:bold;flex:none;color:#59595b;border-radius:22px;padding:8px 18px;font-size:clamp(.95rem,1.23vw,1.6rem)}
 .model-switch [aria-pressed=true]{background:#141415;color:white}
 .model-switch button:hover{color:#f65425}
 .showroom .exhibit{position:relative;isolation:isolate;display:grid;place-items:center;min-height:max(420px,calc(100svh - var(--switch) - var(--bar) - var(--base-h)));overflow:hidden}
-.showroom .exhibit h2{position:absolute;top:3%;z-index:-1;color:#e01620;font:700 min(20vw,max(139px,24vh))/.99 Inter,sans-serif;letter-spacing:-.052em;padding-right:.052em}
-.showroom .exhibit .art{position:absolute;margin:0;width:min(57vw,max(490px,83vh));top:59%;transform:translateY(-46%);animation:glide .47s ease}
-@keyframes glide{from{transform:translate(5%,-46%);opacity:.2}to{transform:translate(0,-46%);opacity:1}}
-[data-deck="sat500"] .art{clip-path:polygon(0 37%,76% 13%,100% 21%,100% 100%,0 100%)}
-[data-deck="sat150"] .art{clip-path:polygon(0 36%,83% 12%,100% 21%,100% 100%,0 100%)}
-[data-deck="sat183"] .art{clip-path:polygon(0 36%,69% 36%,74% 6%,100% 9%,100% 100%,0 100%)}
-[data-deck="sat545"] .art{clip-path:polygon(0 31%,76% 14%,100% 20%,100% 100%,0 100%)}
-[data-deck="sat330"] .art{clip-path:polygon(0 26%,78% 9%,100% 15%,100% 100%,0 100%)}
-[data-deck="sat47k"] .art{clip-path:polygon(0 31%,79% 8%,100% 16%,100% 100%,0 100%)}
-[data-deck="sat510"] .art{clip-path:polygon(0 37%,81% 10%,100% 18%,100% 100%,0 100%)}
+.showroom .exhibit h2{color:#df151e;font:700 clamp(3rem,7.3vw,8.5rem)/1 Inter,sans-serif;letter-spacing:-.05em;margin:0 0 2vh}
+.showroom .exhibit{align-content:center;padding-block:12px 30px}
+.showroom .exhibit .art{position:relative;margin:0;width:min(64vw,calc((100svh - var(--switch) - var(--bar) - var(--base-h) - 7vw - 3.8rem) * 1.48));min-width:320px;aspect-ratio:1.47;animation:glide .47s ease}
+@keyframes glide{from{transform:translateX(5%);opacity:.2}to{transform:none;opacity:1}}
 .showroom .spin{position:absolute;top:calc((100% - var(--base-h) + var(--switch))/2);transform:translateY(-50%);width:clamp(52px,5.2vw,90px);aspect-ratio:1;border:1px solid #acacac;border-radius:50%;display:grid;place-items:center;transition:.24s}
 .spin .icon{width:43%;height:auto;stroke-width:1.4}
 .spin:hover{background:#161616;color:white;border-color:#161616}
@@ -43,8 +37,8 @@
 .podium .dossier .specs{text-align:left}
 @media(max-width:1000px){
  .model-switch{gap:6px}
- .showroom .exhibit h2{font-size:min(23vw,25vh);top:10%}
- .showroom .exhibit .art{width:min(74vw,92vh)}
+
+
  .stand{gap:2vw}
  .stand .specs dt{font-size:.84rem}
 }
@@ -53,14 +47,14 @@
  .stand{grid-template-columns:1fr 1.1fr auto}
  .stand .btn{padding-inline:15px}
  .showroom .exhibit{min-height:max(385px,calc(100svh - var(--switch) - var(--bar) - var(--base-h)))}
- .showroom .exhibit h2{top:calc(50% - 25vw)}
+
 }
 @media(max-width:680px){
  .showroom{--switch:66px;--base-h:248px}
  .model-switch button{font-size:.92rem;padding:7px 14px;min-height:39px}
  .showroom .exhibit{min-height:max(308px,calc(100svh - var(--switch) - var(--bar) - var(--base-h)))}
- .showroom .exhibit h2{font-size:24.6vw;top:calc(50% - 35vw)}
- .showroom .exhibit .art{width:97vw;top:56%}
+ .showroom .exhibit h2{font-size:13vw}
+ .showroom .exhibit .art{width:90vw;min-width:0}
  .stand{grid-template-columns:1fr;gap:16px;padding:22px 5vw;min-height:var(--base-h)}
  .stand .specs{gap:15px}
  .stand .kicker{margin-bottom:4px}
@@ -68,7 +62,8 @@
  .stand .specs dd{font-size:1.32rem}
  .stand h3{font-size:1.25rem}
  .stand .btn{min-height:46px}
- .showroom .spin{width:40px;top:calc(100% - var(--base-h) - 27px);background:white}
+ .showroom .spin{width:40px;top:calc(var(--switch) + 35px);background:white}
+ .showroom .exhibit{align-content:start;padding-top:12px}
  .podium .assort-list{grid-template-columns:1fr}
  .podium .assort-list article{padding:18px}
  .podium .machine-plate .art{max-width:100%;margin-block:0}

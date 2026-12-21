@@ -1,3 +1,4 @@
+import {picture} from './equipment.mjs';
 import {products, variants, scenarios, page} from './data.mjs';
 import {action, brand, cargos, grid, heading, icon, label, ownerLinks} from './layout.mjs';
 
@@ -5,7 +6,7 @@ function drive(){
  return `<section class="cinema" aria-label="Техника в работе" aria-roledescription="Карусель">
  <div aria-live="polite">${scenarios.map(([name,title,copy,img],i)=>`
  <article data-slide ${i?'hidden':''}>
- <img class="backdrop" alt="" src="assets/img/${img}.webp" ${i?'loading="lazy"':'fetchpriority="high"'}>
+ <img class="backdrop" alt="" src="${picture(products[i],i===1?8:0)}" ${i?'loading="lazy"':'fetchpriority="high"'}>
  <div class="wrap story">
  ${label('ZubrTrail &nbsp; / &nbsp; Сделано в Беларуси')}
  <h${i?2:1}>${title}</h${i?2:1}>
@@ -38,7 +39,7 @@ export function gallery(){
  return `<!doctype html><html lang="ru"><head>
  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
  <title>ZubrTrail — варианты сайта</title><link rel="icon" href="drive/assets/favicon.svg">
- <link rel="stylesheet" href="drive/assets/site.css?v=6"></head>
+ <link rel="stylesheet" href="drive/assets/site.css?v=7"></head>
  <body class="gallery"><main class="wrap">
  <div class="gallery-top">${brand.replace('assets/','drive/assets/')}<span>Дизайн сайта &nbsp; / &nbsp; 2026</span></div>
  <div class="gallery-intro"><h1>Завод и пять новых версий</h1>

@@ -1,3 +1,4 @@
+import {picture} from './equipment.mjs';
 import {products, types, variants, page, slug} from './data.mjs';
 
 const vectors = {
@@ -14,7 +15,7 @@ const vectors = {
 };
 export const icon = key => `<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="${vectors[key]}"/></svg>`;
 export const brand = `<a class="brand" href="index.html" aria-label="ZubrTrail, главная"><img src="assets/logo-white.svg" width="172" height="60" alt="ZubrTrail"></a>`;
-export const catalogLink=file=>`<a class="catalog-link" href="catalog.html"${file==='catalog.html'?' aria-current="page"':''}>${icon('grid')}Каталог</a>`;
+export const catalogLink=file=>`<a class="catalog-link" href="catalog.html"${file==='catalog.html'||products.some(m=>page(m)===file)?' aria-current="page"':''}>${icon('grid')}Каталог</a>`;
 export const phone = `<a class="phone" href="tel:+375296520045" aria-label="Позвонить в отдел продаж">${icon('call')}<span>+375 (29) 652-00-45</span></a>`;
 export const email = '<a href="mailto:info@satpricep.by">info@satpricep.by</a>';
 export const heading = (title,action='',url='catalog.html') => `<div class="section-top"><h2>${title}</h2>${action?`<a class="text-link" href="${url}">${action}</a>`:''}</div>`;
@@ -48,7 +49,7 @@ function footer(){
  <div><h3>Техника</h3><a href="catalog.html">Все модели</a><a href="select.html">Подбор по грузу</a><a href="compare.html">Сравнение</a><a href="request.html">Запросить КП</a></div>
  <div><h3>Владельцам</h3><a href="lease.html">Лизинг</a><a href="service.html">Сервис и гарантия</a><a href="service.html#parts">Запчасти</a><a href="about.html">О заводе</a></div>
  <div><h3><a href="contacts.html">Контакты</a></h3>${phone}<a href="tel:+79517107100">+7 (951) 710-71-00</a>${email}<p>Бобруйск, ул. К. Либкнехта, 6</p></div></div>
- <div class="legal"><span>© 2026 ZubrTrail</span><span>Изображения иллюстративные. Комплектацию и характеристики уточняйте у производителя.</span></div>
+ <div class="legal"><span>© 2026 ZubrTrail</span><span>Фото и характеристики техники предоставлены в каталоге ООО «Спецавтотехника».</span></div>
  </div></footer><div role="status" id="notice"></div>`;
 }
 export function html(v,file,title,content,shell,description='Прицепы и полуприцепы ZubrTrail из Бобруйска. Подбор техники по грузу, характеристики, покупка и обслуживание.'){
@@ -59,24 +60,23 @@ export function html(v,file,title,content,shell,description='Прицепы и �
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${title} — ZubrTrail</title><meta name="description" content="${description}">
 <link rel="icon" href="assets/favicon.svg">
-<link rel="stylesheet" href="assets/site.css?v=6">
-${home&&v!=='works'&&variants[v][2]?`<link rel="preload" as="image" href="assets/img/${variants[v][2]}.webp">`:''}
-<script src="assets/site.js?v=6" defer></script></head>
+<link rel="stylesheet" href="assets/site.css?v=7">
+${home&&v==='mosaic'&&variants[v][2]?`<link rel="preload" as="image" href="assets/img/${variants[v][2]}.webp">`:''}
+<script src="assets/site.js?v=7" defer></script></head>
 <body class="${frame.base||''}${v} ${home?'home':'inner'}" data-version="${v}">${['pro','bureau','podium'].includes(v)?frame.top.replace('assets/logo-white.svg','assets/logo.svg'):frame.top}
 <main id="content">${content}</main>${frame.bottom}</body></html>`;
 }
 export function art(m){
- return m.id==='SAT510'||typeof m.pic==='string'? `<span class="art studio"><img src="assets/img/${m.id==='SAT510'?'studio':m.pic}.webp" alt="${m.name} ${m.id}"></span>`:
- `<span class="art" role="img" aria-label="${m.name} ${m.id}" style="--x:${m.pic%2*100}%;--y:${[3.6,51.2,100][Math.floor(m.pic/2)]}%"></span>`;
+ return `<span class="art studio"><img src="${picture(m)}" alt="${m.id} · ${m.name}" loading="lazy" decoding="async"></span>`;
 }
 export function compareBtn(m){
- return `<button type="button" class="toggle" aria-pressed="false" data-compare="${slug(m)}" aria-label="Сравнить ${m.id}">${icon('compare')}<span>К сравнению</span></button>`;
+ return `<button type="button" class="toggle" aria-pressed="false" data-compare="${slug(m)}" data-label="${m.label}" aria-label="Сравнить ${m.id}">${icon('compare')}<span>К сравнению</span></button>`;
 }
 export function params(m,count=4){
  return `<dl class="specs">${Object.entries(m.params).slice(0,count).map(([key,val])=>`<div><dt>${key}</dt><dd>${val}</dd></div>`).join('')}</dl>`;
 }
 export function card(m,extended=false){
- return `<article class="card" data-model="${slug(m)}" data-cargo="${m.cargo}" data-kind="${m.kind}" data-terms="${m.id} ${m.name} ${types[m.cargo]} ${m.category} ${m.tags} ${Object.values(m.params).join(' ')}">
+ return `<article class="card" data-model="${slug(m)}" data-cargo="${m.cargo}" data-side="${m.side}" data-rear="${m.rear}" data-kind="${m.kind}" data-terms="${m.id} ${m.name} ${types[m.cargo]} ${m.category} ${m.tags} ${Object.values(m.params).join(' ')}">
  <a class="card-link" href="${page(m)}">${art(m)}<h3>${m.id}</h3><p>${m.name}</p></a>
  ${extended?'<p class="use">'+m.about+'</p>':''}
  ${params(m,extended?4:2)}
@@ -86,7 +86,7 @@ export const grid = (models,extended=false)=>`<div class="grid">${models.map(m=>
 export function cargos(button=false){
  return `<div class="cargos">${types.map((s,i)=>{
  const el=button?'button':'a';
- return `<${el} ${button?`type="button" data-choice="${i}" aria-pressed="false"`:`href="catalog.html?cargo=${i}"`}><span style="--x:${i%3*50}%;--y:${Math.floor(i/3)*100}%"></span><b>${s}</b></${el}>`;
+ return `<${el} ${button?`type="button" data-choice="${i}" aria-pressed="false"`:`href="catalog.html?cargo=${i}"`}><span><img src="${picture(products.find(m=>m.cargo===i))}" alt="" loading="lazy"></span><b>${s}</b></${el}>`;
  }).join('')}</div>`;
 }
 export function endcap(title='Нужна другая комплектация?',copy='Опишите груз, тягач и условия разгрузки. Укажите пожелания к кузову и осям.'){
@@ -97,4 +97,3 @@ export const ownerLinks=`<section class="wrap section">${heading('Покупка
  ['service.html','Обслуживание','Ремонт, гарантия и руководства'],
  ['service.html#parts','Запчасти','Подбор по модели и VIN']
 ].map(([href,name,desc])=>`<a href="${href}"><h3>${name}</h3><p>${desc}</p>${icon('plus')}</a>`).join('')}</div></section>`;
-

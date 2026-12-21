@@ -1,0 +1,109 @@
+/* Shared photo and specification controls, inside each design's own layout. */
+.art.studio,.equipment-gallery,.equipment-gallery button,.main-photo,.photo-view img{border-radius:var(--radius)}
+.art.studio{overflow:hidden;background:#f4f4f4}
+.art.studio img{object-fit:contain}
+.card-link,.sheet-pic,.machine-plate,.machine-data>section,.equipment-gallery,.photo-strip,.detail>div{min-width:0}
+.sheet-pic{padding:0;background:none}
+.equipment-gallery{align-self:center;width:100%;margin:auto;max-width:930px}
+.machine-data .equipment-gallery{margin-top:22px}
+.main-photo,.photo-view{display:block;width:100%;position:relative;background:#f3f4f5;overflow:hidden}
+.photo-view{cursor:zoom-in}
+.photo-view img{width:100%;aspect-ratio:1.47;object-fit:contain}
+.photo-count,.photo-view span{position:absolute;background:#131416d9;color:white;bottom:14px;display:grid;place-items:center}
+.photo-count{left:14px;padding:4px 11px;font-size:.81rem;pointer-events:none;font-variant-numeric:tabular-nums}
+.photo-view span{right:14px;width:42px;height:42px;border-radius:50%}
+.photo-view:hover span,.full-photo button:hover{background:var(--red)}
+.photo-strip{display:flex;gap:8px;overflow-x:auto;scrollbar-width:thin;padding-block:10px 6px;scroll-behavior:smooth;scrollbar-color:#959595 transparent}
+.photo-strip button{flex:none;padding:2px;border:2px solid transparent;width:clamp(72px,6.6vw,120px)}
+.photo-strip button[aria-pressed=true]{border-color:var(--red)}
+.photo-strip button:focus-visible,.photo-view:focus-visible{outline-offset:-3px}
+.photo-strip img{object-fit:cover;aspect-ratio:1.55;width:100%}
+.full-photo{background:#101010;color:white;border:0;width:min(1300px,98vw);max-width:100%;max-height:100dvh;padding:0;overflow:auto}
+.full-photo::backdrop{background:#070707ed}
+.full-photo>img{width:100%;height:min(78dvh,870px);object-fit:contain}
+.full-photo>div{display:flex;align-items:center;justify-content:space-between;padding:15px 20px}
+.full-photo button{position:absolute;display:grid;place-items:center;top:calc(50% - 24px);width:48px;height:48px;border-radius:50%;background:#151515c9;color:white;border:1px solid #fff9}
+.full-photo .dismiss{top:12px;right:12px}
+.full-photo .dismiss svg{transform:rotate(45deg)}
+.full-photo .rewind{left:12px}
+.full-photo .advance{right:12px}
+html:has(dialog[open]){overflow:hidden}
+.tech-data{margin:0 var(--edge) var(--pad);color:#161616}
+.tech-title{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:26px}
+.tech-title h2{font-size:clamp(1.7rem,3vw,3.8rem);line-height:1.15;overflow-wrap:anywhere}
+.tech-title a{font-size:.92rem;font-weight:bold;border-bottom:1px solid var(--red);padding-bottom:3px}
+.tech-title a:hover{color:var(--red)}
+.tech-data dl{border-top:2px solid currentColor}
+.tech-data dl div{display:grid;grid-template-columns: minmax(0,42fr) minmax(0,58fr);gap:18px;border-bottom:1px solid var(--border);padding:15px clamp(4px,1vw,22px)}
+.tech-data dl div:nth-child(even){background:#f5f6f7}
+.tech-data dt{color:#55565a}
+.tech-data dd{font-weight:bold;overflow-wrap:anywhere}
+.tech-data>p{font-size:.9rem;color:var(--muted);margin-top:20px}
+.pro .tech-data,.drive .tech-data{margin:var(--pad) 0}
+.pro .tech-title h2{font-size:clamp(1.55rem,2.4vw,2.4rem)}
+.podium .machine-plate{width:min(740px,100%);margin:18px auto 0}
+.works .identity h1{overflow-wrap:anywhere}
+.works .stock-list .art.studio{margin:0 auto 18px;max-width:none}
+.inventory .stock-list article{padding:0}
+.stock-list article>a>div,.stock-list article .specs,.stock-list article .actions{margin-inline:clamp(14px,1.55vw,28px)}
+.stock-list article .actions{margin-bottom:20px}
+.stock-list article>a>div>small{font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-size:.72rem}
+.inventory aside .photo-road{object-position:49% 50%}
+.podium .assort-list .art.studio{margin-top:18px}
+.panorama .assort-list .art.studio{margin-bottom:8px}
+.cargos span{background-color:#333;background-image:none}
+.cargos span img{width:100%;height:100%;object-fit:cover}
+.cargos span:after{background:linear-gradient(0deg,#080808ee,transparent 90%)}
+.material-options i{background:none;overflow:hidden}
+.material-options i img{width:100%;height:100%;object-fit:cover}
+.material-options button:last-child{grid-column:1/-1;flex-direction:row;justify-content:center;gap:8px}
+.version-select{margin:14px 0;font-size:.94rem}
+.version-select select{background:#fff;font-size:.92rem;min-height:44px;max-width:100%;padding:8px}
+.choices,.choices .version-select{min-width:0}
+.unavailable p{margin-block:28px}
+#compare-list .toggle span{font-size:.93rem}
+.pro #compare-list .toggle{font-size:.9rem}
+.rail .catalog-link{flex-shrink:0}
+@media(min-width:1041px){
+ .cargos{grid-template-columns:repeat(7,minmax(0,1fr))}
+ .cargos a,.cargos button{padding:1vw}
+ .cargos b{font-size:clamp(.85rem,1.18vw,1.45rem)}
+}
+@media(min-width:930px){
+ .bureau .mast .catalog-link{margin-left:auto}
+ .bureau .mast .shortcuts{margin-left:0}
+}
+@media(max-width:1040px){
+ .drive .bar-tools{margin-left:0}
+ .drive .bar{gap:12px}
+ .drive .bar .catalog-link{font-weight:bold;font-size:.94rem}
+}
+@media(max-width:780px){
+ .material-options button:last-child{grid-column:auto}
+ .version-select{display:flex;gap:12px;margin:6px 0 0;align-items:center}
+ .version-select select{flex:1}
+ .drive .detail>div h1,.works .identity h1,.podium .dossier .identity h1,.sheet h1{font-size:clamp(2.4rem,15.2vw,5rem)}
+ .tech-data dl div{gap:12px;font-size:.91rem;padding:13px 6px}
+ .tech-data dt{overflow-wrap:anywhere}
+ .tech-title{margin-bottom:18px}
+ .photo-view span{width:36px;height:36px}
+ .full-photo>img{height:min(68dvh,115vw)}
+ .full-photo .advance,.full-photo .rewind{top:auto;bottom:6px;width:40px;height:40px}
+ .full-photo>div{padding-inline:62px;justify-content:center;gap:12px}
+ .stock-list article .actions{gap:6px}
+}
+@media(max-width:570px){
+ .drive .bar{gap:8px}
+ .version-select{font-size:.8rem}
+ .version-select select{font-size:.86rem}
+ .cargos>:last-child{grid-column:1/-1;aspect-ratio:3}
+ .photo-strip button{width:66px}
+ .mast .brand .icon{display:none}
+ .stock-list .btn{font-size:.83rem;padding-inline:12px}
+}
+@media print{
+ .photo-strip,.photo-view span,.photo-count,.tech-title a,.equipment-gallery dialog{display:none}
+ .equipment-gallery{max-width:350px}
+ .tech-data dl div{break-inside:avoid;padding:6pt;font-size:10pt}
+ .tech-data,.drive .tech-data,.pro .tech-data{margin:15pt 0}
+}

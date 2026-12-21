@@ -18,11 +18,13 @@ const titles={compare:'Сравнение моделей',request:'Запрос 
 const js=`'use strict';\nconst modelIds=${JSON.stringify(products.map(slug))};\n`+
   await readFile('src/logic.js','utf8')+'\n'+await readFile('src/site.js','utf8');
 if(!target)await rm('dist',{recursive:true,force:true});
+if(!target)await cp('src/photos','dist/photos',{recursive:true});
 for(const v of builds){
   const dir='dist/'+v;
   if(target)await rm(dir,{recursive:true,force:true});
   await mkdir(dir,{recursive:true});
-  await cp('assets',dir+'/assets',{recursive:true});
+  if(target)await cp('src/photos',dir+'/photos',{recursive:true});
+  await cp('assets',dir+'/assets',{recursive:true,filter:path=>!path.endsWith('.webp')||path.endsWith('plant.webp')});
   await brandAssets(dir+'/assets');
   const design=designs[v];
   const extra=async ext=>{
@@ -31,15 +33,21 @@ for(const v of builds){
     return chunks.join('\n');
   };
   await writeFile(dir+'/assets/site.js',js+'\n'+await extra('js'));
-  await writeFile(dir+'/assets/site.css',await readFile('src/site.css','utf8')+'\n'+await extra('css')+'\n'+await readFile('src/catalog.css','utf8'));
-  if(v==='works'||factory[v])for(const image of ['road.webp','design.webp'])await cp('src/works/'+image,dir+'/assets/img/'+image);
+  await writeFile(dir+'/assets/site.css',await readFile('src/site.css','utf8')+'\n'+await extra('css')+'\n'+await readFile('src/catalog.css','utf8')+'\n'+await readFile('src/equipment.css','utf8'));
+  if(v==='works'||factory[v])for(const image of ['design.webp'])await cp('src/works/'+image,dir+'/assets/img/'+image);
   for(const image of design.images??[])await cp('src/factory/'+image+'.webp',dir+'/assets/img/'+image+'.webp');
-  const write=(file,title,body,desc)=>writeFile(dir+'/'+file,html(v,file,title,body,design.shell,desc));
+  const write=(file,title,body,desc)=>writeFile(dir+'/'+file,html(v,file,title,target?body.replaceAll('../photos/','photos/'):body,design.shell,desc));
   await write('index.html','Прицепы и полуприцепы из Беларуси',(design.home??homes[v])());
   for(const [name,render] of Object.entries(sections)){
     await write(name+'.html',titles[name]??tabs[name][0],(design[name]??render)(v));
   }
   for(const m of products)await write(page(m),m.id+' · '+m.name,(design.product??product)(m,v),m.about);
-  console.log(dir,1+Object.keys(sections).length+products.length,'pages');
+  // Former demo links remain usable without presenting discontinued listings as current.
+  for(const [code,id] of [['sat183','SAT183'],['sat330','SAT330'],['sat135v','SAT135В']]){
+    await write(code+'.html',id+' · Каталог',`<section class="wrap section unavailable"><h1>${id}</h1>
+    <p>Этой модели сейчас нет в каталоге завода. Уточнить возможность поставки можно в отделе продаж.</p>
+    <div class="actions"><a class="btn black" href="catalog.html">Открыть каталог</a><a class="btn outline" href="contacts.html">Связаться с заводом</a></div></section>`);
+  }
+  console.log(dir,4+Object.keys(sections).length+products.length,'pages');
 }
 if(!target)await writeFile('dist/index.html',gallery());

@@ -1,3 +1,4 @@
+import {equipmentGallery,specifications} from './equipment.mjs';
 import {types, products, questions, topics, page, slug} from './data.mjs';
 import {action, art, breadcrumbs, cargos, compareBtn, email, endcap, grid, heading, icon, intro, label, params, phone} from './layout.mjs';
 
@@ -18,7 +19,7 @@ function select(){
  return `<div class="wrap section">${intro('Что перевозите?','Выберите груз, чтобы увидеть подходящие модели и условия их применения.')}
  ${cargos(true)}
  <div id="selection" class="selection" hidden>
- <label id="unload">Разгрузка<select id="direction"><option value="">Все варианты</option><option value="rear">Достаточно задней</option><option value="side">Нужна боковая</option></select></label>
+ <label id="unload">Разгрузка<select id="direction"><option value="">Все варианты</option><option value="rear">Задняя</option><option value="side">Боковая</option></select></label>
  <div class="section-top"><h2 id="pick" tabindex="-1">Подходящая техника</h2>${action('Сравнение','compare.html','black','compare')}</div>
  ${grid(products)}
  </div></div>
@@ -29,26 +30,26 @@ export function product(m,v){
  return `<div class="wrap section">
  ${breadcrumbs(m.id,'<a href="catalog.html">Каталог</a>')}
  <section class="detail">
- <div>${art(m)}<p class="fine">Иллюстрация модели. Комплектация может отличаться.</p></div>
+ ${equipmentGallery(m)}
  <div>${label(types[m.cargo])}<h1>${m.id}</h1><h2>${m.name}</h2><p>${m.about}</p>
  ${params(m)}
  ${v==='works'?'<a class="text-link" href="request.html?topic=1&amp;model='+slug(m)+'">Запросить изменения конструкции</a>':''}
  <div class="actions">${action('Запросить КП','request.html?model='+slug(m))}${compareBtn(m)}<button class="square" aria-label="Распечатать характеристики" data-print>${icon('print')}</button></div>
  </div>
  </section>
- <div class="callout"><div><h3>Что уточнить при заказе</h3><p>${questions[m.n]}</p></div>
+ ${specifications(m)}<div class="callout"><div><h3>Что уточнить при заказе</h3><p>${questions[m.n]}</p></div>
  ${m.cargo===0?action('Сравнить зерновозы','compare.html?ids=sat500,sat510','black'):action('Условия лизинга','lease.html?model='+slug(m),'black')}</div></div>
  <section class="pale"><div class="wrap section">${heading('Другие модели','Каталог')}${grid(others)}</div></section>`;
 }
 function comparison(){
- const values=[...new Set(products.flatMap(m=>Object.keys(m.params)))];
+ const values=[...new Set(products.flatMap(m=>Object.keys(m.specs)))];
  const cols=render=>products.map(m=>`<td data-col="${slug(m)}" hidden>${render(m)}</td>`).join('');
  return `<div class="wrap section">${intro('Сравнение моделей','Добавьте до трёх моделей. Прочерк означает, что параметр не указан или неприменим.')}
  <div id="compare-list" class="actions">${products.map(compareBtn).join('')}</div>
  <div id="compare-empty" class="empty"><h2>Выберите первую модель</h2><p>Для быстрого старта можно сопоставить два зерновоза по типу разгрузки.</p>${action('Сравнить SAT500 и SAT510','compare.html?ids=sat500,sat510')}</div>
  <div id="compare-box" hidden><div class="scrolltable" tabindex="0" role="region" aria-label="Характеристики выбранных моделей">
  <table><tbody><tr><th>Техника</th>${cols(m=>`<a href="${page(m)}">${art(m)}<b>${m.id}</b><p>${m.name}</p></a>`)}</tr>
- ${values.map(key=>`<tr class="row"><th scope="row">${key}</th>${cols(m=>m.params[key]||'—')}</tr>`).join('')}
+ ${values.map(key=>`<tr class="row"><th scope="row">${key}</th>${cols(m=>m.specs[key]||'—')}</tr>`).join('')}
  <tr><th>Предложение</th>${cols(m=>action('КП на '+m.id,'request.html?model='+slug(m),'red'))}</tr></tbody></table>
  </div><div class="actions"><button type="button" class="btn outline" data-clear>Очистить</button><button type="button" class="btn black" data-print>${icon('print')}Печать</button></div></div></div>`;
 }
