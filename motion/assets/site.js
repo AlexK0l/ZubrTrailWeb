@@ -1,11 +1,15 @@
 'use strict';
-const modelIds=["sat500","sat150","sat173","sat545","sat700","sat47k","sat510","sat133","sat500-3","sat500-4","sat510-offset","sat515","sat118-grain","sat118","sat545-3","sat150-4","sat197","sat197-2","sat600","tps6","tps6-01","tt1s"];
+const modelIds=["sat500","sat150","sat173","sat545","sat700","sat47k","sat510","sat133","sat500-3","sat500-4","sat510-offset","sat515","sat118-grain","sat118","sat545-3","sat150-4","sat197","sat197-2","sat600","tps6","tps6-01","tt1s","sat500-p8","sat500-p9","sat500-p10","sat500-p13","sat510-p14","sat510-p15","sat510-p17","sat510-p19","sat545-p20","sat545-p21","sat545-p22","sat545-p24","sat150-p26","sat150-p28","sat150-p30","sat150-p31","sat150-p32","sat150-p33","sat150-p34","sat118-p37","sat118-p38","sat118-p40","sat118-p41","sat118-p42","sat118-p43","sat118-p44","sat118-p45","sat118-p46","sat118-p47","sat118-p48","sat118-p49","sat197-p52","sat47k-p57","sat47k-p58"];
 // Also bundled into each version as a classic script, including for file://.
 function normalize(value){
   return value.toLowerCase().replace(/ё/g,'е').replace(/[саткп]/g,c=>({'с':'s','а':'a','т':'t','к':'k','п':'p'})[c]).replace(/[\s-]+/g,'');
 }
 function matches(item,cargo,text,kind=''){
-  return (!kind || item.kind===kind) && (!cargo || item.cargo===cargo) && normalize(item.terms).includes(normalize(text));
+  if((kind&&item.kind!==kind)||(cargo&&item.cargo!==cargo))return false;
+  const query=normalize(text);
+  // A three-digit model query must not match the tail of a payload in kg.
+  if(/^\d{3}$/.test(query))return item.model.startsWith('sat'+query);
+  return normalize(item.terms).includes(query);
 }
 function selectedModels(list,known){
   return [...new Set(list.filter(v=>known.includes(v)))].slice(0,3);
@@ -54,7 +58,14 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape' && menu.getAttribute('aria-expanded')==='true'){openNav(false);menu.focus()}
 });
 document.addEventListener('click',e=>{if(!e.target.closest('header'))openNav(false)});
-all('[data-print]').forEach(btn=>btn.onclick=()=>window.print());
+all('[data-print]').forEach(btn=>btn.onclick=async()=>{
+ const drawing=document.querySelector('.sheet-image img');
+ if(drawing){
+  drawing.loading='eager';
+  await drawing.decode().catch(()=>{});
+ }
+ window.print();
+});
 
 function slides(slideSelector,buttons){
   const items=all(slideSelector), picks=all(buttons);

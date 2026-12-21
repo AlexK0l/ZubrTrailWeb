@@ -719,3 +719,34 @@ body.v11{--cover-ms:350;--reveal-ms:380;--strip-bg:#141516;--strip-time:40s;--fr
  [data-version] *,[data-version] *:before,[data-version] *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
  [data-version] .power-reveal{opacity:1!important;translate:none!important}
 }
+
+/* Technical sheets are shared by the desktop catalog, quick view and printed passport. */
+.album-note{margin-top:7px;font:400 .85rem/1.5 Inter,Arial,sans-serif;letter-spacing:normal;text-transform:none;text-align:left}
+.album-note a{font-weight:bold;text-decoration:underline;text-underline-offset:3px;color:inherit}
+.factory-sheet,.sheet-others,.catalog-origin{font:400 1rem/1.5 Inter,Arial,sans-serif;letter-spacing:normal;text-transform:none;min-width:0}
+.sheet-others{margin:0 0 24px;border-block:1px solid #87878760}
+.sheet-others summary,.factory-sheet summary{cursor:pointer;padding:14px 0;font-weight:700;overflow-wrap:anywhere}
+.sheet-others summary::marker,.factory-sheet summary::marker{color:var(--red)}
+.sheet-others .siblings{margin:0 0 18px;flex-wrap:wrap}
+.sheet-others .siblings a{white-space:normal}
+.editions .sheet-others{margin:12px 0 0}
+.editions .sheet-others .chips{margin:0 0 12px;flex-wrap:wrap}
+.editions .sheet-others .chips button{font-size:.84rem;white-space:normal;text-align:left}
+.factory-sheet{margin:26px 0 20px}
+.factory-sheet .sheet-meta{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 16px;padding:14px 0;border-top:2px solid currentColor}
+.factory-sheet .sheet-meta span{font-size:.88rem;font-weight:700}
+.factory-sheet p,.catalog-origin{margin:12px 0;font-size:.9rem;line-height:1.55}
+.factory-sheet .sheet-warning{border-left:4px solid var(--orange,#FFAB00);background:#fff4d8;color:#25211a;margin:0 0 16px;padding:12px 14px}
+.factory-sheet .sheet-image{display:block;color:white;background:#171819;border:1px solid #93959860;text-decoration:none}
+.factory-sheet .sheet-image img{background:white;display:block;width:100%;margin:0;max-height:min(67vh,680px);height:auto;object-fit:contain;object-position:center;padding:clamp(6px,1vw,18px)}
+.factory-sheet .sheet-image span{display:block;padding:12px 16px;font-weight:700;font-size:.91rem;line-height:1.4}
+.factory-sheet .sheet-image:hover span{color:var(--orange,#FFAB00)}
+.factory-sheet details{border-block:1px solid #81838a55}
+.factory-sheet details p{margin:0 0 14px}
+@media print{
+ .sheet-others,.factory-sheet details,.factory-sheet .sheet-image span{display:none!important}
+ .factory-sheet,.factory-sheet .sheet-image{break-inside:avoid}
+ .factory-sheet .sheet-image{border:none;background:none}
+ .factory-sheet .sheet-image img{max-height:135mm;object-fit:contain}
+ .factory-sheet p{font-size:9pt}
+}
