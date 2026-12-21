@@ -27,19 +27,27 @@ function drive(){
 export const homes={drive};
 
 export function gallery(){
+ const ids=Object.keys(variants);
+ const entries=keys=>keys.map(v=>{
+ const [name,,,desc]=variants[v];
+ return `<article class="concept">
+ <div class="sample"><iframe title="Предпросмотр. ${name}" src="${v}/index.html" tabindex="-1" scrolling="no" loading="lazy" inert aria-hidden="true"></iframe></div>
+ <div class="specimen"><span class="variant-number">Вариант ${ids.indexOf(v)+1}${v==='works'?' · Основа':''}</span>
+ <h2><a href="${v}/index.html">${name}</a></h2><p>${desc}</p><strong>Открыть сайт</strong></div></article>`;
+ }).join('');
  return `<!doctype html><html lang="ru"><head>
  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
  <title>ZubrTrail — варианты сайта</title><link rel="icon" href="drive/assets/bison.svg">
- <link rel="stylesheet" href="drive/assets/site.css?v=3"></head>
+ <link rel="stylesheet" href="drive/assets/site.css?v=4"></head>
  <body class="gallery"><main class="wrap">
  <div class="gallery-top">${brand.replace('assets/','drive/assets/')}<span>Дизайн сайта &nbsp; / &nbsp; 2026</span></div>
- <div class="gallery-intro"><h1>Три варианта сайта</h1>
+ <div class="gallery-intro"><h1>Завод и пять новых версий</h1>
  <div class="modes" role="group" aria-label="Размер предпросмотра">
  <button data-screen="desktop" aria-pressed="true">Компьютер</button>
  <button data-screen="mobile" aria-pressed="false">Смартфон</button></div></div>
- <div class="previews">${Object.entries(variants).map(([v,[name,tag,img,desc]])=>`<article class="concept">
- <div class="sample"><iframe title="Предпросмотр. ${name}" src="${v}/index.html" tabindex="-1" scrolling="no" inert aria-hidden="true"></iframe></div>
- <div class="specimen"><h2><a href="${v}/index.html">${name}</a></h2><p>${desc}</p><strong>Открыть сайт</strong></div></article>`).join('')}</div>
+ <div class="previews">${entries(ids.slice(2))}</div>
+ <h2 class="previous">Первые два варианта</h2>
+ <div class="previews">${entries(ids.slice(0,2))}</div>
  <script>
  const canvases=document.querySelectorAll('.sample');
  function sizePreviews(){

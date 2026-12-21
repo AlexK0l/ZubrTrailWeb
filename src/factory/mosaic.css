@@ -1,0 +1,77 @@
+/* Asymmetric factory entrance */
+.mosaic.home{background:#101010;color:white}
+.mosaic .mast{background:#101010}
+.mosaic .mast .menu-key{order:-4}
+.mosaic .mast .brand{margin-right:auto}
+.mosaic .mast .shortcuts{margin-right:0;color:#d4d4d4}
+.mosaic .mast .reach{display:none}
+.mosaic .mast>.phone .icon{width:17px;color:var(--orange)}
+.wall{display:grid;min-height:max(555px,calc(100svh - var(--bar) - 74px));grid-template-columns:1.7fr 1fr 1fr;grid-template-rows:1.18fr .52fr .48fr;gap:10px;padding:0 14px}
+.tile{position:relative;overflow:hidden;isolation:isolate;display:flex;gap:14px;align-items:flex-end;justify-content:space-between;padding:clamp(22px,2.4vw,48px)}
+.tile:focus-visible{outline-offset:-4px}
+.tile:nth-child(3){background:var(--red)}
+.tile:first-child{grid-row:1/3;grid-column:1}
+.tile:nth-child(2){grid-row:1;grid-column:2/4}
+.tile:nth-child(3){grid-row:2/4;grid-column:2}
+.tile:nth-child(4){grid-column:3;grid-row:2/4}
+.tile:nth-child(5){grid-column:1;grid-row:3;background:#101010}
+.tile:first-child{align-items:flex-start}
+.tile:first-child>div,.tile:first-child>.icon{margin-top:1vw}
+.tile .shot{transition:transform .65s}
+.tile:after{content:'';position:absolute;z-index:-1;inset:0;background:linear-gradient(0deg,#090909eb,transparent 75%)}
+.tile:first-child:after{background:linear-gradient(#090909b8,transparent 60%)}
+.tile:nth-child(3):after{display:none}
+.tile:nth-child(5):after{background:linear-gradient(90deg,#080808e3,#08080855)}
+.tile h2{font-size:clamp(2rem,3.8vw,6.8rem);margin-top:8px;line-height:1.12}
+.tile:first-child h2,.tile:nth-child(2) h2{font-size:clamp(2.5rem,5vw,8rem)}
+.tile .icon{width:clamp(36px,3.4vw,64px);height:auto;padding:8px;border:1px solid #fffb;border-radius:50%;transition:background .24s}
+.tile:hover .shot{transform:scale(1.05)}
+.tile:hover .icon{background:var(--red);border-color:transparent}
+.tile:nth-child(3):hover .icon{background:white;color:var(--red)}
+.tile:nth-child(3){align-content:space-between;flex-direction:column-reverse;align-items:flex-start}
+.tile:nth-child(3) .icon{align-self:flex-end}
+.tile:nth-child(3) .kicker{max-width:15em}
+.tile:nth-child(5){align-items:center}
+.tile:nth-child(5) h2{font-size:clamp(1.9rem,2.8vw,4.6rem)}
+.utility{display:flex;align-items:center;gap:3vw;padding:15px var(--gutter);min-height:74px}
+.utility .phone{margin-left:auto}
+.utility .phone .icon{color:var(--orange);width:17px}
+.utility a:hover{color:var(--orange)}
+.mosaic .assortment{color:white;background:#101010}
+.mosaic .assort-head a:hover{color:var(--orange)}
+.mosaic .assort-filters{border-color:#555}
+.mosaic .assort-filters span[role]{color:#eee}
+.mosaic .assort-list,.mosaic .assort-filters label{color:var(--ink)}
+.mosaic .assort-list{gap:12px}
+.mosaic .assort-list article{border-bottom:5px solid var(--red)}
+.mosaic .sheet{grid-template-columns:46fr 54fr}
+.mosaic .sheet-pic{grid-column:2;grid-row:1}
+.mosaic .sheet h1{color:var(--red)}
+@media(max-width:1100px){
+ .wall{grid-template-columns:1.38fr 1fr 1fr}
+ .tile{padding:20px;gap:8px}
+ .tile:nth-child(4){flex-direction:column-reverse;align-items:flex-start}
+ .tile:nth-child(4) .icon{align-self:flex-end}
+}
+@media(max-width:930px){
+ .mosaic .mast .reach{display:grid}
+ .mosaic .mast .menu-key{justify-content:flex-start}
+ .tile .kicker{font-size:.77rem}
+}
+@media(max-width:760px){
+ .wall{grid-template-columns:1fr 1fr;grid-template-rows:1.3fr 1fr 1fr;gap:7px;padding:0 8px;min-height:max(600px,calc(100svh - var(--bar) - 64px))}
+ .tile:first-child,.tile:nth-child(2),.tile:nth-child(3),.tile:nth-child(4),.tile:nth-child(5){grid-area:auto;padding:15px;align-self:stretch;border:0;align-items:flex-end}
+ .tile:first-child{grid-column:span 2}
+ .tile:first-child .shot{object-position:center 40%}
+ .tile:first-child:after{background:linear-gradient(transparent,#000b)}
+ .tile:not(:first-child){flex-direction:column-reverse;align-items:flex-start}
+ .tile .icon{width:30px;padding:6px;align-self:flex-end}
+ .tile .kicker{font-size:.75rem;letter-spacing:.045em}
+ .tile:nth-child(3) .kicker{display:none}
+ .tile:nth-child(3) h2{font-size:clamp(1.8rem,8vw,3rem);max-width:4em}
+ .tile h2,.tile:nth-child(2) h2,.tile:nth-child(5) h2{font-size:clamp(1.5rem,6.5vw,2.75rem)}
+ .tile:first-child h2{font-size:2.3rem}
+ .tile:not(:first-child):after{background:linear-gradient(transparent,#000d)}
+ .utility{justify-content:space-between;min-height:64px;font-size:.9rem}
+ .utility .phone{display:none}
+}

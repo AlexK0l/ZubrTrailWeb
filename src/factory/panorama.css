@@ -1,0 +1,60 @@
+/* One full-bleed photograph and a chapter selector. */
+.panorama.home{background:#090909;color:white}
+.panorama.home .mast{position:absolute;inset:0 0 auto;background:linear-gradient(#050506ca,#0000);height:calc(var(--bar) + 18px);border-bottom:1px solid #ffffff36}
+.panorama.home .mast .shortcuts{margin:auto}
+.panorama.home .mast .menu-key{order:-4}
+.panorama.home .mast .menu-key span{display:none}
+.panorama.home .mast .reach{padding:10px 19px;border:1px solid #ffffff70;border-radius:60px}
+.screen{display:grid;align-content:stretch;grid-template-rows:1fr auto;min-height:max(670px,100svh);position:relative;isolation:isolate;overflow:hidden;padding:calc(var(--bar) + 20px) var(--gutter) clamp(24px,4vh,62px)}
+.scenes,.scene{display:grid}
+.scene{align-items:end}
+.scene .shot{animation:showShot .6s ease;height:90%;object-position:58% 45%}
+.scene .shot-plant{object-position:68% 50%}
+.scene .shot-design{object-position:center 55%}
+.scene .shot-wheel{object-position:center 62%}
+.scene:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#080808 0%,#080808 10%,#080808c7 26%,transparent 53%),linear-gradient(65deg,#030405c9,transparent 58%)}
+.scene .shot{z-index:-2}
+.scene>div{padding-block:clamp(35px,8vh,115px) clamp(35px,6vh,100px)}
+.scene h2{font-size:clamp(4rem,min(6.6vw,11.3vh),10rem);line-height:1.04;letter-spacing:-.032em;margin:12px 0 30px}
+.scene .kicker{color:#fff}
+.scene .btn{border-radius:80px;padding-inline:30px}
+.filmstrip{display:grid;grid-template-columns:repeat(4,1fr);gap:2vw;position:relative}
+.filmstrip button{display:flex;align-items:center;gap:1.2vw;font-weight:700;font-size:clamp(1rem,1.3vw,1.6rem);padding:18px 0 0;border-top:2px solid #ffffff54;text-align:left;transition:border-color .25s}
+.filmstrip button .shot{position:static;aspect-ratio:1.75;width:34%;filter:grayscale(.82) brightness(.77);height:auto;transition:filter .25s}
+.filmstrip button:hover,.filmstrip [aria-pressed=true]{border-color:var(--orange)}
+.filmstrip :is(button:hover,[aria-pressed=true]) .shot{filter:none}
+.panorama .collection{padding:4vw;background:#111;color:white}
+.range{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-block:35px}
+.range section{position:relative;isolation:isolate;min-height:clamp(320px,25vw,680px);display:flex;align-items:flex-end;overflow:hidden;padding:3vw}
+.sample-cargo,.range section:after{position:absolute;inset:0;z-index:-1;background:url(img/cargo.webp) var(--x) var(--y)/300% 200%;transition:transform .65s}
+.range section:after{content:"";background:linear-gradient(#0002,#000e)}
+.range section:hover .sample-cargo{transform:scale(1.05)}
+.range .highlight{outline:2px solid var(--orange)}
+.range h2{font-size:clamp(1.9rem,3vw,5rem);margin-block:8px 26px}
+.panorama .dossier{background:#f4f4f4}
+.panorama .machine-plate{mix-blend-mode:multiply}
+@media(min-width:1550px) and (max-height:850px){.scene .shot{object-position:center 63%}.scene>div{padding-block:50px 35px}}
+@media(max-width:930px){
+ .panorama.home .mast .reach{border:none;padding:0}
+ .filmstrip button .shot{width:42%}
+ .filmstrip button{gap:9px}
+}
+@media(max-width:720px){
+ .filmstrip{gap:12px}
+ .filmstrip button{display:grid;align-content:start;gap:7px;padding-top:10px;font-size:clamp(.78rem,3.3vw,1rem);text-align:center;white-space:nowrap}
+ .filmstrip button .shot{width:100%;aspect-ratio:1.32}
+ .scene h2{font-size:clamp(2rem,10vw,4.4rem);margin:10px 0 22px}
+ .scene .btn{min-height:49px}
+ .scene .shot{height:65%;top:6%;object-position:62% 44%}
+ .scene .shot-hangar{height:54%;top:10%;object-position:61% 40%}
+ .scene:before{background:linear-gradient(#080808 0%,#080808bb 9%,transparent 21%,transparent 38%,#080808e3 60%,#080808 65%)}
+ .screen{min-height:max(640px,100svh);padding-bottom:24px}
+ .scene>div{padding-block:42px}
+ .range{grid-template-columns:1fr}
+ .range section{min-height:265px;padding:24px}
+ .panorama .collection{padding:28px 5vw}
+ .range h2{font-size:clamp(1.6rem,6.6vw,2.4rem)}
+ .panorama.home .mast{height:var(--bar);justify-content:space-between}
+ .panorama.home .mast .brand{margin:0}
+ .panorama.home .mast .menu-key{justify-content:flex-start}
+}

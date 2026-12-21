@@ -59,9 +59,9 @@ export function html(v,file,title,content,shell,description='Прицепы и �
 <title>${title} — ZubrTrail</title><meta name="description" content="${description}">
 <link rel="icon" href="assets/bison.svg">
 <link rel="stylesheet" href="assets/site.css?v=2">
-${home&&v!=='works'?`<link rel="preload" as="image" href="assets/img/${variants[v][2]}.webp">`:''}
+${home&&v!=='works'&&variants[v][2]?`<link rel="preload" as="image" href="assets/img/${variants[v][2]}.webp">`:''}
 <script src="assets/site.js?v=2" defer></script></head>
-<body class="${v} ${home?'home':'inner'}" data-version="${v}">${frame.top}
+<body class="${frame.base||''}${v} ${home?'home':'inner'}" data-version="${v}">${frame.top}
 <main id="content">${content}</main>${frame.bottom}</body></html>`;
 }
 export function art(m){

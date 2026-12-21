@@ -6,7 +6,8 @@ import {homes,gallery} from './src/home.mjs';
 import {sections,product} from './src/pages.mjs';
 import * as pro from './src/pro/views.mjs';
 import * as works from './src/works/views.mjs';
-const designs={drive:{},pro,works};
+import {factory} from './src/factory/views.mjs';
+const designs={drive:{},pro,works,...factory};
 
 process.chdir(fileURLToPath(new URL('.',import.meta.url)));
 const target=process.argv[2];
@@ -22,10 +23,15 @@ for(const v of builds){
   await mkdir(dir,{recursive:true});
   await cp('assets',dir+'/assets',{recursive:true});
   const design=designs[v];
-  const extra=async ext=>v==='drive'?'':await readFile('src/'+v+'/theme.'+ext,'utf8');
+  const extra=async ext=>{
+    const list=factory[v]?['works/theme','factory/base','factory/'+v]:v==='drive'?[]:[v+'/theme'];
+    const chunks=await Promise.all(list.map(path=>readFile('src/'+path+'.'+ext,'utf8')));
+    return chunks.join('\n');
+  };
   await writeFile(dir+'/assets/site.js',js+'\n'+await extra('js'));
   await writeFile(dir+'/assets/site.css',await readFile('src/site.css','utf8')+'\n'+await extra('css'));
-  if(v==='works')for(const image of ['road.webp','design.webp'])await cp('src/works/'+image,dir+'/assets/img/'+image);
+  if(v==='works'||factory[v])for(const image of ['road.webp','design.webp'])await cp('src/works/'+image,dir+'/assets/img/'+image);
+  for(const image of design.images??[])await cp('src/factory/'+image+'.webp',dir+'/assets/img/'+image+'.webp');
   const write=(file,title,body,desc)=>writeFile(dir+'/'+file,html(v,file,title,body,design.shell,desc));
   await write('index.html','Прицепы и полуприцепы из Беларуси',(design.home??homes[v])());
   for(const [name,render] of Object.entries(sections)){

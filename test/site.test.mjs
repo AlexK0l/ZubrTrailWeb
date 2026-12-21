@@ -56,7 +56,7 @@ function checkLinks(file,base){
   if(u.searchParams.has('model'))assert.ok(known.includes(u.searchParams.get('model')),raw);
  }
 }
-test('Страница выбора открывает три версии',()=>{
+test('Страница выбора открывает восемь версий',()=>{
  const f=join(root,'index.html');
  checkLinks(f,root);
  for(const v of Object.keys(variants))assert.ok(read(f).includes(v+'/index.html'));
@@ -105,10 +105,48 @@ test('Вариантам соответствуют три способа про
  assert.equal((order.match(/<section data-stage/g)||[]).length,3);
  for(const field of ['load','truck','unload','topic','model','note','person','contact'])assert.match(order,new RegExp('name="'+field+'"'));
 });
-test('Галерея содержит три встроенные страницы и два режима',()=>{
+test('Галерея содержит все восемь страниц и два режима',()=>{
  const index=read(join(root,'index.html'));
- assert.equal((index.match(/<iframe /g)||[]).length,3);
+ assert.equal((index.match(/<iframe /g)||[]).length,8);
  for(const screen of ['desktop','mobile'])assert.ok(index.includes('data-screen="'+screen+'"'));
  new Script(index.split('<script>')[1].split('</script>')[0]);
 });
 
+
+const additions=['panorama','bureau','mosaic','indexer','podium'];
+test('Пять новых композиций наследуют заказ и навигацию «Завода»',()=>{
+  const counts=[[/<button [^>]+data-scene>/g,4],[/class="pin"/g,4],[/class="tile"/g,5],[/class="folio-line/g,6],[/data-unit="/g,7]];
+  for(const [i,v] of additions.entries()){
+    const home=read(join(root,v,'index.html')), [selector,count]=counts[i];
+    assert.equal((home.match(selector)||[]).length,count,v);
+    assert.ok(home.includes('data-menu')&&home.includes('id="nav"')&&home.includes('request.html?topic=1'));
+    const form=read(join(root,v,'request.html'));
+    assert.equal((form.match(/<section data-stage/g)||[]).length,3);
+    for(const field of ['load','truck','unload','topic','model','note','person','contact'])assert.match(form,new RegExp('name="'+field+'"'));
+  }
+});
+test('Вариант 3 и его продолжения стоят рядом. Нумерация сохранена',()=>{
+  const gallery=read(join(root,'index.html'));
+  const keys=[...gallery.matchAll(/<iframe [^>]*src="(\w+)\/index.html"/g)].map(m=>m[1]);
+  assert.deepEqual(keys,['works',...additions,'drive','pro']);
+  assert.deepEqual([...gallery.matchAll(/Вариант (\d+)/g)].map(m=>m[1]),['3','4','5','6','7','8','1','2']);
+});
+test('Схема, карточки моделей и витрина используют одни параметры',()=>{
+  for(const m of products){
+    const deck=read(join(root,'podium/index.html')).split('data-deck="'+slug(m)+'"')[1].split('</article>')[0];
+    assert.ok(deck.includes('href="'+page(m)+'"'));
+    for(const value of Object.values(m.params).slice(0,2))assert.ok(deck.includes(value));
+    if(m.cargo===0){
+      const bureau=read(join(root,'bureau/index.html'));
+      assert.ok(bureau.includes('href="'+page(m)+'"'));
+      assert.ok(Object.values(m.params).every(value=>bureau.includes(value)));
+    }
+  }
+});
+test('Публикация охватывает все восемь независимых сайтов',()=>{
+  const workflow=read(join(root,'../.github/workflows/pages.yml'));
+  for(const prefix of ['for variant in','git add -- .nojekyll','for section in']){
+    const line=workflow.split('\n').find(line=>line.includes(prefix));
+    for(const v of Object.keys(variants))assert.ok(line.includes(' '+v),v);
+  }
+});
