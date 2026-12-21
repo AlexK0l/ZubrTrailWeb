@@ -230,3 +230,6 @@ try{
  console.log('Checked 12 entrances, pointer movement, ticker pause, replay, catalog navigation, cart on return and reduced motion');
  if(faults.length)throw Error('Layout or script errors '+faults.join(', '));
 }finally{await browser.close()}
+
+// The isolated ballot build and SQLite database are never published to Pages.
+await import('./vote/check-browser.mjs');

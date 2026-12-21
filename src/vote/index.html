@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101113">
+  <meta name="robots" content="noindex">
+  <title>Какой сайт ZubrTrail удобнее? Голосование за №9 или №12</title>
+  <meta name="description" content="Сравните «По грузу» и «Движение» и выберите сайт ZubrTrail, на котором вам проще найти нужный прицеп.">
+  <link rel="icon" href="cargo/assets/favicon.svg">
+  <link rel="preload" href="cargo/assets/fonts/Oswald_700Bold.woff" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="vote.css">
+  <script defer src="vote.js"></script>
+</head>
+<body>
+  <header>
+    <img src="cargo/assets/logo-outline.svg" width="157" height="55" alt="ZubrTrail">
+    <button id="copy" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 14a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2m2 5a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2"/></svg><span>Скопировать ссылку</span></button>
+    <input id="share-url" aria-label="Ссылка на голосование" hidden readonly>
+  </header>
+  <main>
+    <div class="intro">
+      <div>
+        <p class="eyebrow">Выбор дизайна</p>
+        <h1>Какой сайт вам удобнее?</h1>
+      </div>
+      <p class="task">Попробуйте найти подходящий прицеп на обоих сайтах. Проголосуйте за тот, где это сделать проще.</p>
+    </div>
+    <section class="pair" aria-label="Варианты сайта">
+      <article data-id="9">
+        <h2><span>09</span> По грузу</h2>
+        <a class="open" href="cargo/index.html" target="_blank" rel="noopener" aria-label="Открыть сайт №9 «По грузу» в новой вкладке">
+          <div class="screen"><iframe title="Предпросмотр «По грузу»" src="cargo/index.html" inert tabindex="-1" aria-hidden="true" scrolling="no"></iframe></div>
+          <span>Открыть сайт <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></span>
+        </a>
+        <button class="choose" type="button" aria-pressed="false" disabled>Голосовать за №9</button>
+      </article>
+      <article data-id="12">
+        <h2><span>12</span> Движение</h2>
+        <a class="open" href="motion/index.html" target="_blank" rel="noopener" aria-label="Открыть сайт №12 «Движение» в новой вкладке">
+          <div class="screen"><iframe title="Предпросмотр «Движение»" src="motion/index.html" inert tabindex="-1" aria-hidden="true" scrolling="no"></iframe></div>
+          <span>Открыть сайт <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></span>
+        </a>
+        <button class="choose" type="button" aria-pressed="false" disabled>Голосовать за №12</button>
+      </article>
+    </section>
+    <noscript>Чтобы проголосовать, включите JavaScript.</noscript>
+    <div class="summary">
+      <p id="status" role="status">Загружаем голосование…</p>
+      <button id="retry" type="button" hidden>Повторить</button>
+      <button id="toggle" type="button" aria-expanded="false" aria-controls="results" disabled>Показать результаты</button>
+    </div>
+    <section id="results" hidden aria-labelledby="outcome">
+      <div class="result-head">
+        <h2 id="outcome">Результаты</h2><p id="total"></p>
+      </div>
+      <div class="result-row"><span>№9 · По грузу</span><div class="meter"><div></div></div><b></b></div>
+      <div class="result-row"><span>№12 · Движение</span><div class="meter"><div></div></div><b></b></div>
+      <div class="actions">
+        <button id="refresh" type="button">Обновить результаты</button>
+        <button id="withdraw" type="button" hidden>Отозвать голос</button>
+      </div>
+    </section>
+    <footer>Голосование без регистрации. В одном браузере учитывается один голос. Выбор можно изменить.</footer>
+  </main>
+</body>
+</html>
