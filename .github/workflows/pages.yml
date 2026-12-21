@@ -27,6 +27,14 @@ jobs:
           package-manager-cache: false
       - name: Build gallery and websites
         run: node build.mjs
+      - uses: actions/checkout@v6
+        with:
+          ref: gh-pages
+          path: previous
+          sparse-checkout: photos
+          persist-credentials: false
+      - name: Import and verify factory photographs
+        run: node src/photos.mjs
       - name: Test pages, models and assets
         run: node --test
       - uses: actions/upload-artifact@v4
@@ -63,10 +71,12 @@ jobs:
             test -s "../site/$variant/index.html"
             rsync -r --delete "../site/$variant/" "$variant/"
           done
+          mkdir -p photos
+          rsync -r ../site/photos/ photos/
           cp ../site/index.html index.html
           touch .nojekyll
           echo "$GITHUB_SHA" > version.txt
-          git add -- .nojekyll version.txt index.html drive pro works panorama bureau mosaic indexer podium
+          git add -- .nojekyll version.txt index.html photos drive pro works panorama bureau mosaic indexer podium
           if ! git diff --cached --quiet; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
