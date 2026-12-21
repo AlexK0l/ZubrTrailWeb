@@ -14,7 +14,7 @@ const vectors = {
   call:'M4 3h4l2 5-2 2c1 3 3 5 6 6l2-2 5 2v4c-1 1-3 2-6 1C9 19 5 15 3 9 2 6 3 4 4 3Z',
 };
 export const icon = key => `<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="${vectors[key]}"/></svg>`;
-export const brand = `<a class="brand" href="index.html" aria-label="ZubrTrail, главная"><img src="assets/logo-white.svg" width="172" height="60" alt="ZubrTrail"></a>`;
+export const brand = `<a class="brand" href="index.html" aria-label="ZubrTrail, главная"><img src="assets/logo-outline.svg" width="172" height="60" alt="ZubrTrail"></a>`;
 export const catalogLink=file=>`<a class="catalog-link" href="catalog.html"${file==='catalog.html'||products.some(m=>page(m)===file)?' aria-current="page"':''}>${icon('grid')}Каталог</a>`;
 export const phone = `<a class="phone" href="tel:+375296520045" aria-label="Позвонить в отдел продаж">${icon('call')}<span>+375 (29) 652-00-45</span></a>`;
 export const email = '<a href="mailto:info@satpricep.by">info@satpricep.by</a>';
@@ -60,10 +60,10 @@ export function html(v,file,title,content,shell,description='Прицепы и �
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${title} — ZubrTrail</title><meta name="description" content="${description}">
 <link rel="icon" href="assets/favicon.svg">
-<link rel="stylesheet" href="assets/site.css?v=7">
+<link rel="stylesheet" href="assets/site.css?v=8">
 ${home&&v==='mosaic'&&variants[v][2]?`<link rel="preload" as="image" href="assets/img/${variants[v][2]}.webp">`:''}
-<script src="assets/site.js?v=7" defer></script></head>
-<body class="${frame.base||''}${v} ${home?'home':'inner'}" data-version="${v}">${['pro','bureau','podium'].includes(v)?frame.top.replace('assets/logo-white.svg','assets/logo.svg'):frame.top}
+<script src="assets/site.js?v=8" defer></script></head>
+<body class="${frame.base||''}${v} ${home?'home':'inner'}" data-version="${v}">${['pro','bureau','podium'].includes(v)?frame.top.replace('assets/logo-outline.svg','assets/logo.svg'):frame.top}
 <main id="content">${content}</main>${frame.bottom}</body></html>`;
 }
 export function art(m){

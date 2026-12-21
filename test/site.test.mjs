@@ -164,24 +164,26 @@ test('Подиум передаёт модель в ссылку запроса 
 
 test('Один видимый вход в каталог вне раскрывающегося меню, логотип и отдельные ссылки из галереи',()=>{
  const gallery=read(join(root,'index.html'));
- assert.match(gallery,/drive\/assets\/logo-white.svg/);
+ assert.match(gallery,/drive\/assets\/logo-outline.svg/);
  for(const v of Object.keys(variants)){
   const dir=join(root,v);
   assert.ok(gallery.includes('href="'+v+'/catalog.html"'));
   for(const path of readdirSync(dir).filter(p=>p.endsWith('.html'))){
    const header=read(join(dir,path)).split('<header ')[1].split('</header>')[0].split('<nav ')[0];
    assert.match(header,/class="catalog-link" href="catalog.html"[^>]*>.*Каталог<\/a>/,v+'/'+path);
-   assert.ok(header.includes('src="assets/'+(['pro','podium','bureau'].includes(v)?'logo':'logo-white')+'.svg"'));
+   assert.ok(header.includes('src="assets/'+(['pro','podium','bureau'].includes(v)?'logo':'logo-outline')+'.svg"'));
    assert.ok(!header.includes('bison.svg'));
   }
-  for(const asset of ['logo','logo-white']){
+  for(const asset of ['logo','logo-outline']){
    const svg=read(join(dir,'assets',asset+'.svg'));
    const supplied=read(join(root,'../src/brand/logo.svg'));
    assert.equal((svg.match(/<path/g)||[]).length,21);
    for(const path of svg.match(/<path[^>]+\/>/g))assert.ok(supplied.includes(path));
    assert.ok(!svg.includes('path88'));
    assert.ok(!svg.includes('!important')&&!svg.includes('<style'));
-   assert.equal(svg.includes('<polygon'),asset==='logo-white');
+   assert.doesNotMatch(svg,/<(?:rect|polygon|image)\b/);
+   assert.equal(svg.includes('stroke="#fff"'),asset==='logo-outline');
+   if(asset==='logo-outline')assert.match(svg,/<use href="#ink" stroke="#fff".*\/><use href="#ink"\/>/);
   }
  }
 });
