@@ -254,3 +254,34 @@ test('Архив завода во всех восьми версиях и ло�
  }
  assert.deepEqual([...used].sort(),files.sort());
 });
+
+import {closeups,placements} from '../src/brand/placements.mjs';
+import {mockName} from '../src/brand/plates.mjs';
+test('Макеты маркировки привязаны к правильным обложкам и исходным файлам',()=>{
+ const photos=join(root,'photos');
+ const previews=[...Object.keys(closeups),...Object.keys(placements)];
+ assert.equal(new Set(previews).size,69);
+ assert.deepEqual(readdirSync(join(photos,'zubr')).sort(),previews.map(mockName).sort());
+ for(const file of previews){
+  assert.ok(existsSync(join(photos,file)));
+  if(!placements[file])continue;
+  const [w,h,...marks]=placements[file];
+  const svg=read(join(photos,'zubr',mockName(file)));
+  assert.ok(svg.includes(readFileSync(join(photos,file)).toString('base64')));
+  for(const [id,x,y,x2,y2,dx,dy] of marks){
+   if(id)assert.ok(products.some(m=>m.id==='ZubrTrail '+id),String(id));
+   for(const [a,b] of [[x,y],[x2,y2],[x+dx,y+dy],[x2+dx,y2+dy]])assert.ok(a>=0&&a<=w&&b>=0&&b<=h,file);
+  }
+ }
+ for(const m of products){
+  const cover=m.photos[0].split('/').at(-1);
+  assert.ok(mockName(cover),m.id);
+  if(placements[cover])assert.ok(placements[cover].slice(2).some(([code])=>'ZubrTrail '+code===m.id),m.id);
+  for(const v of Object.keys(variants)){
+   const pageHtml=read(join(root,v,m.key+'.html'));
+   assert.ok(pageHtml.includes('src="../photos/zubr/'+mockName(cover)+'"'),v+'/'+m.id);
+   assert.ok(pageHtml.includes('data-original="../photos/'+cover+'"'));
+   assert.ok(pageHtml.includes('Заводское фото'));
+  }
+ }
+});

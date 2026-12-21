@@ -6,7 +6,7 @@ export function verifyAlbum(folder){
  const paths=Object.values(range).flatMap(m=>m.photos);
  const names=new Set(paths.map(s=>s.split('/').at(-1)));
  if(names.size!==new Set(paths).size)throw Error('Duplicate photo names');
- if(readdirSync(folder).length!==names.size)throw Error('Photo count mismatch');
+ if(readdirSync(folder).filter(file=>file!=='zubr').length!==names.size)throw Error('Photo count mismatch');
  for(const name of names){
   if(!/^[A-Za-z0-9_]+\.webp$/.test(name))throw Error(name);
   const bytes=readFileSync(join(folder,name));

@@ -212,13 +212,21 @@ if(form){
 const gallery=document.querySelector('.equipment-gallery');
 if(gallery){
  const thumbs=all('[data-frame]'), main=$('.photo-view img'), view=$('.full-photo');
- const expanded=view.querySelector('img');
- let current=0;
+ const expanded=view.querySelector('img'), toggle=$('.view-source');
+ let current=0,original=false;
+ function showFrame(){
+  const thumb=thumbs[current].querySelector('img');
+  toggle.hidden=thumb.getAttribute('src')===thumb.dataset.original;
+  toggle.textContent=original?'Макет ZubrTrail':'Заводское фото';
+  main.src=original?thumb.dataset.original:thumb.src;
+  expanded.src=main.src;
+ }
+ toggle.onclick=()=>{original=!original;showFrame()};
  function chooseFrame(n){
   current=(n+thumbs.length)%thumbs.length;
   const count=(current+1)+' / '+thumbs.length;
-  main.src=thumbs[current].querySelector('img').src;
-  expanded.src=main.src;
+  original=false;
+  showFrame();
   $('.photo-count').textContent=count;
   view.querySelector('div span').textContent=count;
   thumbs.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===current)));
@@ -226,7 +234,7 @@ if(gallery){
   strip.scrollLeft+=thumbs[current].getBoundingClientRect().left-strip.getBoundingClientRect().left-(strip.clientWidth-thumbs[current].clientWidth)/2;
  }
  thumbs.forEach((b,i)=>b.onclick=()=>chooseFrame(i));
- $('.photo-view').onclick=()=>{chooseFrame(current);view.showModal()};
+ $('.photo-view').onclick=()=>{showFrame();view.showModal()};
  view.querySelector('.dismiss').onclick=()=>view.close();
  view.querySelector('.rewind').onclick=()=>chooseFrame(current-1);
  view.querySelector('.advance').onclick=()=>chooseFrame(current+1);

@@ -9,6 +9,7 @@ import * as works from './src/works/views.mjs';
 import {factory} from './src/factory/views.mjs';
 import {tradeName} from './src/products.mjs';
 import {plantImage,production} from './src/production.mjs';
+import {makeLivery} from './src/brand/plates.mjs';
 import {brandAssets} from './src/brand/assets.mjs';
 const designs={drive:{},pro,works,...factory};
 
@@ -20,12 +21,16 @@ const titles={compare:'Сравнение моделей',request:'Запрос 
 const js=`'use strict';\nconst modelIds=${JSON.stringify(products.map(slug))};\n`+
   await readFile('src/logic.js','utf8')+'\n'+await readFile('src/site.js','utf8');
 if(!target)await rm('dist',{recursive:true,force:true});
-if(!target)await cp('src/photos','dist/photos',{recursive:true});
+async function album(folder){
+  await cp('src/photos',folder,{recursive:true});
+  await makeLivery(folder);
+}
+if(!target)await album('dist/photos');
 for(const v of builds){
   const dir='dist/'+v;
   if(target)await rm(dir,{recursive:true,force:true});
   await mkdir(dir,{recursive:true});
-  if(target)await cp('src/photos',dir+'/photos',{recursive:true});
+  if(target)await album(dir+'/photos');
   await cp('assets',dir+'/assets',{recursive:true,filter:path=>!path.endsWith('.webp')});
   await brandAssets(dir+'/assets');
   const design=designs[v];

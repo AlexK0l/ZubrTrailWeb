@@ -102,6 +102,11 @@ jobs:
           cover=$(find site/photos -type f -name '*.webp' | sort | sed -n '1p')
           curl -fsSL --retry 4 --retry-all-errors --max-time 30 "$SITE_URL/${cover#site/}?rev=$GITHUB_SHA" -o "$RUNNER_TEMP/actual-photo"
           cmp "$RUNNER_TEMP/actual-photo" "$cover"
+          preview=$(find site/photos/zubr -type f -name '*.svg' | sort | sed -n '1p')
+          for file in site/photos/zubr/500.webp "$preview"; do
+            curl -fsSL --retry 4 --retry-all-errors --max-time 30 "$SITE_URL/${file#site/}?rev=$GITHUB_SHA" -o "$RUNNER_TEMP/preview"
+            cmp "$RUNNER_TEMP/preview" "$file"
+          done
           for section in '' drive/ pro/ works/ panorama/ bureau/ mosaic/ indexer/ podium/; do
             page="$SITE_URL/$section"
             curl -fsSL --retry 4 --retry-all-errors --retry-delay 4 --max-time 30 \

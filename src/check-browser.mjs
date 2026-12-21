@@ -2,7 +2,9 @@
 import {chromium} from 'playwright-core';
 import assert from 'node:assert/strict';
 import {variants,products} from './data.mjs';
-import {readdirSync} from 'node:fs';
+import {readdirSync,readFileSync} from 'node:fs';
+import {placements} from './brand/placements.mjs';
+import {mockName} from './brand/plates.mjs';
 
 const browser=await chromium.launch({channel:'chrome'});
 const faults=[];
@@ -26,7 +28,9 @@ try{
   }
  };
  await go('works/catalog.html');
- const urls=readdirSync(new URL('photos/',dist)).map(file=>'../photos/'+file);
+ const urls=readdirSync(new URL('photos/',dist)).filter(file=>file.endsWith('.webp')).map(file=>'../photos/'+file);
+ const previews=new URL('photos/zubr/',dist);
+ urls.push(...readdirSync(previews).map(file=>'../photos/zubr/'+file));
  const broken=await page.evaluate(async list=>{
   const missing=[];
   while(list.length){
@@ -39,6 +43,32 @@ try{
   return missing;
  },urls);
  assert.deepEqual(broken,[]);
+ // Check the actual pixels, including embedded images that SVG decoding alone would miss.
+ for(const [file,[w,h,...marks]] of Object.entries(placements)){
+  const src='data:image/svg+xml;base64,'+readFileSync(new URL(mockName(file),previews)).toString('base64');
+  const ok=await page.evaluate(async({src,w,h,marks})=>{
+   const img=new Image();
+   img.src=src;
+   await img.decode();
+   const canvas=document.createElement('canvas');
+   canvas.width=w;canvas.height=h;
+   const ctx=canvas.getContext('2d',{willReadFrequently:true});
+   ctx.drawImage(img,0,0);
+   if(ctx.getImageData(3,3,1,1).data[3]<250)return false;
+   return marks.every(([,x,y,x2,y2,dx,dy])=>{
+    let ink=0,light=0;
+    for(let i=1;i<40;i++)for(let j=1;j<12;j++){
+     const px=x+(x2-x)*i/40+dx*j/12,py=y+(y2-y)*i/40+dy*j/12;
+     const [r,g,b]=ctx.getImageData(px,py,1,1).data;
+     if(r+g+b<240)ink++;
+     if(r+g+b>510)light++;
+    }
+    return ink>10&&light>3;
+   });
+  },{src,w,h,marks});
+  assert.ok(ok,'Missing photo or marking on '+file);
+ }
+ console.log('Verified',urls.length,'album images and previews');
  for(const v of Object.keys(variants)){
   for(const width of [1440,390,320]){
    await page.setViewportSize({width,height:width>400?900:844});
@@ -74,6 +104,16 @@ try{
      assert.equal(await page.locator('[data-model]:visible').count(),1);
     }
     if(name==='sat500'&&width===390){
+     const photo=page.locator('.photo-view img');
+     const original=await page.locator('[data-frame] img').first().getAttribute('data-original');
+     assert.match(await photo.getAttribute('src'),/zubr\/500\.webp$/);
+     await page.getByRole('button',{name:'Заводское фото'}).click();
+     assert.equal(await photo.getAttribute('src'),original);
+     await page.locator('.photo-view').click();
+     assert.equal(await page.locator('.full-photo img').evaluate(img=>img.src),await photo.evaluate(img=>img.src));
+     await page.keyboard.press('Escape');
+     await page.getByRole('button',{name:'Макет ZubrTrail'}).click();
+     assert.match(await photo.getAttribute('src'),/zubr\/500\.webp$/);
      await page.locator('[data-frame]').nth(1).click();
      await page.locator('.photo-view').click();
      await page.locator('.full-photo[open] .advance').click();
