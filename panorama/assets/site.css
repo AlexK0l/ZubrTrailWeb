@@ -716,7 +716,8 @@ td .btn{font-size:.94rem;padding:10px 15px}
 .range section{position:relative;isolation:isolate;min-height:clamp(320px,25vw,680px);display:flex;align-items:flex-end;overflow:hidden;padding:3vw}
 .sample-cargo,.range section:after{position:absolute;inset:0;z-index:-1;background:url(img/cargo.webp) var(--x) var(--y)/300% 200%;transition:transform .65s}
 .range section:after{content:"";background:linear-gradient(#0002,#000e)}
-.range section:hover .sample-cargo{transform:scale(1.05)}
+.range .sample-cargo{width:100%;aspect-ratio:1;top:50%;bottom:auto;transform:translateY(-50%)}
+.range section:hover .sample-cargo{transform:translateY(-50%) scale(1.05)}
 .range .highlight{outline:2px solid var(--orange)}
 .range h2{font-size:clamp(1.9rem,3vw,5rem);margin-block:8px 26px}
 .panorama .dossier{background:#f4f4f4}
