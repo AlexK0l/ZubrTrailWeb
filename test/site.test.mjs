@@ -9,11 +9,11 @@ import logic from '../src/logic.js';
 
 const root=fileURLToPath(new URL('../dist/',import.meta.url));
 const read=f=>readFileSync(f,'utf8');
-const models=products.map(m=>({model:slug(m),cargo:String(m.cargo),terms:[m.id,m.name,types[m.cargo],m.tags].join(' ')}));
+const models=products.map(m=>({model:slug(m),kind:m.kind,cargo:String(m.cargo),terms:[m.id,m.name,types[m.cargo],m.tags].join(' ')}));
 const known=models.map(m=>m.model);
 
 test('Поиск по параметрам, латинским и кириллическим кодам',()=>{
- for(const [text,ids] of [['САТ-500',['sat500']],['sat 510',['sat510']],['САТ 47К',['sat47k']],['траЛ',['sat183']],['пшеница',['sat500','sat510']],['тракторный завод',[]]]){
+ for(const [text,ids] of [['САТ-500',['sat500']],['sat 510',['sat510']],['САТ 47К',['sat47k']],['траЛ',['sat183','sat133']],['пшеница',['sat500','sat510']],['тракторный завод',[]]]){
   assert.deepEqual(models.filter(m=>logic.matches(m,'',text)).map(m=>m.model),ids);
  }
  assert.equal(models.filter(m=>logic.matches(m,'1','зерно')).length,0);
@@ -63,9 +63,9 @@ test('Страница выбора открывает восемь версий
 });
 for(const v of Object.keys(variants)){
  const dir=join(root,v);
- test(v+' · 16 независимых HTML-страниц и все локальные ресурсы',()=>{
+ test(v+' · 18 независимых HTML-страниц и все локальные ресурсы',()=>{
   const files=readdirSync(dir).filter(p=>p.endsWith('.html'));
-  assert.equal(files.length,16);
+  assert.equal(files.length,18);
   files.forEach(f=>checkLinks(join(dir,f),dir+'/'));
   const css=join(dir,'assets/site.css');
   for(const [,url] of read(css).matchAll(/url\(([^)]+)\)/g)){
@@ -100,7 +100,8 @@ test('У главных разные маршруты и навигация',()=
 test('Вариантам соответствуют три способа просмотра моделей',()=>{
  assert.match(read(join(root,'drive/catalog.html')),/class="grid"/);
  assert.match(read(join(root,'pro/catalog.html')),/id="order"/);
- assert.equal((read(join(root,'works/catalog.html')).match(/data-family=/g)||[]).length,6);
+ assert.match(read(join(root,'works/catalog.html')),/class="stock-list"/);
+ assert.equal((read(join(root,'works/select.html')).match(/data-family=/g)||[]).length,6);
  const order=read(join(root,'works/request.html'));
  assert.equal((order.match(/<section data-stage/g)||[]).length,3);
  for(const field of ['load','truck','unload','topic','model','note','person','contact'])assert.match(order,new RegExp('name="'+field+'"'));
@@ -115,7 +116,7 @@ test('Галерея содержит все восемь страниц и дв
 
 const additions=['panorama','bureau','mosaic','indexer','podium'];
 test('Пять новых композиций наследуют заказ и навигацию «Завода»',()=>{
-  const counts=[[/<button [^>]+data-scene>/g,4],[/class="pin"/g,4],[/class="tile"/g,5],[/class="folio-line/g,6],[/data-unit="/g,7]];
+  const counts=[[/<button [^>]+data-scene>/g,4],[/class="pin"/g,4],[/class="tile"/g,5],[/class="folio-line/g,6],[/data-unit="/g,products.length]];
   for(const [i,v] of additions.entries()){
     const home=read(join(root,v,'index.html')), [selector,count]=counts[i];
     assert.equal((home.match(selector)||[]).length,count,v);
@@ -155,4 +156,49 @@ test('Подиум передаёт модель в ссылку запроса 
   const header=file=>read(join(root,'podium',file)).split('</header>')[0];
   assert.ok(header('index.html').includes('request.html?topic=0&amp;model=sat500'));
   for(const m of products)assert.ok(header(page(m)).includes('request.html?topic=0&amp;model='+slug(m)));
+});
+
+test('Один видимый вход в каталог вне раскрывающегося меню, логотип и отдельные ссылки из галереи',()=>{
+ const gallery=read(join(root,'index.html'));
+ assert.match(gallery,/drive\/assets\/logo-white.svg/);
+ for(const v of Object.keys(variants)){
+  const dir=join(root,v);
+  assert.ok(gallery.includes('href="'+v+'/catalog.html"'));
+  for(const path of readdirSync(dir).filter(p=>p.endsWith('.html'))){
+   const header=read(join(dir,path)).split('<header ')[1].split('</header>')[0].split('<nav ')[0];
+   assert.match(header,/class="catalog-link" href="catalog.html"[^>]*>.*Каталог<\/a>/,v+'/'+path);
+   assert.ok(header.includes('src="assets/'+(['pro','podium','bureau'].includes(v)?'logo':'logo-white')+'.svg"'));
+   assert.ok(!header.includes('bison.svg'));
+  }
+  for(const asset of ['logo','logo-white']){
+   const svg=read(join(dir,'assets',asset+'.svg'));
+   const supplied=read(join(root,'../src/brand/logo.svg'));
+   assert.equal((svg.match(/<path/g)||[]).length,21);
+   for(const path of svg.match(/<path[^>]+\/>/g))assert.ok(supplied.includes(path));
+   assert.ok(!svg.includes('path88'));
+  }
+ }
+});
+test('Во всех каталогах фильтры по типу и грузу, поиск, девять видимых моделей',()=>{
+ for(const v of Object.keys(variants)){
+  const catalog=read(join(root,v,'catalog.html'));
+  assert.ok(catalog.includes('id="filters"')&&catalog.includes('name="cargo"')&&catalog.includes('name="q"'));
+  assert.equal((catalog.match(/name="kind"/g)||[]).length,3);
+  assert.equal((catalog.match(/data-model=/g)||[]).length,9);
+  for(const m of products){
+   const card=catalog.split('data-model="'+slug(m)+'"')[1].split('</article>')[0];
+   assert.ok(card.includes('data-kind="'+m.kind+'"')&&card.includes('href="'+page(m)+'"'));
+   assert.ok(card.includes('data-compare="'+slug(m)+'"'));
+   assert.ok(card.includes('class="art'));
+  }
+ }
+});
+test('Фильтры работают вместе для прицепов и полуприцепов',()=>{
+ const query=(kind,cargo='',word='')=>models.filter(m=>logic.matches(m,cargo,word,kind)).map(m=>m.model);
+ assert.deepEqual(query('trailer'),['sat135v','sat133']);
+ assert.equal(query('semi').length,7);
+ assert.deepEqual(query('trailer','1','САТ-135В'),['sat135v']);
+ assert.deepEqual(query('trailer','3'),['sat133']);
+ assert.deepEqual(query('semi','3'),['sat183']);
+ assert.deepEqual(query('semi','3','сат133'),[]);
 });

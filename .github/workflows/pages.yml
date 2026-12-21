@@ -79,7 +79,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
-      - name: Verify the deployed revision and all nine entry points
+      - name: Verify the deployed revision and all eight sites and their catalogs
         env:
           SITE_URL: https://alexk0l.github.io/ZubrTrailWeb
         run: |
@@ -96,6 +96,13 @@ jobs:
             curl -fsSL --retry 4 --retry-all-errors --retry-delay 4 --max-time 30 \
               "${page}?rev=$GITHUB_SHA" -o "$RUNNER_TEMP/page.html"
             cmp "$RUNNER_TEMP/page.html" "site/${section}index.html"
+            if [[ -n "$section" ]]; then
+              for file in catalog.html assets/logo.svg assets/logo-white.svg; do
+                curl -fsSL --retry 4 --retry-all-errors --retry-delay 4 --max-time 30 \
+                  "${page}${file}?rev=$GITHUB_SHA" -o "$RUNNER_TEMP/asset"
+                cmp "$RUNNER_TEMP/asset" "site/${section}${file}"
+              done
+            fi
             echo "Verified $page"
             echo "- [$page]($page)" >> "$GITHUB_STEP_SUMMARY"
           done

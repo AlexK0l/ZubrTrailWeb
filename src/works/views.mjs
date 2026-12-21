@@ -1,19 +1,20 @@
 import {products, types, questions, topics, page, slug} from '../data.mjs';
-import {action, art, brand, compareBtn, email, icon, params, phone} from '../layout.mjs';
+import {action, art, brand, catalogLink, compareBtn, email, icon, params, phone} from '../layout.mjs';
 
+import {catalogFilters,attributes,emptyResults,kindName} from '../catalog.mjs';
 const sections=[
  ['Завод','about','plant','Производство','История предприятия в Бобруйске'],
- ['Техника','catalog','road','Серийные модели','Прицепы и полуприцепы для шести видов груза'],
+ ['Каталог','catalog','road','Серийные модели','Прицепы и полуприцепы для шести видов груза'],
  ['Под заказ','request','design','По вашему заданию','От параметров груза до требований к кузову']
 ];
-const menu=[['Главная','index'],['О заводе','about'],['Серийная техника','catalog'],['Под заказ','request?topic=1'],['Подбор по грузу','select'],['Сравнение','compare'],['Лизинг','lease'],['Сервис и запчасти','service'],['Контакты','contacts']];
+const menu=[['Главная','index'],['О заводе','about'],['Каталог техники','catalog'],['Под заказ','request?topic=1'],['Подбор по грузу','select'],['Сравнение','compare'],['Лизинг','lease'],['Сервис и запчасти','service'],['Контакты','contacts']];
 const pathFor=k=>k==='request?topic=1'?'request.html?topic=1':k+'.html';
 const photo=(name,alt='')=>`<img src="assets/img/${name}.webp" class="photo-${name}" alt="${alt}">`;
 export function shell(file){
  const front=file==='index.html';
  return {top:`<a class="skip" href="#content">Перейти к содержанию</a>
  <header class="mast"><button type="button" class="menu-key" data-menu aria-controls="nav" aria-expanded="false" aria-label="Меню"><i></i><span>Меню</span></button>
- ${brand}<a class="reach" aria-label="Связаться" href="contacts.html">${icon('call')}<span>Связаться</span></a>
+ ${brand}${catalogLink(file)}<a class="reach" aria-label="Связаться" href="contacts.html">${icon('call')}<span>Связаться</span></a>
  <nav id="nav" aria-label="Разделы сайта"><div>${menu.slice(0,4).map(([name,id])=>`<a href="${pathFor(id)}">${name}</a>`).join('')}</div>
  <div>${menu.slice(4).map(([name,id])=>`<a href="${pathFor(id)}">${name}${id==='compare'?'<b data-count hidden></b>':''}</a>`).join('')}${phone}${email}</div></nav></header>`,
  bottom:`<footer class="factory-base"><span>Бобруйск, Беларусь</span>${front?'':`<a href="index.html">Главная</a>`}
@@ -28,21 +29,28 @@ export function home(){
 }
 const equipment=type=>products.filter(m=>m.cargo===type);
 const altRequest=`<a class="tail" href="request.html?topic=1"><span>Нужна своя конструкция?</span><b>Составить задание ${icon('plus')}</b></a>`;
-function ledger(onlyCargo=false){
+export function select(){
  const order=[0,3,2,1,4,5];
- return `<div class="ledger"><aside>${photo(onlyCargo?'design':'road')}<div><a href="index.html">ZubrTrail</a><h1>${onlyCargo?'Что везём?':'Техника'}</h1></div></aside>
+ return `<div class="ledger"><aside>${photo('design')}<div><a href="index.html">ZubrTrail</a><h1>Что везём?</h1></div></aside>
  <section class="directory">
  <div class="directory-tools"><label>${icon('search')}<input type="search" id="lookup" placeholder="Поиск по модели или грузу" aria-label="Поиск по модели или грузу"></label>
  <a href="compare.html">${icon('compare')}Сравнить<b data-count hidden></b></a></div>
- ${order.map(i=>`<details name="family" data-family="${i}"><summary><span>${onlyCargo?types[i]:equipment(i)[0].category}</span><small>${equipment(i).map(m=>m.id).join(' / ')}</small>${icon('plus')}</summary>
+ ${order.map(i=>`<details name="family" data-family="${i}"><summary><span>${types[i]}</span><small>${equipment(i).map(m=>m.id).join(' / ')}</small>${icon('plus')}</summary>
  ${equipment(i).map(m=>`<article data-line="${slug(m)}" data-terms="${m.id} ${m.name} ${m.tags} ${m.category} ${types[m.cargo]}">
  <a href="${page(m)}">${art(m)}<div><h2>${m.id}</h2><p>${m.name}</p></div></a>
  <p>${m.about}</p><div class="actions">${action('Смотреть модель',page(m))}${compareBtn(m)}</div></article>`).join('')}</details>`).join('')}
  <p id="none" hidden>По вашему запросу моделей нет. Попробуйте другое название или отправьте задание заводу.</p>
  ${altRequest}</section></div>`;
 }
-export const catalog=()=>ledger();
-export const select=()=>ledger(true);
+export function catalog(){
+ return `<div class="ledger inventory"><aside>${photo('road')}<div><a href="index.html">ZubrTrail</a><h1>Каталог</h1></div></aside>
+ <section class="stock">${catalogFilters()}
+ <div class="stock-total"><span role="status" id="results"></span><a href="compare.html">${icon('compare')}Сравнить<b data-count hidden></b></a></div>
+ <div class="stock-list">${products.map(m=>`<article ${attributes(m)}>
+ <a href="${page(m)}">${art(m)}<div><small>${kindName(m)}</small><h2>${m.id}</h2><p>${m.name}</p></div></a>
+ ${params(m,2)}<div class="actions">${compareBtn(m)}${action('Подробнее',page(m),'black')}</div></article>`).join('')}</div>
+ ${emptyResults}${altRequest}</section></div>`;
+}
 export function product(m){
  return `<div class="dossier">
  <section class="identity"><a href="catalog.html?cargo=${m.cargo}">${icon('grid')}${m.category}</a>

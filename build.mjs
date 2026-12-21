@@ -7,11 +7,12 @@ import {sections,product} from './src/pages.mjs';
 import * as pro from './src/pro/views.mjs';
 import * as works from './src/works/views.mjs';
 import {factory} from './src/factory/views.mjs';
+import {brandAssets} from './src/brand/assets.mjs';
 const designs={drive:{},pro,works,...factory};
 
 process.chdir(fileURLToPath(new URL('.',import.meta.url)));
 const target=process.argv[2];
-if(target && !Object.hasOwn(variants,target))throw Error('Use drive, pro or works');
+if(target && !Object.hasOwn(variants,target))throw Error('Unknown variant '+target);
 const builds=target?[target]:Object.keys(variants);
 const titles={compare:'Сравнение моделей',request:'Запрос на завод',select:'Подбор техники',catalog:'Каталог техники'};
 const js=`'use strict';\nconst modelIds=${JSON.stringify(products.map(slug))};\n`+
@@ -22,6 +23,7 @@ for(const v of builds){
   if(target)await rm(dir,{recursive:true,force:true});
   await mkdir(dir,{recursive:true});
   await cp('assets',dir+'/assets',{recursive:true});
+  await brandAssets(dir+'/assets');
   const design=designs[v];
   const extra=async ext=>{
     const list=factory[v]?['works/theme','factory/base','factory/'+v]:v==='drive'?[]:[v+'/theme'];
@@ -29,7 +31,7 @@ for(const v of builds){
     return chunks.join('\n');
   };
   await writeFile(dir+'/assets/site.js',js+'\n'+await extra('js'));
-  await writeFile(dir+'/assets/site.css',await readFile('src/site.css','utf8')+'\n'+await extra('css'));
+  await writeFile(dir+'/assets/site.css',await readFile('src/site.css','utf8')+'\n'+await extra('css')+'\n'+await readFile('src/catalog.css','utf8'));
   if(v==='works'||factory[v])for(const image of ['road.webp','design.webp'])await cp('src/works/'+image,dir+'/assets/img/'+image);
   for(const image of design.images??[])await cp('src/factory/'+image+'.webp',dir+'/assets/img/'+image+'.webp');
   const write=(file,title,body,desc)=>writeFile(dir+'/'+file,html(v,file,title,body,design.shell,desc));

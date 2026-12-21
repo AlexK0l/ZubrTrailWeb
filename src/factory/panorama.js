@@ -9,10 +9,3 @@ if($('.scenes')){
     next.click();next.focus();
   });
 }
-if($('.range') && args.has('cargo')){
-  const section=all('[data-range]').find(x=>x.dataset.range===args.get('cargo'));
-  if(section){
-    section.classList.add('highlight');
-    section.scrollIntoView({block:'center'});
-  }
-}

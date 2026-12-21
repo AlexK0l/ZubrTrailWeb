@@ -13,7 +13,8 @@ const vectors = {
   call:'M4 3h4l2 5-2 2c1 3 3 5 6 6l2-2 5 2v4c-1 1-3 2-6 1C9 19 5 15 3 9 2 6 3 4 4 3Z',
 };
 export const icon = key => `<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="${vectors[key]}"/></svg>`;
-export const brand = `<a class="brand" href="index.html" aria-label="ZubrTrail, главная"><img src="assets/bison.svg" width="56" height="46" alt=""><b>ZUBR<span>TRAIL</span></b></a>`;
+export const brand = `<a class="brand" href="index.html" aria-label="ZubrTrail, главная"><img src="assets/logo-white.svg" width="172" height="60" alt="ZubrTrail"></a>`;
+export const catalogLink=file=>`<a class="catalog-link" href="catalog.html"${file==='catalog.html'?' aria-current="page"':''}>${icon('grid')}Каталог</a>`;
 export const phone = `<a class="phone" href="tel:+375296520045" aria-label="Позвонить в отдел продаж">${icon('call')}<span>+375 (29) 652-00-45</span></a>`;
 export const email = '<a href="mailto:info@satpricep.by">info@satpricep.by</a>';
 export const heading = (title,action='',url='catalog.html') => `<div class="section-top"><h2>${title}</h2>${action?`<a class="text-link" href="${url}">${action}</a>`:''}</div>`;
@@ -26,13 +27,13 @@ export const tabs = {
  about:['О заводе','about.html'],contacts:['Контакты','contacts.html']
 };
 const paths = {
- drive:['catalog','select','lease','service','about','contacts'],
+ drive:['select','lease','service','about','contacts'],
 };
 function header(file){
  const links = paths.drive.map(k=>`<a href="${tabs[k][1]}" ${file===tabs[k][1]?'aria-current="page"':''}>${tabs[k][0]}</a>`).join('');
  return `<a class="skip" href="#content">Перейти к содержанию</a>
  <header class="top">
- <div class="wrap bar">${brand}<nav id="nav" aria-label="Основное меню">${links}${action('Запросить КП')}</nav>
+ <div class="wrap bar">${brand}${catalogLink(file)}<nav id="nav" aria-label="Основное меню">${links}${action('Запросить КП')}</nav>
  <div class="bar-tools">
  <a href="catalog.html?search=1" class="square" aria-label="Поиск по каталогу">${icon('search')}</a>
  <a href="compare.html" class="square" aria-label="Сравнить модели">${icon('compare')}<b data-count hidden></b></a>
@@ -57,15 +58,15 @@ export function html(v,file,title,content,shell,description='Прицепы и �
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${title} — ZubrTrail</title><meta name="description" content="${description}">
-<link rel="icon" href="assets/bison.svg">
-<link rel="stylesheet" href="assets/site.css?v=${frame.base?3:2}">
+<link rel="icon" href="assets/favicon.svg">
+<link rel="stylesheet" href="assets/site.css?v=6">
 ${home&&v!=='works'&&variants[v][2]?`<link rel="preload" as="image" href="assets/img/${variants[v][2]}.webp">`:''}
-<script src="assets/site.js?v=${frame.base?3:2}" defer></script></head>
-<body class="${frame.base||''}${v} ${home?'home':'inner'}" data-version="${v}">${frame.top}
+<script src="assets/site.js?v=6" defer></script></head>
+<body class="${frame.base||''}${v} ${home?'home':'inner'}" data-version="${v}">${['pro','bureau','podium'].includes(v)?frame.top.replace('assets/logo-white.svg','assets/logo.svg'):frame.top}
 <main id="content">${content}</main>${frame.bottom}</body></html>`;
 }
 export function art(m){
- return m.id==='SAT510'? `<span class="art studio"><img src="assets/img/studio.webp" alt="${m.name} ${m.id}"></span>`:
+ return m.id==='SAT510'||typeof m.pic==='string'? `<span class="art studio"><img src="assets/img/${m.id==='SAT510'?'studio':m.pic}.webp" alt="${m.name} ${m.id}"></span>`:
  `<span class="art" role="img" aria-label="${m.name} ${m.id}" style="--x:${m.pic%2*100}%;--y:${[3.6,51.2,100][Math.floor(m.pic/2)]}%"></span>`;
 }
 export function compareBtn(m){
@@ -75,7 +76,7 @@ export function params(m,count=4){
  return `<dl class="specs">${Object.entries(m.params).slice(0,count).map(([key,val])=>`<div><dt>${key}</dt><dd>${val}</dd></div>`).join('')}</dl>`;
 }
 export function card(m,extended=false){
- return `<article class="card" data-model="${slug(m)}" data-cargo="${m.cargo}" data-terms="${m.id} ${m.name} ${types[m.cargo]} ${m.category} ${m.tags} ${Object.values(m.params).join(' ')}">
+ return `<article class="card" data-model="${slug(m)}" data-cargo="${m.cargo}" data-kind="${m.kind}" data-terms="${m.id} ${m.name} ${types[m.cargo]} ${m.category} ${m.tags} ${Object.values(m.params).join(' ')}">
  <a class="card-link" href="${page(m)}">${art(m)}<h3>${m.id}</h3><p>${m.name}</p></a>
  ${extended?'<p class="use">'+m.about+'</p>':''}
  ${params(m,extended?4:2)}

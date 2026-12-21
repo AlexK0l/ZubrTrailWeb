@@ -42,10 +42,8 @@ img{display:block;max-width:100%;height:auto}
 .top,footer{background:var(--ink);color:white}
 .top{position:relative;z-index:8;border-bottom:1px solid #ffffff24}
 .bar{min-height:clamp(78px,6.1vw,104px);gap:12px}
-.brand{font:700 clamp(1.29rem,1.84vw,2.02rem)/1 Logo,Arial,sans-serif;letter-spacing:-.064em;gap:.22em;width:fit-content}
-.brand b{-webkit-text-stroke:.04em;transform:skew(-4deg) scaleY(1.06)}
-.brand span{color:#ef1e29}
-.brand img{width:2em}
+.brand{width:fit-content;flex:none}
+.brand img{width:clamp(148px,12vw,196px);height:auto}
 #nav{gap:clamp(16px,1.78vw,40px);font-size:clamp(.895rem,1.05vw,1.125rem)}
 #nav a{white-space:nowrap}
 #nav [aria-current]{color:#ff711f}
@@ -390,7 +388,7 @@ td .btn{font-size:.94rem;padding:10px 15px}
 .gallery .previous{font-size:clamp(2rem,3.4vw,4rem);margin:65px 0 32px}
 .gallery .modes{flex:none}
 .gallery-intro{gap:25px}
-.specimen a:after{content:'';position:absolute;inset:0;z-index:2}
+.specimen h2 a:after{content:'';position:absolute;inset:0;z-index:2}
 .concept:focus-within{outline:3px solid var(--orange);outline-offset:3px}
 .specimen p{color:#d8d9da;margin:15px 0 24px;max-width:410px}
 .specimen strong{margin-top:auto;border-bottom:2px solid var(--red);padding-bottom:4px}
@@ -405,4 +403,3 @@ td .btn{font-size:.94rem;padding:10px 15px}
  .gallery-top span{display:none}
  .gallery-intro{gap:20px;flex-direction:column;text-align:center}
 }
-

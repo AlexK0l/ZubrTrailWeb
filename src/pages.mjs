@@ -1,15 +1,14 @@
 import {types, products, questions, topics, page, slug} from './data.mjs';
 import {action, art, breadcrumbs, cargos, compareBtn, email, endcap, grid, heading, icon, intro, label, params, phone} from './layout.mjs';
 
+import {catalogFilters} from './catalog.mjs';
 const external=(name,path)=>`<a class="text-link" href="https://www.satpricep.by/${path}/" target="_blank" rel="noopener">${name}</a>`;
 const contactLink=external('Дилеры и сервисные центры','kontakty');
-const choices=()=>`<option value="">Все грузы</option>${types.map((t,i)=>`<option value="${i}">${t}</option>`).join('')}`;
 
 function catalog(v){
  return `<div class="wrap section">${intro('Каталог техники')}
  <div class="catalog-layout">
- <form id="filters"  class="finder"><label>Поиск<input type="search" name="q" placeholder="Модель или груз" autocomplete="off"></label>
- <label>Вид груза<select name="cargo">${choices()}</select></label><button class="btn outline" type="reset">Сбросить</button></form>
+ ${catalogFilters()}
  <div><div class="section-top"><strong role="status" id="results"></strong>${action('Сравнить','compare.html','black','compare')}</div>
  ${grid(products,v==="works")}
  <div class="empty" id="empty" hidden><h2>Совпадений нет</h2><p>Проверьте название модели или измените вид груза.</p><div class="actions">${action('Все модели','catalog.html','black')}${action('Спросить у завода','request.html?topic=1')}</div></div></div></div></div>${endcap()}`;

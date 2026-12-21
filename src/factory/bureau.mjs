@@ -21,7 +21,7 @@ function draw(side){
  ${repeat(side?2:10,i=>`<g transform="translate(${side?430+370*i:110+108*i} 51)"><path fill="#f3f5f6" d="M0 0h8v117H0zM3 0v117"/></g>`)}
  <g stroke="#e01721" fill="none" stroke-width="3"><path d="M45 42h1150M65 177h1109"/>${side?'<path d="M430 49v120M800 49v120"/>':'<path d="M1194 42v134l-29 12"/>'}</g>
  <rect x="484" y="74" width="270" height="68" fill="#fff" stroke="none"/>
- <text x="619" y="124" text-anchor="middle" fill="#202327" stroke="none" style="font:700 45px Logo,sans-serif;letter-spacing:-.05em">ZUBR<tspan fill="#de1420">TRAIL</tspan></text>
+ <image href="assets/logo.svg" x="508" y="77" width="220" height="62" preserveAspectRatio="xMidYMid meet"/>
  ${repeat(17,i=>`<path d="M${88+65*i} 169v9h13v-9m-8 9v9h4v-9"/>`)}
  <path fill="#36393d" d="M53 190h1111v12H598l-33 20H294l-34-21H53z"/>
  <path d="M112 202v8h11v-8M272 204v59h24v-43M277 264v33h14v-33M265 298h37v4h-37zM295 256l53-34M312 227h218v42H312zM312 238h218m-218 23h218M357 221v48m118-48v48M1114 202v65h70v-11h-59v-54M1154 202v53M566 221v45M594 227v46H551v-46z"/>

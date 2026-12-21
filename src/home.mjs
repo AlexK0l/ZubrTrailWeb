@@ -33,12 +33,12 @@ export function gallery(){
  return `<article class="concept">
  <div class="sample"><iframe title="Предпросмотр. ${name}" src="${v}/index.html" tabindex="-1" scrolling="no" loading="lazy" inert aria-hidden="true"></iframe></div>
  <div class="specimen"><span class="variant-number">Вариант ${ids.indexOf(v)+1}${v==='works'?' · Основа':''}</span>
- <h2><a href="${v}/index.html">${name}</a></h2><p>${desc}</p><strong>Открыть сайт</strong></div></article>`;
+ <h2><a href="${v}/index.html">${name}</a></h2><p>${desc}</p><div class="concept-actions"><strong>Открыть сайт</strong><a class="gallery-catalog" aria-label="Каталог · ${name}" href="${v}/catalog.html">${icon('grid')}Каталог</a></div></div></article>`;
  }).join('');
  return `<!doctype html><html lang="ru"><head>
  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
- <title>ZubrTrail — варианты сайта</title><link rel="icon" href="drive/assets/bison.svg">
- <link rel="stylesheet" href="drive/assets/site.css?v=4"></head>
+ <title>ZubrTrail — варианты сайта</title><link rel="icon" href="drive/assets/favicon.svg">
+ <link rel="stylesheet" href="drive/assets/site.css?v=6"></head>
  <body class="gallery"><main class="wrap">
  <div class="gallery-top">${brand.replace('assets/','drive/assets/')}<span>Дизайн сайта &nbsp; / &nbsp; 2026</span></div>
  <div class="gallery-intro"><h1>Завод и пять новых версий</h1>
@@ -72,4 +72,3 @@ export function gallery(){
  sizePreviews();
  </script></main></body></html>`;
 }
-
