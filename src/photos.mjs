@@ -14,6 +14,24 @@ for (const path of photos) {
 }
 await mkdir('dist/photos',{recursive:true});
 let downloaded=0,cached=0;
+let browser;
+let sourcePage;
+async function openCatalog(){
+ const {chromium}=await import('playwright-core');
+ browser=await chromium.launch({channel:'chrome'});
+ const tab=await browser.newPage();
+ tab.setDefaultTimeout(25000);
+ const card=range.sat500;
+ await tab.goto(card.source,{waitUntil:'domcontentloaded'});
+ try {
+  await tab.getByText('Технические характеристики',{exact:true}).first().waitFor({state:'attached'});
+  console.log('Read factory product page',await tab.title());
+ } catch(error){
+  console.warn('Cannot verify factory product page',await tab.title());
+  throw error;
+ }
+ return tab;
+}
 const failed=[];
 async function get(path){
  const name=path.split('/').at(-1);
@@ -27,10 +45,13 @@ async function get(path){
  }
  for(let attempt=0;attempt<3;attempt++){
   try{
-   const response=await fetch(mediaBase+path,{signal:AbortSignal.timeout(18000),redirect:'error'});
-   if(!response.ok)throw Error('HTTP '+response.status);
-   const img=Buffer.from(await response.arrayBuffer());
-   if(!webp(img))throw Error('Expected WebP, received '+response.headers.get('content-type'));
+   sourcePage??=openCatalog();
+   const tab=await sourcePage;
+   const response=await tab.request.get(mediaBase+path,{timeout:18000,maxRedirects:0});
+   if(!response.ok())throw Error('HTTP '+response.status());
+   const img=await response.body();
+   if(!webp(img))throw Error('Expected WebP, received '+response.headers()['content-type']);
+   await response.dispose();
    await writeFile(dest,img);
    downloaded++;
    return;
@@ -46,7 +67,6 @@ const queue=[...photos];
 async function worker(){
  while(queue.length && failed.length<6)await get(queue.shift());
 }
-await Promise.all(Array.from({length:4},worker));
+try{await Promise.all(Array.from({length:4},worker))}finally{await browser?.close()}
 console.log({catalog:photos.length,downloaded,cached,failed:failed.length});
 if(downloaded+cached!==photos.length)throw Error('Incomplete manufacturer gallery');
-

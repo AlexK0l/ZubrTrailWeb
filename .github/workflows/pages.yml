@@ -34,7 +34,9 @@ jobs:
           sparse-checkout: photos
           persist-credentials: false
       - name: Import and verify factory photographs
-        run: node src/photos.mjs
+        run: |
+          npm install --no-save --no-package-lock --ignore-scripts playwright-core@1.56.1
+          node src/photos.mjs
       - name: Test pages, models and assets
         run: node --test
       - uses: actions/upload-artifact@v4
