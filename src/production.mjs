@@ -1,4 +1,5 @@
 // Collect the manufacturer's original files for a visual check before selecting crops.
+import {range} from './range.mjs';
 import {chromium} from 'playwright-core';
 import {mkdir, writeFile} from 'node:fs/promises';
 
@@ -25,9 +26,10 @@ const sources=[
 const browser=await chromium.launch({channel:'chrome'});
 try{
  const page=await browser.newPage();
- await page.goto('https://www.satpricep.by/o-zavode/about/',{waitUntil:'domcontentloaded'});
- await page.locator('h1').filter({hasText:/завод/i}).first().waitFor({state:'attached',timeout:30000});
- const directory='plant';
+ await page.goto(range.sat500.source,{waitUntil:'domcontentloaded'});
+ await page.getByText('Технические характеристики',{exact:true}).first().waitFor({state:'attached',timeout:25000}).catch(()=>console.warn('Missing catalog heading'));
+ console.log('Source',await page.title());
+ const directory='dist/works/assets/img/originals';
  await mkdir(directory,{recursive:true});
  for(const [index,url] of sources.entries()){
   try{
@@ -42,8 +44,8 @@ try{
    await response.dispose();
   }catch(error){console.warn('Missing',index,error.message)}
  }
- for(const url of [page.url(),'https://www.satpricep.by/']){
-  if(url!==page.url())await page.goto(url,{waitUntil:'domcontentloaded'});
+ for(const url of ['https://www.satpricep.by/o-zavode/about/','https://www.satpricep.by/']){
+  if(url!==page.url())await page.goto(url,{waitUntil:'domcontentloaded'}).catch(()=>null);
   const backgrounds=await page.evaluate(()=>[...new Set(Array.from(document.querySelectorAll('main *, section *'),el=>getComputedStyle(el).backgroundImage).filter(x=>x.includes('url(')&&!x.includes('svg')&&!x.includes('data:')))]);
   for(const image of backgrounds)console.log('Background',image.slice(-210));
  }
