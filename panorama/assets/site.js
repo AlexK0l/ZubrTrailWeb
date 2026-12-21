@@ -1,11 +1,11 @@
 'use strict';
-const modelIds=["sat500","sat150","sat183","sat545","sat330","sat47k","sat510"];
+const modelIds=["sat500","sat150","sat183","sat545","sat330","sat47k","sat510","sat135v","sat133"];
 // Also bundled into each version as a classic script, including for file://.
 function normalize(value){
   return value.toLowerCase().replace(/ё/g,'е').replace(/[сатк]/g,c=>({'с':'s','а':'a','т':'t','к':'k'})[c]).replace(/[\s-]+/g,'');
 }
-function matches(item,cargo,text){
-  return (cargo==='' || item.cargo===cargo) && normalize(item.terms).includes(normalize(text));
+function matches(item,cargo,text,kind=''){
+  return (!kind || item.kind===kind) && (!cargo || item.cargo===cargo) && normalize(item.terms).includes(normalize(text));
 }
 function selectedModels(list,known){
   return [...new Set(list.filter(v=>known.includes(v)))].slice(0,3);
@@ -94,7 +94,7 @@ function comparisons(){
     buttons.forEach(btn=>{
       const selected=active.includes(btn.dataset.compare);
       btn.setAttribute('aria-pressed',String(selected));
-      const id=btn.dataset.compare.toUpperCase();
+      const id=btn.dataset.compare.toUpperCase().replace(/^SAT135V$/,'SAT135В').replace(/^SAT47K$/,'SAT47К');
       btn.setAttribute('aria-label',(selected?'Убрать из сравнения ':'Добавить к сравнению ')+id);
       btn.querySelector('span').textContent=here?id:selected?'В сравнении':'К сравнению';
     });
@@ -142,19 +142,20 @@ comparisons();
 
 const filters=$('#filters');
 if(filters){
-  const {q,cargo}=filters.elements;
+  const {q,cargo,kind}=filters.elements;
+  if([...kind].some(el=>el.value===args.get('kind')))kind.value=args.get('kind');
   if(valid(cargo,args.get('cargo')))cargo.value=args.get('cargo');
   q.value=args.get('q')||'';
   if(args.get('search'))q.focus();
   function filter(){
     let count=0;
     all('[data-model]').forEach(card=>{
-      card.hidden=!matches(card.dataset,cargo.value,q.value);
+      card.hidden=!matches(card.dataset,cargo.value,q.value,kind.value);
       if(!card.hidden)count++;
     });
     $('#results').textContent='Найдено моделей — '+count;
     $('#empty').hidden=count>0;
-    for(const input of [q,cargo]){
+    for(const input of [q,cargo,...[...kind].filter(el=>el.checked)]){
       if(input.value)args.set(input.name,input.value);
       else args.delete(input.name);
     }
@@ -329,11 +330,4 @@ if($('.scenes')){
     const next=picks[(i+d+picks.length)%picks.length];
     next.click();next.focus();
   });
-}
-if($('.range') && args.has('cargo')){
-  const section=all('[data-range]').find(x=>x.dataset.range===args.get('cargo'));
-  if(section){
-    section.classList.add('highlight');
-    section.scrollIntoView({block:'center'});
-  }
 }
