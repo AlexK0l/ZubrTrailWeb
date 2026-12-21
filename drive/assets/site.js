@@ -1,0 +1,240 @@
+'use strict';
+const modelIds=["sat500","sat150","sat183","sat545","sat330","sat47k","sat510"];
+// Also bundled into each version as a classic script, including for file://.
+function normalize(value){
+  return value.toLowerCase().replace(/ё/g,'е').replace(/[сатк]/g,c=>({'с':'s','а':'a','т':'t','к':'k'})[c]).replace(/[\s-]+/g,'');
+}
+function matches(item,cargo,text){
+  return (cargo==='' || item.cargo===cargo) && normalize(item.terms).includes(normalize(text));
+}
+function selectedModels(list,known){
+  return [...new Set(list.filter(v=>known.includes(v)))].slice(0,3);
+}
+function pick(item,cargo,unload){
+  if(item.cargo!==cargo) return false;
+  return cargo!=='0'|| !unload || item.model===(unload==='side'?'sat510':'sat500');
+}
+function goodContact(value){
+  const v=value.trim();
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/u.test(v) || (/^\+?[\d ()-]+$/.test(v) && /^\d{7,15}$/.test(v.replace(/\D/g,'')));
+}
+function makeLetter(subject,model,f){
+  const title=subject+' · '+model;
+  const body=['Добрый день!',title,'',f.note.trim(),'','Имя — '+f.person.trim(),'Контакт — '+f.contact.trim()];
+  const details=[['Груз',f.load],['Тягач',f.truck],['Разгрузка',f.unload]]
+    .filter(([,v])=>v?.trim()).map(([k,v])=>k+' — '+v.trim());
+  if(details.length)body.splice(3,0,...details);
+  if(f.company.trim())body.push('Компания — '+f.company.trim());
+  if(f.city.trim())body.push('Город и страна — '+f.city.trim());
+  const text=body.join('\n');
+  return {text,href:'mailto:info@satpricep.by?subject='+encodeURIComponent(title)+'&body='+encodeURIComponent(text)};
+}
+if(typeof module!=='undefined') module.exports={normalize,matches,selectedModels,pick,goodContact,makeLetter};
+
+const $=q=>document.querySelector(q);
+const all=q=>[...document.querySelectorAll(q)];
+const url=new URL(location.href);
+const args=url.searchParams;
+const valid=(field,value)=>[...field.options].some(o=>o.value===value);
+const updateURL=()=>{try{history.replaceState(null,'',url.href)}catch{/* file URLs may restrict history */}};
+let delay;
+function notify(text){
+  clearTimeout(delay);
+  $('#notice').textContent=text;
+  delay=setTimeout(()=>$('#notice').textContent='',3600);
+}
+const menu=$('[data-menu]');
+function openNav(open){
+  menu.setAttribute('aria-expanded',String(open));
+  $('#nav').classList.toggle('open',open);
+}
+menu.onclick=()=>openNav(menu.getAttribute('aria-expanded')!=='true');
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape' && menu.getAttribute('aria-expanded')==='true'){openNav(false);menu.focus()}
+});
+document.addEventListener('click',e=>{if(!e.target.closest('header'))openNav(false)});
+all('[data-print]').forEach(btn=>btn.onclick=()=>window.print());
+
+function slides(slideSelector,buttons){
+  const items=all(slideSelector), picks=all(buttons);
+  if(!items.length)return;
+  let index=0;
+  function show(n){
+    index=(n+items.length)%items.length;
+    items.forEach((s,i)=>s.hidden=i!==index);
+    picks.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
+  }
+  picks.forEach((b,i)=>b.onclick=()=>show(i));
+  all('[data-move]').forEach(b=>b.onclick=()=>show(index+Number(b.dataset.move)));
+  let start;
+  const region=items[0].parentNode;
+  region.addEventListener('touchstart',e=>start=e.touches[0],{passive:true});
+  region.addEventListener('touchend',e=>{
+    if(!start)return;
+    const dx=e.changedTouches[0].clientX-start.clientX;
+    if(Math.abs(dx)>Math.max(55,Math.abs(e.changedTouches[0].clientY-start.clientY)*1.5))show(index+(dx<0?1:-1));
+    start=null;
+  },{passive:true});
+}
+slides('[data-slide]','[data-index]');
+slides('[data-showcase]','[data-exhibit]');
+
+function comparisons(){
+  const key='zubr-compare-'+document.body.dataset.version;
+  const here=Boolean($('#compare-list'));
+  const buttons=all('[data-compare]');
+  let saved='';
+  try{saved=localStorage.getItem(key)||''}catch{}
+  let active=selectedModels(((here?args.get('ids'):args.get('compare'))??saved).split(','),modelIds);
+  function paint(){
+    const ids=active.join(',');
+    try{localStorage.setItem(key,ids)}catch{}
+    all('[data-count]').forEach(el=>{el.hidden=!active.length;el.textContent=active.length});
+    buttons.forEach(btn=>{
+      const selected=active.includes(btn.dataset.compare);
+      btn.setAttribute('aria-pressed',String(selected));
+      const id=btn.dataset.compare.toUpperCase();
+      btn.setAttribute('aria-label',(selected?'Убрать из сравнения ':'Добавить к сравнению ')+id);
+      btn.querySelector('span').textContent=here?id:selected?'В сравнении':'К сравнению';
+    });
+    all('a[href]').forEach(a=>{
+      const raw=a.getAttribute('href');
+      if(!/^[a-z0-9]+\.html(?:[?#]|$)/.test(raw))return;
+      const to=new URL(raw,location.href);
+      if(to.searchParams.has('ids') && !a.dataset.dynamic)return;
+      if(to.pathname.endsWith('/compare.html')){
+        a.dataset.dynamic='true';
+        to.searchParams.set('ids',ids);
+      }else if(location.protocol==='file:'){
+        to.searchParams.set('compare',ids);
+      }else return;
+      a.setAttribute('href',to.pathname.split('/').pop()+to.search+to.hash);
+    });
+    if(!here)return;
+    args.set('ids',ids);updateURL();
+    $('#compare-box').hidden=!active.length;
+    $('#compare-empty').hidden=!!active.length;
+    all('[data-col]').forEach(cell=>cell.hidden=!active.includes(cell.dataset.col));
+    all('.row').forEach(row=>{
+      const values=[...row.querySelectorAll('td:not([hidden])')].map(cell=>cell.textContent);
+      row.hidden=values.every(v=>v==='—');
+      row.classList.toggle('different',new Set(values).size>1);
+    });
+  }
+  buttons.forEach(btn=>btn.onclick=()=>{
+    const id=btn.dataset.compare;
+    if(active.includes(id))active=active.filter(s=>s!==id);
+    else if(active.length===3)return notify('Можно сравнить до трёх моделей. Уберите одну из выбранных.');
+    else active.push(id);
+    paint();
+    if(!here)notify(active.includes(id)?'Модель добавлена в сравнение':'Модель убрана из сравнения');
+  });
+  if(here)$('[data-clear]').onclick=()=>{active=[];paint()};
+  paint();
+  window.addEventListener('pageshow',e=>{
+    if(e.persisted&&!here){
+      try{active=selectedModels((localStorage.getItem(key)||'').split(','),modelIds);paint()}catch{}
+    }
+  });
+}
+comparisons();
+
+const filters=$('#filters');
+if(filters){
+  const {q,cargo}=filters.elements;
+  if(valid(cargo,args.get('cargo')))cargo.value=args.get('cargo');
+  q.value=args.get('q')||'';
+  if(args.get('search'))q.focus();
+  function filter(){
+    let count=0;
+    all('[data-model]').forEach(card=>{
+      card.hidden=!matches(card.dataset,cargo.value,q.value);
+      if(!card.hidden)count++;
+    });
+    $('#results').textContent='Найдено моделей — '+count;
+    $('#empty').hidden=count>0;
+    for(const input of [q,cargo]){
+      if(input.value)args.set(input.name,input.value);
+      else args.delete(input.name);
+    }
+    updateURL();
+  }
+  filters.oninput=filter;
+  filters.onsubmit=e=>{e.preventDefault();filter()};
+  filters.onreset=()=>setTimeout(filter,0);
+  filter();
+}
+if($('#selection')){
+  let cargo='';
+  const direction=$('#direction');
+  function choose(i,scroll){
+    if(cargo!==i)direction.value='';
+    cargo=i;
+    $('#unload').hidden=i!=='0';
+    $('#selection').hidden=false;
+    all('[data-choice]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.choice===cargo)));
+    all('[data-model]').forEach(el=>el.hidden=!pick(el.dataset,cargo,direction.value));
+    if(scroll)$('#selection').scrollIntoView({block:'start'});
+  }
+  all('[data-choice]').forEach(b=>b.onclick=()=>choose(b.dataset.choice,true));
+  direction.onchange=()=>choose(cargo,false);
+}
+if(location.pathname.endsWith('lease.html')&&modelIds.includes(args.get('model'))){
+  all('a[href*="country="]').forEach(a=>a.href+='&model='+args.get('model'));
+}
+
+const form=$('#request');
+if(form){
+  const fields=form.elements;
+  const {topic,model,city,note,person,contact}=fields;
+  for(const field of [topic,model]){
+    const value=args.get(field.name);
+    if(valid(field,value))field.value=value;
+  }
+  if($('#brief')&&!args.has('topic')&&!model.value)topic.value='1';
+  city.value=args.get('country')==='0'?'Беларусь':args.get('country')==='1'?'Россия':'';
+  function hint(){
+    const prompts=['Укажите количество, комплектацию и желаемую дату поставки.','Опишите груз, его вес и размеры, модель тягача, погрузку и разгрузку.','Укажите количество единиц техники, срок лизинга и желаемый аванс.','Укажите VIN, год выпуска и признаки неисправности.','Укажите VIN, каталожный номер детали и количество.'];
+    note.placeholder=prompts[topic.value];
+    $('#prompt').textContent=note.placeholder;
+    const brief=$('#brief');
+    const custom=brief&&topic.value==='1';
+    if(brief){
+      brief.hidden=brief.disabled=!custom;
+      fields.load.required=custom;
+    }
+    note.required=!custom&&(topic.value!=='0'||!model.value);
+    $('#note-title').textContent=custom?'Дополнительные пожелания':note.required?'Задача (обязательно)':'Задача';
+    if(custom)note.placeholder='Материал кузова, тип подвески или другие пожелания';
+  }
+  hint();
+  let download;
+  form.oninput=()=>{
+    $('#draft').hidden=true;
+    for(const input of [person,contact,note,fields.load].filter(Boolean))input.setCustomValidity('');
+    hint();
+  };
+  form.onsubmit=e=>{
+    e.preventDefault();
+    person.setCustomValidity(person.value.trim()?'':'Введите имя');
+    contact.setCustomValidity(goodContact(contact.value)?'':'Укажите телефон с кодом или адрес электронной почты');
+    note.setCustomValidity(note.required&&!note.value.trim()?'Опишите задачу':'');
+    if(fields.load)fields.load.setCustomValidity(fields.load.required&&!fields.load.value.trim()?'Опишите груз':'');
+    if(!form.reportValidity())return;
+    const selected=field=>field.selectedOptions[0].textContent;
+    const result=makeLetter(selected(topic),selected(model),Object.fromEntries(new FormData(form)));
+    const output=$('#draft textarea');
+    output.value=result.text;
+    $('#letter').href=result.href;
+    if(download)URL.revokeObjectURL(download);
+    download=URL.createObjectURL(new Blob(['\ufeff',result.text],{type:'text/plain;charset=utf-8'}));
+    $('#download').href=download;
+    $('#draft').hidden=false;
+    $('#draft h2').focus();
+    $('#draft').scrollIntoView({block:'start'});
+    $('[data-copy]').onclick=async()=>{
+      try{await navigator.clipboard.writeText(output.value);notify('Текст скопирован')}
+      catch{output.focus();output.select();notify('Скопируйте выделенный текст')}
+    };
+  };
+}
