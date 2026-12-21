@@ -325,3 +325,24 @@ test('Движение · заставка, отдельные строки и �
  assert.match(js,/power-leaving/);
  assert.match(js,/pointermove/);
 });
+
+test('Все 12 сайтов подключают общие переходы и подбирают анимации по текущему варианту',()=>{
+ for(const v of Object.keys(allVariants)){
+  const dir=join(root,v);
+  const css=read(join(dir,'assets/site.css')),js=read(join(dir,'assets/site.js'));
+  new Script(js);
+  assert.match(css,/@keyframes power-marquee/);
+  if(v!=='motion')assert.match(css,/@keyframes edition-rise/);
+  assert.match(js,/power-paused/);
+  assert.ok(js.includes(v+':['));
+  for(const name of readdirSync(dir).filter(p=>p.endsWith('.html'))){
+   const html=read(join(dir,name));
+   const tag=v+'/'+name;
+   assert.ok(html.includes('data-version="'+v+'"'),tag);
+   assert.equal((html.match(/class="power-page-wipe"/g)||[]).length,1,tag);
+   assert.equal((html.match(/class="motion-progress"/g)||[]).length,1,tag);
+   const boot=html.indexOf('power-entering');
+   assert.ok(boot>=0&&boot<html.indexOf('assets/site.css'),tag);
+  }
+ }
+});

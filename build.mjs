@@ -12,6 +12,7 @@ import {plantImage,production} from './src/production.mjs';
 import {makeLivery} from './src/brand/plates.mjs';
 import {brandAssets} from './src/brand/assets.mjs';
 import {buildInteractive} from './src/interactive/build.mjs';
+import {powerJS,powerCSS,editionCSS} from './src/motion/shared.mjs';
 import * as motion from './src/motion/views.mjs';
 const designs={drive:{},pro,works,...factory,motion};
 
@@ -42,12 +43,12 @@ for(const v of builds){
   if(v==='motion')for(const banner of ['hero','road'])await cp('assets/img/'+banner+'.webp',dir+'/assets/img/'+banner+'.webp');
   const design=designs[v];
   const extra=async ext=>{
-    const list=factory[v]?['works/theme','factory/base','factory/'+v]:v==='drive'?[]:v==='motion'?['motion/theme','motion/power-motion']:[v+'/theme'];
+    const list=factory[v]?['works/theme','factory/base','factory/'+v]:v==='drive'?[]:[v+'/theme'];
     const chunks=await Promise.all(list.map(path=>readFile('src/'+path+'.'+ext,'utf8')));
     return chunks.join('\n');
   };
-  await writeFile(dir+'/assets/site.js',js+'\n'+await extra('js'));
-  await writeFile(dir+'/assets/site.css',await readFile('src/site.css','utf8')+'\n'+await extra('css')+'\n'+await readFile('src/catalog.css','utf8')+'\n'+await readFile('src/equipment.css','utf8')+'\n'+await readFile('src/revision.css','utf8'));
+  await writeFile(dir+'/assets/site.js',js+'\n'+await extra('js')+'\n'+powerJS);
+  await writeFile(dir+'/assets/site.css',await readFile('src/site.css','utf8')+'\n'+await extra('css')+'\n'+await readFile('src/catalog.css','utf8')+'\n'+await readFile('src/equipment.css','utf8')+'\n'+await readFile('src/revision.css','utf8')+'\n'+powerCSS+(v==='motion'?'':'\n'+editionCSS));
   const images=new Set();
   const write=(file,title,body,desc)=>{
     const output=html(v,file,title,target?body.replaceAll('../photos/','photos/'):body,design.shell,desc);

@@ -1,5 +1,6 @@
 import {cp,writeFile,readFile} from 'node:fs/promises';
 import {interactive,products,questions,types} from '../data.mjs';
+import {motionHead,motionLayers,powerJS,powerCSS,editionCSS} from '../motion/shared.mjs';
 import {picture} from '../equipment.mjs';
 
 export async function buildInteractive(dir,key,standalone){
@@ -12,9 +13,10 @@ export async function buildInteractive(dir,key,standalone){
   })
  }));
  const data=`'use strict';\nconst items=${JSON.stringify(models)},goods=${JSON.stringify(types)};\n`;
- const js=data+await readFile('src/interactive/concepts.js','utf8');
+ const js=data+await readFile('src/interactive/concepts.js','utf8')+'\n'+powerJS;
  await writeFile(dir+'/assets/site.js',standalone?js.replaceAll('../photos/','photos/'):js);
- await cp('src/interactive/concepts.css',dir+'/assets/site.css');
+ const css=await readFile('src/interactive/concepts.css','utf8');
+ await writeFile(dir+'/assets/site.css',[css,powerCSS,editionCSS].join('\n'));
  await cp('assets/img/cargo.webp',dir+'/assets/img/cargo.webp');
  for(const name of ['assembly','welding','cutting']){
   await cp('src/production/hd/'+name+'.webp',dir+'/assets/img/hd-'+name+'.webp');
@@ -27,8 +29,8 @@ export async function buildInteractive(dir,key,standalone){
 <title>${title} · ZubrTrail</title>
 <link rel="icon" href="assets/favicon.svg">
 <link rel="preload" href="assets/fonts/Oswald_700Bold.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="assets/site.css?v=12"><script src="assets/site.js?v=12" defer></script></head>
-<body data-start="${number}" data-page="${page}">
+${motionHead}<link rel="stylesheet" href="assets/site.css?v=14"><script src="assets/site.js?v=14" defer></script></head>
+<body data-version="${key}" data-start="${number}" data-page="${page}">${motionLayers}
 <div id="site"></div><dialog id="modal" aria-labelledby="modalHeading"></dialog>
 <div id="print"></div><div role="status" id="notice"></div>
 <noscript>Для подбора техники включите JavaScript. Отдел продаж <a href="tel:+375296520045">+375 29 652-00-45</a>.</noscript>

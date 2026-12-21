@@ -102,6 +102,7 @@ function procurement(){
  <aside id="basket" aria-label="Состав запроса"></aside></div></main>${foot()}`;
 }
 function matrix(){
+ $('#matrix').classList.remove('matrix-arrive');
  const found=find(order);
  $('#found').textContent=pill(found.length);
  $('#matrix').innerHTML=found.length?`<div class="itemline legend"><span>Модель и исполнение</span><span>Параметр</span><span>Оси</span><span>В заявку</span></div>`+found.map(m=>`<div class="itemline ${cart[m.index]?'incart':''}">
@@ -121,7 +122,10 @@ function basket(){
  ${getTotal()?btn('file',icon('doc')+'Скачать список','filebtn'):''}
  <p>Цены и наличие уточнит отдел продаж. Техническую грузоподъёмность и допустимую нагрузку на дороге проверяют отдельно.</p>`;
 }
-function orderUpdate(){basket();matrix()}
+function orderUpdate(){
+ basket();matrix();
+ $('#basket .sum b').classList.add('qty-changed');
+}
 
 
 function gallery(m){
@@ -209,10 +213,12 @@ function save(s){
 }
 function paint(){
  document.body.className='v'+version;
+ document.body.dataset.version=['cargo','fleet','passport'][version-9];
  document.title=(version===11?items[current].label:mockups[version-9])+' · ZubrTrail';
  site.innerHTML=version===9?cargoHome():version===10?procurement():passport();
  listUpdate();
- if(version===10)basket();
+ if(version===10){basket();$('#matrix').classList.add('matrix-arrive')}
+ document.dispatchEvent(new Event('zubr:view'));
 }
 function scrollToEl(id){$(id)?.scrollIntoView({block:'start'})}
 function enter(){
@@ -299,5 +305,8 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.search==='cargo'){e.preventDefault();scrollToEl('#results')}});
 window.addEventListener('afterprint',()=>{$('#print').replaceChildren()});
-window.addEventListener('hashchange',enter);
+window.addEventListener('hashchange',()=>{
+ const next=items.find(m=>m.key===location.hash.slice(1))?11:location.hash==='#choose'?9:+document.body.dataset.start;
+ if(next===version||document.dispatchEvent(new CustomEvent('zubr:route',{cancelable:true,detail:enter})))enter();
+});
 applyPick();enter();

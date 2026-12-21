@@ -1,3 +1,4 @@
+import {motionHead,motionLayers} from './motion/shared.mjs';
 import {plantImage} from './production.mjs';
 import {picture} from './equipment.mjs';
 import {products, types, variants, page, slug} from './data.mjs';
@@ -61,10 +62,10 @@ export function html(v,file,title,content,shell,description='Прицепы и �
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${title} — ZubrTrail</title><meta name="description" content="${description}">
 <link rel="icon" href="assets/favicon.svg">
-${frame.head??''}<link rel="stylesheet" href="assets/site.css?v=13">
+${motionHead}<link rel="stylesheet" href="assets/site.css?v=14">
 ${home&&v==='mosaic'&&variants[v][2]?`<link rel="preload" as="image" href="${plantImage(variants[v][2])}">`:''}
-<script src="assets/site.js?v=13" defer></script></head>
-<body class="${frame.base||''}${v} ${home?'home':'inner'}" data-version="${v}">${['pro','bureau','podium'].includes(v)?frame.top.replace('assets/logo-outline.svg','assets/logo.svg'):frame.top}
+<script src="assets/site.js?v=14" defer></script></head>
+<body class="${frame.base||''}${v} ${home?'home':'inner'}" data-version="${v}">${motionLayers}${['pro','bureau','podium'].includes(v)?frame.top.replace('assets/logo-outline.svg','assets/logo.svg'):frame.top}
 <main id="content">${content}</main>${frame.bottom}</body></html>`;
 }
 export function art(m){

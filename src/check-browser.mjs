@@ -27,6 +27,21 @@ try{
    faults.push(tag+' '+dims.join('/')+' '+out.join(','));
   }
  };
+ const entrances={
+  drive:'.route-photo img',pro:'.material-options button',works:'.chapter',panorama:'.scene>.shot',
+  bureau:'[data-drawing]',mosaic:'.tile',indexer:'.folio-line',podium:'.exhibit h2',
+  cargo:'.blade',fleet:'.matrix-arrive .itemline',passport:'.redhead h1',motion:'.power-headline-inner'
+ };
+ const checkAnimation=async v=>{
+  const [theme,entry,count,ticker,effect]=await page.evaluate(selector=>{
+   const style=el=>el?getComputedStyle(el).animationName:'missing';
+   return [document.body.dataset.version,document.documentElement.dataset.powerEntry,
+    document.querySelectorAll('.power-ticker').length,style(document.querySelector('.power-ticker-track')),
+    style(document.querySelector('.power-play '+selector))];
+  },entrances[v]);
+  assert.deepEqual([theme,entry,count,ticker],[v,'direct',1,'power-marquee'],v);
+  assert.match(effect,/edition-|power-line-rise/,v+' '+entrances[v]+' '+effect);
+ };
  await go('works/catalog.html');
  const urls=readdirSync(new URL('photos/',dist)).filter(file=>file.endsWith('.webp')).map(file=>'../photos/'+file);
  const previews=new URL('photos/zubr/',dist);
@@ -51,6 +66,7 @@ try{
    for(const name of ['index','about','request','select','catalog','sat500','sat197-2']){
     await go(v+'/'+name+'.html');
     await measure(v+'/'+name);
+    if(name==='index')await checkAnimation(v);
     if(['index','about','request','select'].includes(name)){
      const photos=page.locator('main img[src^="assets/img/"]');
      if(name==='about')assert.ok(await photos.count()>0,v+' lacks a factory photograph');
@@ -125,6 +141,7 @@ try{
    await page.setViewportSize({width,height:width>400?900:844});
    await go(v+'/index.html');
    await measure(v+'/index');
+   await checkAnimation(v);
    await go(v+'/catalog.html');
    await measure(v+'/catalog');
    assert.equal(await page.locator(rows).count(),products.length,v);
@@ -180,11 +197,36 @@ try{
  await page.waitForURL(old);
  await uncovered();
  await page.waitForSelector('.power-page-wipe',{state:'hidden'});
+ await go('drive/index.html');
+ await uncovered();
+ await page.locator('.ticker-pause').click();
+ assert.equal(await page.locator('.power-ticker-track').evaluate(el=>getComputedStyle(el).animationPlayState),'paused');
+ await page.locator('.ticker-pause').click();
+ await page.locator('header .catalog-link').click({noWaitAfter:true});
+ await page.waitForURL(/drive\/catalog\.html/);
+ assert.equal(await page.locator('html').getAttribute('data-power-entry'),'navigation');
+ await uncovered();
+ await go('fleet/index.html');
+ await uncovered();
+ await page.locator('[data-act="add:0"]').click();
+ assert.equal(await page.locator('#basket .qty-changed').count(),1);
+ assert.equal(await page.locator('.matrix-arrive').count(),0);
+ await page.locator('[data-act="quick:0"]').click();
+ await page.locator('[data-act="full:0"]').click();
+ await page.waitForSelector('body.v11 .power-ticker');
+ await uncovered();
+ assert.equal(await page.locator('.power-ticker').count(),1);
+ await page.goBack();
+ await page.waitForSelector('body.v10 #basket .cartline');
+ await uncovered();
+ assert.equal(await page.locator('.power-ticker').count(),1);
  await page.emulateMedia({reducedMotion:'reduce'});
- await go('motion/index.html');
- assert.deepEqual((await animationNames()).filter(name=>name?.startsWith('power-')),[]);
- assert.equal(await page.locator('.power-ticker,.power-page-wipe:visible').count(),0);
+ for(const v of Object.keys(entrances)){
+  await go(v+'/index.html');
+  assert.deepEqual((await animationNames()).filter(name=>/^(power|edition)-/.test(name)),[],v);
+  assert.equal(await page.locator('.power-play,.power-ticker,.power-page-wipe:visible').count(),0,v);
+ }
  assert.equal(await page.locator('.motion-cards>a').first().evaluate(el=>getComputedStyle(el).opacity),'1');
- console.log('Checked Motion intro, pointer movement, ticker, replay, page transitions, back and reduced motion');
+ console.log('Checked 12 entrances, pointer movement, ticker pause, replay, catalog navigation, cart on return and reduced motion');
  if(faults.length)throw Error('Layout or script errors '+faults.join(', '));
 }finally{await browser.close()}

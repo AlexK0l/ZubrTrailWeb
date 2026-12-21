@@ -1,4 +1,5 @@
 import {plantImage,production} from './production.mjs';
+import {animatedTitle} from './motion/shared.mjs';
 import {picture} from './equipment.mjs';
 import {products, allVariants as variants, scenarios, types, page} from './data.mjs';
 import {action, brand, cargos, grid, heading, icon, label, ownerLinks} from './layout.mjs';
@@ -8,7 +9,7 @@ function drive(){
  <div aria-live="polite">${scenarios.map(([name,title,copy],i)=>`
  <article data-slide ${i?'hidden':''}>
  <div class="route-copy">${label('0'+(i+1)+' &nbsp; / &nbsp; '+name)}
- <h${i?2:1}>${title}</h${i?2:1}>
+ <h${i?2:1}>${animatedTitle(title)}</h${i?2:1}>
  <p>${copy}</p>
  <div class="actions">${action('Смотреть модели','catalog.html?cargo='+products[i].cargo,'red','grid')}${action('Подбор','select.html','glass')}</div></div>
  <a href="${page(products[i])}" class="route-photo"><img alt="${products[i].name}" src="${picture(products[i],i===1?8:0)}" ${i?'loading="lazy"':'fetchpriority="high"'}>
@@ -39,7 +40,7 @@ export function gallery(){
  return `<!doctype html><html lang="ru"><head>
  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
  <title>ZubrTrail — варианты сайта</title><link rel="icon" href="drive/assets/favicon.svg">
- <link rel="stylesheet" href="drive/assets/site.css?v=13"></head>
+ <link rel="stylesheet" href="drive/assets/site.css?v=14"></head>
  <body class="gallery"><main class="wrap">
  <div class="gallery-top">${brand.replace('assets/','drive/assets/')}<span>Дизайн сайта &nbsp; / &nbsp; 2026</span></div>
  <div class="gallery-intro"><h1>12 вариантов ZubrTrail</h1>

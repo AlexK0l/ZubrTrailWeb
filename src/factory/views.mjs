@@ -1,3 +1,4 @@
+import {animatedTitle} from '../motion/shared.mjs';
 import {plantImage} from '../production.mjs';
 import {equipmentGallery,specifications,picture} from '../equipment.mjs';
 import * as works from '../works/views.mjs';
@@ -39,7 +40,7 @@ function panorama(){
  return `<h1 class="screen-label">Завод прицепной техники ZubrTrail</h1>
  <div class="screen">
  <div class="scenes" aria-live="polite">${scenes.map(([img,,tag,title,cta,id,side,model],i)=>`<section class="scene${side?' pair':''}" ${i?'hidden':''}>
- ${side?photo(side):''}${photo(img)}<div><p class="kicker">${tag}</p><h2>${title}</h2><div class="actions">${action(cta,path(id))}${action(products.find(m=>m.key===model).id,model+'.html','glass')}</div></div></section>`).join('')}</div>
+ ${side?photo(side):''}${photo(img)}<div><p class="kicker">${tag}</p><h2>${animatedTitle(title)}</h2><div class="actions">${action(cta,path(id))}${action(products.find(m=>m.key===model).id,model+'.html','glass')}</div></div></section>`).join('')}</div>
  <div class="filmstrip" role="group" aria-label="Сюжеты">${scenes.map(([img,title],i)=>`<button aria-pressed="${i===0}" data-scene>${photo(img)}<span>${title}</span></button>`).join('')}</div></div>`;
 }
 const tiles=[
