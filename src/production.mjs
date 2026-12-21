@@ -1,52 +1,84 @@
-// Collect the manufacturer's original files for a visual check before selecting crops.
-import {range} from './range.mjs';
+// Check the manufacturer's plant archives and the service page for full-size photographs.
 import {chromium} from 'playwright-core';
 import {mkdir, writeFile} from 'node:fs/promises';
-
+import {range} from './range.mjs';
 const sources=[
-  "https://www.satpricep.by/upload/dev2fun.imagecompress/webp/medialibrary/c32/0vm6oasyoma6fcvlfajm68egmk9o9u91.webp",
-  "https://www.satpricep.by/upload/dev2fun.imagecompress/webp/medialibrary/47c/5orh9q2eg5k6lvkqo6k4v3se8tz8hh3j.webp",
-  "https://www.satpricep.by/upload/dev2fun.imagecompress/webp/medialibrary/200/lebo1bu2i3ii2clfturn9d79zns3v50y.webp",
-  "https://www.satpricep.by/upload/dev2fun.imagecompress/webp/medialibrary/96c/rqys875y3x35p7z592zn6uy8nyl5j43k.webp",
-  "https://www.satpricep.by/upload/dev2fun.imagecompress/webp/local/templates/satpricep/assets/assets/build/img/content/h1.webp",
-  "https://www.satpricep.by/upload/dev2fun.imagecompress/webp/local/templates/satpricep/assets/assets/build/img/content/h2.webp",
-  "https://www.satpricep.by/upload/dev2fun.imagecompress/webp/local/templates/satpricep/assets/assets/build/img/content/h3.webp",
-  "https://www.satpricep.by/upload/dev2fun.imagecompress/webp/local/templates/satpricep/assets/assets/build/img/content/h4.webp",
-  "https://www.satpricep.by/upload/dev2fun.imagecompress/webp/local/templates/satpricep/assets/assets/build/img/content/h5.webp",
-  "https://www.satpricep.by/upload/dev2fun.imagecompress/webp/iblock/8cc/bdm92un7q4hiy526bg8am87rztmelknd.webp",
-  "https://www.satpricep.by/upload/dev2fun.imagecompress/webp/iblock/e3a/gf58z7urdmlh3v9sckn4w6j6pyx26aaa.webp",
-  "https://www.satpricep.by/upload/dev2fun.imagecompress/webp/iblock/8fc/blfybfdp86oukgh5kq46z89dq1w4c0yh.webp",
-  "https://www.satpricep.by/upload/dev2fun.imagecompress/webp/iblock/809/b1xtuhfz4f7mfl08ktvpz9hv22lk5byl.webp",
-  "https://www.satpricep.by/upload/dev2fun.imagecompress/webp/iblock/7cc/077zt3vdvzf05wx3zio9bfzyi8be56ke.webp",
-  "https://www.satpricep.by/upload/dev2fun.imagecompress/webp/iblock/c62/b19shbj60ptoh1k0b8tgdndr0w5nrjh1.webp",
-  "https://www.satpricep.by/upload/dev2fun.imagecompress/webp/iblock/b2b/2coc2uikv7ms0qmxpwg75mz1pj134z4x.webp",
-  "https://www.satpricep.by/upload/dev2fun.imagecompress/webp/iblock/a2a/gmeikrlkcgbp3qbydxp2v1ds5herm663.webp",
-  "https://www.satpricep.by/upload/dev2fun.imagecompress/webp/medialibrary/69d/n4abdz6wjuqdei02tr1220fdj16zheve.webp"
+  "https://www.satpricep.by/upload/dev2fun.imagecompress/webp/uf/cb5/aydm2w8pidlrziujzxk61le88od0huf0.webp",
+  "https://www.satpricep.by/upload/dev2fun.imagecompress/webp/uf/f13/8ajnfe8iys0ue1ypp2ed5psqtw3ke3st.webp",
+  "https://www.satpricep.by/local/templates/satpricep/assets/assets/build/img/content/main-conf-bg.jpg",
+  "https://www.satpricep.by/local/templates/satpricep/assets/assets/build/img/content/ben-bg.png",
+  "https://www.satpricep.by/upload/dev2fun.imagecompress/webp/assets/images/news/45/kyznechiki.webp",
+  "https://www.satpricep.by/upload/dev2fun.imagecompress/webp/assets/images/news/26/n1.webp",
+  "https://www.satpricep.by/upload/dev2fun.imagecompress/webp/assets/images/news/26/n2.webp",
+  "https://www.satpricep.by/upload/dev2fun.imagecompress/webp/assets/images/news/26/n3.webp",
+  "https://www.satpricep.by/upload/dev2fun.imagecompress/webp/assets/images/news/26/n4.webp",
+  "https://www.satpricep.by/upload/dev2fun.imagecompress/webp/assets/images/news/26/n5.webp",
+  "https://www.satpricep.by/upload/dev2fun.imagecompress/webp/assets/images/news/26/n6.webp",
+  "https://www.satpricep.by/upload/dev2fun.imagecompress/webp/assets/images/news/17/n1.webp",
+  "https://www.satpricep.by/upload/dev2fun.imagecompress/webp/assets/images/news/17/n2.webp",
+  "https://www.satpricep.by/upload/dev2fun.imagecompress/webp/assets/images/news/17/n3.webp",
+  "https://www.satpricep.by/upload/dev2fun.imagecompress/webp/assets/images/news/17/n4.webp",
+  "https://www.satpricep.by/upload/dev2fun.imagecompress/webp/assets/images/news/19/n1.webp",
+  "https://www.satpricep.by/upload/dev2fun.imagecompress/webp/assets/images/news/19/n2.webp",
+  "https://www.satpricep.by/upload/dev2fun.imagecompress/webp/assets/images/news/19/n3.webp",
+  "https://www.satpricep.by/upload/dev2fun.imagecompress/webp/assets/images/news/19/n4.webp",
+  "https://www.satpricep.by/upload/dev2fun.imagecompress/webp/assets/images/news/19/n5.webp",
+  "https://www.satpricep.by/upload/dev2fun.imagecompress/webp/assets/images/news/19/n6.webp"
+];
+const pages=[
+  "https://www.satpricep.by/",
+  "https://www.satpricep.by/o-zavode/about/",
+  "https://www.satpricep.by/o-zavode/news/proizvodstvo-samosvalnyix-priczepov/",
+  "https://www.satpricep.by/kontakty/",
+  "https://www.satpricep.by/remont-i-obsluzhivanie/remont-i-obsluzhivanie-pricepov-spectekhniki/plazmennaya-rezka-metalla/",
+  "https://www.satpricep.by/remont-i-obsluzhivanie/remont-i-obsluzhivanie-pricepov-spectekhniki/metallokonstruktsii-pod-zakaz/",
+  "https://www.satpricep.by/remont-i-obsluzhivanie/remont-i-obsluzhivanie-pricepov-spectekhniki/gruzovoy-shinomontazh/"
 ];
 const browser=await chromium.launch({channel:'chrome'});
 try{
  const page=await browser.newPage();
  await page.goto(range.sat500.source,{waitUntil:'domcontentloaded'});
- await page.getByText('Технические характеристики',{exact:true}).first().waitFor({state:'attached',timeout:25000}).catch(()=>console.warn('Missing catalog heading'));
- console.log('Source',await page.title());
+ await page.getByText('Технические характеристики',{exact:true}).first().waitFor({state:'attached',timeout:25000});
  const directory='dist/works/assets/img/originals';
  await mkdir(directory,{recursive:true});
+ for(const [index,url] of pages.entries()){
+  try{
+   await page.goto(url,{waitUntil:'domcontentloaded',timeout:18000});
+   const links=await page.evaluate(()=>{
+    const list=new Set();
+    for(const el of document.querySelectorAll('main,main *,article *,section *,video')){
+     for(const a of ['data-src','data-bg','href','src','poster']){
+      const value=el.getAttribute(a);
+      if(value&&/\.(png|jpe?g|webp|mp4)$/i.test(value))list.add(new URL(value,location.href).href);
+     }
+     for(const m of getComputedStyle(el).backgroundImage.matchAll(/url\("([^"]+)"\)/g))list.add(m[1]);
+    }
+    return [...list];
+   });
+   for(const link of links){
+    if(!/^https:\/\/www\.satpricep\.by\/(assets|upload|local)\/[\w/%.+-]+\.(jpg|jpeg|png|webp|mp4)$/i.test(link))continue;
+    if(/(clients-bg|logo|content\/h\d\.|\/iblock\/|\/medialibrary\/|banner|[.]mp4$)/i.test(link)){
+     if(/(\.mp4|banner|medialibrary)/i.test(link))console.log('Reference',index,link);
+     continue;
+    }
+    if(!sources.includes(link)&&sources.length<42){
+     console.log('Gallery',index,sources.length,link);
+     sources.push(link);
+    }
+   }
+  }catch(e){console.warn('Missing',index,e.message)}
+ }
  for(const [index,url] of sources.entries()){
   try{
    const response=await page.request.get(url,{timeout:16000,maxRedirects:0});
-   const bytes=await response.body();
-   if(!response.ok()||bytes.toString('ascii',0,4)!=='RIFF'||bytes.toString('ascii',8,12)!=='WEBP'){
-    console.warn('Missing',index,response.status());
-    continue;
-   }
-   await writeFile(directory+'/p'+index+'.webp',bytes);
-   console.log('Photo',index,bytes.length);
+   const data=await response.body();
+   const ext=data.toString('ascii',8,12)==='WEBP'?'webp':data[0]===255&&data[1]===216?'jpg':data.toString('ascii',1,4)==='PNG'?'png':'';
+   if(response.ok()&&ext&&data.length>=5000&&data.length<8000000){
+    const filename='a'+index+'.'+ext;
+    await writeFile(directory+'/'+filename,data);
+    console.log('Photo',filename,data.length);
+   }else console.warn('Missing',index,response.status(),data.length);
    await response.dispose();
   }catch(error){console.warn('Missing',index,error.message)}
- }
- for(const url of ['https://www.satpricep.by/o-zavode/about/','https://www.satpricep.by/']){
-  if(url!==page.url())await page.goto(url,{waitUntil:'domcontentloaded'}).catch(()=>null);
-  const backgrounds=await page.evaluate(()=>[...new Set(Array.from(document.querySelectorAll('main *, section *'),el=>getComputedStyle(el).backgroundImage).filter(x=>x.includes('url(')&&!x.includes('svg')&&!x.includes('data:')))]);
-  for(const image of backgrounds)console.log('Background',image.slice(-210));
  }
 }finally{await browser.close()}
