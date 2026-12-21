@@ -1,7 +1,7 @@
 import {createServer} from 'node:http';
 import {DatabaseSync} from 'node:sqlite';
 import {createHash,randomBytes} from 'node:crypto';
-import {createReadStream,statSync,mkdirSync} from 'node:fs';
+import {createReadStream,statSync,mkdirSync,realpathSync} from 'node:fs';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {join,extname} from 'node:path';
 
@@ -102,13 +102,13 @@ export function createPoll({dbFile,publicDir,origin}){
  return server;
 }
 
-if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
+if(import.meta.main??(process.argv[1]&&pathToFileURL(realpathSync(process.argv[1])).href===import.meta.url)){
  const port=Number(process.env.PORT||8787);
  const origin=process.env.PUBLIC_ORIGIN?new URL(process.env.PUBLIC_ORIGIN).origin:null;
  const publicDir=fileURLToPath(new URL('./public/',import.meta.url));
  const storage=process.env.STATE_DIRECTORY||fileURLToPath(new URL('./state/',import.meta.url));
  mkdirSync(storage,{recursive:true,mode:0o700});
  const server=createPoll({dbFile:join(storage,'votes.sqlite'),publicDir,origin});
- server.listen(port,'127.0.0.1',()=>console.log('Listening on 127.0.0.1:'+port));
+ server.listen(port,'127.0.0.1',()=>console.log('Listening on 127.0.0.1:'+server.address().port));
  process.on('SIGTERM',()=>server.close());
 }

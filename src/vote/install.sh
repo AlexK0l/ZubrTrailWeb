@@ -124,7 +124,15 @@ ln -sfn "$release" "$app/current"
 systemctl daemon-reload
 systemctl enable "$svc"
 systemctl restart "$svc"
-curl -fsS --noproxy '*' --max-time 4 --retry 5 --retry-delay 1 --retry-connrefused "http://127.0.0.1:$port/api/vote" | grep -q '"cargo"'
+check_service(){
+ for _ in {1..12}; do
+   if curl -fs --noproxy '*' --max-time 4 "http://127.0.0.1:$port/api/vote" | grep -q '"cargo"'; then return 0; fi
+   sleep 1
+ done
+ systemctl status "$svc" --no-pager || true
+ return 1
+}
+check_service
 mv -f "$stage" "$cfg"
 systemctl reload caddy
 touch "$app/.managed"

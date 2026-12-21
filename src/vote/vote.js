@@ -40,7 +40,7 @@ function render(data,choice){
   row.querySelector('b').textContent=(i===0?cargo:motion)+' · '+pct+'%';
   row.querySelector('.meter div').style.width=pct+'%';
  });
- if(!loaded&&mine||choice!==undefined)expanded(true);
+ if((!loaded&&mine)||choice!==undefined)expanded(true);
  statusText.textContent=mine?'Ваш голос за №'+mine+' учтён.':choice===0?'Голос отозван.':'Оба сайта открываются в новых вкладках.';
  loaded=true;
 }
@@ -71,7 +71,7 @@ async function request(choice){
   }
   render(data,choice);
   byId('retry').hidden=true;
-  if(writing)document.querySelector('.summary').scrollIntoView({block:'nearest'});
+  if(writing)results.scrollIntoView({block:'nearest'});
  }catch(error){
   byId('retry').hidden=false;
   loaded=false;

@@ -1,9 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
-import {mkdtempSync,rmSync} from 'node:fs';
+import {mkdtempSync,rmSync,symlinkSync,cpSync} from 'node:fs';
 import {join} from 'node:path';
 import {once} from 'node:events';
+import {spawn} from 'node:child_process';
+import {createInterface} from 'node:readline';
 import {createPoll} from '../src/vote/server.mjs';
 
 const origin='https://design.example.org';
@@ -51,4 +53,27 @@ test('Опрос принимает только №9 и №12, отклоняе
   assert.equal((await submit('',9)).status,403);
   assert.deepEqual(await (await read(cookie)).json(),{cargo:0,motion:0,mine:0});
  }finally{await stop()}
+});
+
+test('Служба стартует по ссылке current и сохраняет голоса за пределами сборки',{timeout:10000},async()=>{
+ const folder=mkdtempSync(join(process.cwd(),'dist/.vote-run-'));
+ const link=join(folder,'current');
+ cpSync('src/vote/server.mjs',join(folder,'release','server.mjs'));
+ symlinkSync(join(folder,'release'),link,'dir');
+ const child=spawn(process.execPath,[join(link,'server.mjs')],{
+  env:{...process.env,PORT:'0',PUBLIC_ORIGIN:origin,STATE_DIRECTORY:join(folder,'data')},stdio:['ignore','pipe','inherit']
+ });
+ const exited=once(child,'exit');
+ try{
+  const log=createInterface({input:child.stdout});
+  const line=await Promise.race([once(log,'line').then(x=>x[0]),exited.then(()=>null)]);
+  assert.match(line,/^Listening on 127\.0\.0\.1:\d+$/);
+  const url='http://'+line.split(' ').pop()+'/api/vote';
+  const reply=await fetch(url);
+  assert.deepEqual(await reply.json(),{cargo:0,motion:0,mine:0});
+  assert.match(reply.headers.get('set-cookie'),/Secure/);
+ }finally{
+  child.kill('SIGTERM');await exited;
+  rmSync(folder,{recursive:true,force:true});
+ }
 });
