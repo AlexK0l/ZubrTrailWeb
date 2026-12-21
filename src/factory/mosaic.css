@@ -19,7 +19,7 @@
 .tile:first-child>div,.tile:first-child>.icon{margin-top:1vw}
 .tile .shot{transition:transform .65s}
 .tile:after{content:'';position:absolute;z-index:-1;inset:0;background:linear-gradient(0deg,#090909eb,transparent 75%)}
-.tile:first-child:after{background:linear-gradient(#090909b8,transparent 60%)}
+.tile:first-child:after{background:linear-gradient(#090909ce,transparent 57%)}
 .tile:nth-child(3):after{display:none}
 .tile:nth-child(5):after{background:linear-gradient(90deg,#080808e3,#08080855)}
 .tile h2{font-size:clamp(2rem,3.8vw,6.8rem);margin-top:8px;line-height:1.12}
@@ -62,7 +62,7 @@
  .wall{grid-template-columns:1fr 1fr;grid-template-rows:1.3fr 1fr 1fr;gap:7px;padding:0 8px;min-height:max(600px,calc(100svh - var(--bar) - 64px))}
  .tile:first-child,.tile:nth-child(2),.tile:nth-child(3),.tile:nth-child(4),.tile:nth-child(5){grid-area:auto;padding:15px;align-self:stretch;border:0;align-items:flex-end}
  .tile:first-child{grid-column:span 2}
- .tile:first-child .shot{object-position:center 40%}
+ .tile:first-child .shot{object-position:66% 40%}
  .tile:first-child:after{background:linear-gradient(transparent,#000b)}
  .tile:not(:first-child){flex-direction:column-reverse;align-items:flex-start}
  .tile .icon{width:30px;padding:6px;align-self:flex-end}

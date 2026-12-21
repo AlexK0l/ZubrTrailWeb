@@ -42,9 +42,28 @@ try{
  for(const v of Object.keys(variants)){
   for(const width of [1440,390,320]){
    await page.setViewportSize({width,height:width>400?900:844});
-   for(const name of ['index','catalog','sat500','sat197-2']){
+   for(const name of ['index','about','request','select','catalog','sat500','sat197-2']){
     await go(v+'/'+name+'.html');
     await measure(v+'/'+name);
+    if(['index','about','request','select'].includes(name)){
+     const photos=page.locator('main img[src^="assets/img/"]');
+     if(name==='about')assert.ok(await photos.count()>0,v+' lacks a factory photograph');
+     await photos.evaluateAll(async images=>{
+      for(const img of images){
+       img.loading='eager';
+       await img.decode();
+       if(!img.naturalWidth||!img.naturalHeight)throw Error('Invalid photograph '+img.src);
+      }
+     });
+    }
+    if(v==='panorama'&&name==='index'){
+     for(const i of [1,2,3]){
+      await page.locator('[data-scene]').nth(i).click();
+      assert.equal(await page.locator('.scene:visible').count(),1);
+      assert.equal(await page.locator('.scene:visible .shot:visible').count(),width>=960?2:1);
+      await measure(v+'/scene-'+i);
+     }
+    }
     if(name==='catalog'){
      assert.equal(await page.locator('[data-model]:visible').count(),products.length);
      await page.getByRole('searchbox').fill('САТ 500');

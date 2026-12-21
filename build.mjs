@@ -7,6 +7,7 @@ import {sections,product} from './src/pages.mjs';
 import * as pro from './src/pro/views.mjs';
 import * as works from './src/works/views.mjs';
 import {factory} from './src/factory/views.mjs';
+import {plantImage,production} from './src/production.mjs';
 import {brandAssets} from './src/brand/assets.mjs';
 const designs={drive:{},pro,works,...factory};
 
@@ -24,7 +25,7 @@ for(const v of builds){
   if(target)await rm(dir,{recursive:true,force:true});
   await mkdir(dir,{recursive:true});
   if(target)await cp('src/photos',dir+'/photos',{recursive:true});
-  await cp('assets',dir+'/assets',{recursive:true,filter:path=>!path.endsWith('.webp')||path.endsWith('plant.webp')});
+  await cp('assets',dir+'/assets',{recursive:true,filter:path=>!path.endsWith('.webp')});
   await brandAssets(dir+'/assets');
   const design=designs[v];
   const extra=async ext=>{
@@ -34,9 +35,12 @@ for(const v of builds){
   };
   await writeFile(dir+'/assets/site.js',js+'\n'+await extra('js'));
   await writeFile(dir+'/assets/site.css',await readFile('src/site.css','utf8')+'\n'+await extra('css')+'\n'+await readFile('src/catalog.css','utf8')+'\n'+await readFile('src/equipment.css','utf8'));
-  if(v==='works'||factory[v])for(const image of ['design.webp'])await cp('src/works/'+image,dir+'/assets/img/'+image);
-  for(const image of design.images??[])await cp('src/factory/'+image+'.webp',dir+'/assets/img/'+image+'.webp');
-  const write=(file,title,body,desc)=>writeFile(dir+'/'+file,html(v,file,title,target?body.replaceAll('../photos/','photos/'):body,design.shell,desc));
+  const images=new Set();
+  const write=(file,title,body,desc)=>{
+    const output=html(v,file,title,target?body.replaceAll('../photos/','photos/'):body,design.shell,desc);
+    for(const role of Object.keys(production))if(output.includes(plantImage(role)))images.add(role);
+    return writeFile(dir+'/'+file,output);
+  };
   await write('index.html','Прицепы и полуприцепы из Беларуси',(design.home??homes[v])());
   for(const [name,render] of Object.entries(sections)){
     await write(name+'.html',titles[name]??tabs[name][0],(design[name]??render)(v));
@@ -48,6 +52,7 @@ for(const v of builds){
     <p>Этой модели сейчас нет в каталоге завода. Уточнить возможность поставки можно в отделе продаж.</p>
     <div class="actions"><a class="btn black" href="catalog.html">Открыть каталог</a><a class="btn outline" href="contacts.html">Связаться с заводом</a></div></section>`);
   }
+  for(const role of images)await cp('src/production/'+production[role].file,dir+'/'+plantImage(role));
   console.log(dir,4+Object.keys(sections).length+products.length,'pages');
 }
 if(!target)await writeFile('dist/index.html',gallery());

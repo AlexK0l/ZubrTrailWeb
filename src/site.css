@@ -117,7 +117,8 @@ footer{padding-top:var(--pad)}
 .owners p{margin-top:10px;color:var(--muted)}
 .owners .icon{position:absolute;right:22px;top:calc(50% - 11px);color:var(--red)}
 .plant-split{gap:0;background:var(--ink);color:white}
-.plant-split img{object-fit:cover;height:100%;width:100%;object-position:72% 50%}
+.plant-split img{object-fit:cover;height:100%;width:100%;object-position:45% 36%}
+.drive.home .plant-split img{object-position:42% 52%}
 .plant-split>div{padding:var(--pad) var(--edge) var(--pad) 4.7vw}
 .plant-split h1,.plant-split h2{font-size:clamp(2rem,3.55vw,4.2rem)}
 .endcap{background:var(--red);color:white;padding-block:var(--pad)}

@@ -12,7 +12,10 @@
 .edition .mast #nav>.links{flex-direction:column}
 .edition .kicker{font:700 clamp(.81rem,.99vw,1.05rem)/1.4 Inter,sans-serif;letter-spacing:.115em;text-transform:uppercase}
 .shot{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;z-index:-1}
-.shot-plant{object-position:72% 45%}
+.shot-plant{object-position:30% 52%}
+.shot-frame{object-position:82% 50%}
+.shot-wheel{object-position:76% 50%}
+.shot-design{object-position:87% 35%}
 .shot-grain{object-position:79% center}
 .edition .assortment{padding:var(--pad) var(--gutter)}
 .assort-head,.assort-head a,.assort-filters{display:flex;align-items:center;gap:18px}

@@ -9,9 +9,16 @@
 .scenes,.scene{display:grid}
 .scene{align-items:end}
 .scene .shot{animation:showShot .6s ease;height:90%;object-position:58% 45%}
-.scene .shot-plant{object-position:68% 50%}
-.scene .shot-design{object-position:center 55%}
-.scene .shot-wheel{object-position:center 62%}
+.pair .shot:first-child{display:none}
+@media(min-width:960px){
+ .pair .shot{width:calc(59% - 2px);left:auto;animation:none}
+ .pair .shot:first-child{display:block;width:41%;left:0;right:auto;filter:brightness(.7)}
+ .pair .shot-frame{object-position:77% 40%}
+ .pair .shot-assembly{object-position:36% 40%}
+ .pair .shot-plant:first-child{object-position:19% 46%}
+ .pair .shot-design{object-position:86% 30%}
+ .pair .shot-wheel{object-position:74% 50%}
+}
 .scene:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#080808 0%,#080808 10%,#080808c7 26%,transparent 53%),linear-gradient(65deg,#030405c9,transparent 58%)}
 .scene .shot{z-index:-2}
 .scene>div{padding-block:clamp(35px,8vh,115px) clamp(35px,6vh,100px)}
@@ -38,6 +45,9 @@
  .scene h2{font-size:clamp(2rem,10vw,4.4rem);margin:10px 0 22px}
  .scene .btn{min-height:49px}
  .scene .shot{height:65%;top:6%;object-position:62% 44%}
+ .pair .shot-plant{object-position:24% 54%}
+ .pair .shot-design{object-position:87% 30%}
+ .pair .shot-wheel{object-position:76% 52%}
  .scene .shot-hangar{height:54%;top:10%;object-position:61% 40%}
  .scene:before{background:linear-gradient(#080808 0%,#080808bb 9%,transparent 21%,transparent 38%,#080808e3 60%,#080808 65%)}
  .screen{min-height:max(640px,100svh);padding-bottom:24px}

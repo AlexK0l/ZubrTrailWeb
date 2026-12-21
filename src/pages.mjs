@@ -1,3 +1,4 @@
+import {plantImage,production} from './production.mjs';
 import {equipmentGallery,specifications} from './equipment.mjs';
 import {types, products, questions, topics, page, slug} from './data.mjs';
 import {action, art, breadcrumbs, cargos, compareBtn, email, endcap, grid, heading, icon, intro, label, params, phone} from './layout.mjs';
@@ -74,7 +75,7 @@ function lease(){
 function about(){
  const milestones=[['1946','В Бобруйске открывается авторемонтная мастерская на улице Карла Либкнехта.'],['1960','Мастерская становится заводом нестандартного оборудования. Здесь начинают выпускать специализированную технику для перевозки грузов.'],['1997','Предприятие получает имя «Спецавтотехника». Прицепы и полуприцепы становятся основной продукцией.'],['2026','Завод регистрирует марку ZubrTrail. Зубр в названии напоминает о белорусском происхождении техники.']];
  return `<div class="wrap">${breadcrumbs('О заводе')}</div>
- <section class="plant-split"><img src="assets/img/plant.webp" alt="Сварочные работы в цехе"><div>${label('Бобруйск, Беларусь')}<h1>Завод «Спецавтотехника»</h1><p>Разрабатываем прицепы и полуприцепы для перевозки зерна, леса, строительных грузов и спецтехники. Работаем с типовыми моделями и индивидуальными заданиями.</p>${action('Наши контакты','contacts.html')}</div></section>
+ <section class="plant-split"><img src="${plantImage('assembly')}" alt="${production.assembly.alt}"><div>${label('Бобруйск, Беларусь')}<h1>Завод «Спецавтотехника»</h1><p>Разрабатываем прицепы и полуприцепы для перевозки зерна, леса, строительных грузов и спецтехники. Работаем с типовыми моделями и индивидуальными заданиями.</p>${action('Наши контакты','contacts.html')}</div></section>
  <section class="wrap section">${heading('История предприятия')}<div class="timeline">${milestones.map(([y,t])=>`<div><strong>${y}</strong><p>${t}</p></div>`).join('')}</div></section>${endcap()}`;
 }
 function contacts(){

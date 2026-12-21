@@ -33,8 +33,6 @@ jobs:
         run: |
           npm install --no-save --no-package-lock --ignore-scripts playwright-core@1.56.1
           node src/check-browser.mjs
-      - name: Collect original photographs from the plant
-        run: node src/production.mjs
       - uses: actions/upload-artifact@v4
         with:
           name: zubrtrail
@@ -108,7 +106,8 @@ jobs:
               "${page}?rev=$GITHUB_SHA" -o "$RUNNER_TEMP/page.html"
             cmp "$RUNNER_TEMP/page.html" "site/${section}index.html"
             if [[ -n "$section" ]]; then
-              for file in catalog.html sat500.html sat133.html assets/logo.svg assets/logo-outline.svg; do
+              for file in about.html catalog.html sat500.html sat133.html assets/logo.svg assets/logo-outline.svg site/${section}assets/img/*; do
+                file="${file#site/${section}}"
                 curl -fsSL --retry 4 --retry-all-errors --retry-delay 4 --max-time 30 \
                   "${page}${file}?rev=$GITHUB_SHA" -o "$RUNNER_TEMP/asset"
                 cmp "$RUNNER_TEMP/asset" "site/${section}${file}"

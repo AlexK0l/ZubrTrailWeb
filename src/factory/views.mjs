@@ -1,3 +1,4 @@
+import {plantImage} from '../production.mjs';
 import {equipmentGallery,specifications,picture} from '../equipment.mjs';
 import * as works from '../works/views.mjs';
 import {products, types, questions, page, slug} from '../data.mjs';
@@ -5,7 +6,7 @@ import {action, art, compareBtn, icon, params, phone} from '../layout.mjs';
 import {bureau} from './bureau.mjs';
 
 const factoryShots={road:'sat47k',grain:'sat500',hangar:'sat545-3'};
-const photo=(name,alt='')=>`<img class="shot shot-${name}" src="${factoryShots[name]?picture(products.find(m=>m.key===factoryShots[name])):'assets/img/'+name+'.webp'}" alt="${alt}">`;
+const photo=(name,alt='')=>`<img class="shot shot-${name}" src="${factoryShots[name]?picture(products.find(m=>m.key===factoryShots[name])):plantImage(name)}" alt="${alt}">`;
 import {catalogFilters,attributes,emptyResults,kindName} from '../catalog.mjs';
 const shortcuts={
  panorama:[['О заводе','about'],['Сервис','service']],
@@ -25,20 +26,20 @@ function frame(v,file){
  return {base:'works edition ',top:top.replace('<nav id="nav"',custom+'<nav id="nav"').replace(/<a class="reach"[^]*?<\/a>/,m=>contact||m),
  bottom:file==='index.html'?'<div id="notice" role="status"></div>':bottom};
 }
-function option(v,home,catalog,images=[],product=works.product){
- return {...works,images,home,catalog,product,shell:file=>frame(v,file)};
+function option(v,home,catalog,product=works.product){
+ return {...works,home,catalog,product,shell:file=>frame(v,file)};
 }
 const scenes=[
  ['hangar','Техника','Серийные модели','Прицепы и<br>полуприцепы','Смотреть каталог','catalog'],
- ['plant','Завод','Бобруйск, Беларусь','Производство<br>техники','История завода','about'],
- ['design','Под заказ','Конструкторское бюро','Индивидуальный<br>заказ','Составить задание','request?topic=1'],
- ['wheel','Сервис','Для владельцев','Сервис и<br>запчасти','Выбрать услугу','service']
+ ['plant','Завод','Бобруйск, Беларусь','Производство<br>техники','История завода','about','frame'],
+ ['design','Под заказ','Конструкторское бюро','Индивидуальный<br>заказ','Составить задание','request?topic=1','plant'],
+ ['wheel','Сервис','Для владельцев','Сервис и<br>запчасти','Выбрать услугу','service','assembly']
 ];
 function panorama(){
  return `<h1 class="screen-label">Завод прицепной техники ZubrTrail</h1>
  <div class="screen">
- <div class="scenes" aria-live="polite">${scenes.map(([img,,tag,title,cta,id],i)=>`<section class="scene" ${i?'hidden':''}>
- ${photo(img)}<div><p class="kicker">${tag}</p><h2>${title}</h2>${action(cta,path(id))}</div></section>`).join('')}</div>
+ <div class="scenes" aria-live="polite">${scenes.map(([img,,tag,title,cta,id,side],i)=>`<section class="scene${side?' pair':''}" ${i?'hidden':''}>
+ ${side?photo(side):''}${photo(img)}<div><p class="kicker">${tag}</p><h2>${title}</h2>${action(cta,path(id))}</div></section>`).join('')}</div>
  <div class="filmstrip" role="group" aria-label="Сюжеты">${scenes.map(([img,title],i)=>`<button aria-pressed="${i===0}" data-scene>${photo(img)}<span>${title}</span></button>`).join('')}</div></div>`;
 }
 const tiles=[
@@ -59,7 +60,7 @@ const contents=[
  ['Под заказ','design','Задание для конструкторов','request?topic=1'],
  ['Лизинг','grain','Программы в Беларуси и России','lease'],
  ['Сервис','wheel','Ремонт, гарантия и запчасти','service'],
- ['Контакты','plant','Отдел продаж и схема проезда','contacts']
+ ['Контакты','yard','Отдел продаж и схема проезда','contacts']
 ];
 function indexer(){
  return `<div class="folio"><div class="folio-pages"><h1 class="kicker">Завод прицепной техники</h1>
@@ -99,9 +100,9 @@ function sheet(m){
  </section></article>${specifications(m)}`;
 }
 export const factory={
- panorama:option('panorama',panorama,assortment,['wheel']),
- bureau:option('bureau',bureau,assortment,[],sheet),
- mosaic:option('mosaic',mosaic,assortment,['frame','wheel'],sheet),
- indexer:option('indexer',indexer,works.catalog,['frame','wheel']),
+ panorama:option('panorama',panorama,assortment),
+ bureau:option('bureau',bureau,assortment,sheet),
+ mosaic:option('mosaic',mosaic,assortment,sheet),
+ indexer:option('indexer',indexer,works.catalog),
  podium:option('podium',podium,assortment)
 };

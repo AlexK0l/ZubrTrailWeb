@@ -1,3 +1,4 @@
+import {plantImage} from './production.mjs';
 import {picture} from './equipment.mjs';
 import {products, types, variants, page, slug} from './data.mjs';
 
@@ -60,9 +61,9 @@ export function html(v,file,title,content,shell,description='Прицепы и �
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${title} — ZubrTrail</title><meta name="description" content="${description}">
 <link rel="icon" href="assets/favicon.svg">
-<link rel="stylesheet" href="assets/site.css?v=8">
-${home&&v==='mosaic'&&variants[v][2]?`<link rel="preload" as="image" href="assets/img/${variants[v][2]}.webp">`:''}
-<script src="assets/site.js?v=8" defer></script></head>
+<link rel="stylesheet" href="assets/site.css?v=9">
+${home&&v==='mosaic'&&variants[v][2]?`<link rel="preload" as="image" href="${plantImage(variants[v][2])}">`:''}
+<script src="assets/site.js?v=9" defer></script></head>
 <body class="${frame.base||''}${v} ${home?'home':'inner'}" data-version="${v}">${['pro','bureau','podium'].includes(v)?frame.top.replace('assets/logo-outline.svg','assets/logo.svg'):frame.top}
 <main id="content">${content}</main>${frame.bottom}</body></html>`;
 }

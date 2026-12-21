@@ -1,3 +1,4 @@
+import {plantImage,production} from './production.mjs';
 import {picture} from './equipment.mjs';
 import {products, variants, scenarios, page} from './data.mjs';
 import {action, brand, cargos, grid, heading, icon, label, ownerLinks} from './layout.mjs';
@@ -22,7 +23,7 @@ function drive(){
  </div></section>
  <section class="wrap section">${heading('Что перевозите?','Другой груз','request.html?topic=1')}${cargos()}</section>
  <section class="pale"><div class="wrap section">${heading('Модельный ряд','Все модели')}${grid(products.slice(0,3))}</div></section>
- <section class="plant-split"><img loading="lazy" src="assets/img/plant.webp" alt="Сварка рамы в цехе"><div>${label('Бобруйск, Беларусь')}<h2>Завод «Спецавтотехника»</h2><p>Проектируем и выпускаем технику для сельского хозяйства, строительства и промышленности. Подбираем кузов и шасси под ваш груз и тягач.</p>${action('О производстве','about.html')}</div></section>
+ <section class="plant-split"><img loading="lazy" src="${plantImage('plant')}" alt="${production.plant.alt}"><div>${label('Бобруйск, Беларусь')}<h2>Завод «Спецавтотехника»</h2><p>Проектируем и выпускаем технику для сельского хозяйства, строительства и промышленности. Подбираем кузов и шасси под ваш груз и тягач.</p>${action('О производстве','about.html')}</div></section>
  ${ownerLinks}`;
 }
 export const homes={drive};
@@ -39,7 +40,7 @@ export function gallery(){
  return `<!doctype html><html lang="ru"><head>
  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
  <title>ZubrTrail — варианты сайта</title><link rel="icon" href="drive/assets/favicon.svg">
- <link rel="stylesheet" href="drive/assets/site.css?v=8"></head>
+ <link rel="stylesheet" href="drive/assets/site.css?v=9"></head>
  <body class="gallery"><main class="wrap">
  <div class="gallery-top">${brand.replace('assets/','drive/assets/')}<span>Дизайн сайта &nbsp; / &nbsp; 2026</span></div>
  <div class="gallery-intro"><h1>Завод и пять новых версий</h1>

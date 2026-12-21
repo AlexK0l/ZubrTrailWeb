@@ -1,3 +1,4 @@
+import {plantImage,production} from '../production.mjs';
 import {equipmentGallery,specifications,picture} from '../equipment.mjs';
 import {products, types, questions, topics, page, slug} from '../data.mjs';
 import {action, art, brand, catalogLink, compareBtn, email, icon, params, phone} from '../layout.mjs';
@@ -10,7 +11,7 @@ const sections=[
 ];
 const menu=[['Главная','index'],['О заводе','about'],['Каталог техники','catalog'],['Под заказ','request?topic=1'],['Подбор по грузу','select'],['Сравнение','compare'],['Лизинг','lease'],['Сервис и запчасти','service'],['Контакты','contacts']];
 const pathFor=k=>k==='request?topic=1'?'request.html?topic=1':k+'.html';
-const photo=(name,alt='')=>`<img src="${name==='road'?picture(products.find(m=>m.key==='sat47k')):'assets/img/'+name+'.webp'}" class="photo-${name}" alt="${alt}">`;
+const photo=(name,alt='')=>`<img src="${name==='road'?picture(products.find(m=>m.key==='sat47k')):plantImage(name)}" class="photo-${name}" alt="${alt}">`;
 export function shell(file){
  const front=file==='index.html';
  return {top:`<a class="skip" href="#content">Перейти к содержанию</a>
@@ -63,7 +64,7 @@ export function product(m){
  ${specifications(m)}${altRequest}`;
 }
 export function about(){
- return `<div class="ledger"><aside>${photo('plant')}<div><p>Бобруйск, Беларусь</p><h1>Завод</h1></div></aside>
+ return `<div class="ledger"><aside>${photo('assembly',production.assembly.alt)}<div><p>Бобруйск, Беларусь</p><h1>Завод</h1></div></aside>
  <article class="directory history">
  <h2>Спецавтотехника</h2><p>В Бобруйске мы разрабатываем и выпускаем прицепы для сельского хозяйства, строительства и промышленности.</p>
  ${[['1946','На улице Карла Либкнехта открылась авторемонтная мастерская.'],['1960','Мастерская стала заводом нестандартного оборудования. Здесь начали выпускать технику для перевозки грузов.'],['1997','Предприятие получило имя «Спецавтотехника». Прицепы и полуприцепы стали основной продукцией.'],['2026','Завод зарегистрировал марку ZubrTrail. Зубр в её названии напоминает о белорусском происхождении техники.']].map(([year,s])=>`<section><h3>${year}</h3><p>${s}</p></section>`).join('')}

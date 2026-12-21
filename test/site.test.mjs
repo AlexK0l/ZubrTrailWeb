@@ -6,6 +6,7 @@ import { join, resolve, dirname } from 'node:path';
 import { Script } from 'node:vm';
 import { variants, products, types, topics, slug, page } from '../src/data.mjs';
 import logic from '../src/logic.js';
+import {production,plantImage} from '../src/production.mjs';
 
 const root=fileURLToPath(new URL('../dist/',import.meta.url));
 const read=f=>readFileSync(f,'utf8');
@@ -225,4 +226,28 @@ test('Полная выгрузка завода и фотографии во в
   assert.deepEqual(m.photos.slice().sort(),range[m.key].photos.slice().sort());
   assert.equal(Object.keys(m.params).length,4);
  }
+});
+
+test('Архив завода во всех восьми версиях и локальные копии оригиналов',()=>{
+ const used=new Set();
+ const files=Object.values(production).map(p=>p.file);
+ assert.equal(new Set(files).size,6);
+ for(const photo of Object.values(production)){
+  assert.match(photo.source,/^https:\/\/www\.satpricep\.by\/upload\/dev2fun\.imagecompress\/webp\/assets\/images\/news\/45\/.+\.webp$/);
+ }
+ for(const v of Object.keys(variants)){
+  const dir=join(root,v);
+  const about=read(join(dir,'about.html'));
+  assert.ok(about.includes(plantImage('assembly'))&&about.includes(production.assembly.alt),v);
+  const html=readdirSync(dir).filter(p=>p.endsWith('.html')).map(p=>read(join(dir,p))).join('\n');
+  const present=readdirSync(join(dir,'assets/img'));
+  assert.deepEqual(present.sort(),files.filter(file=>html.includes('assets/img/'+file)).sort());
+  for(const file of present){
+   used.add(file);
+   const original=readFileSync(join(root,'../src/production',file));
+   assert.equal(original.toString('ascii',8,12),'WEBP');
+   assert.deepEqual(readFileSync(join(dir,'assets/img',file)),original);
+  }
+ }
+ assert.deepEqual([...used].sort(),files.sort());
 });
