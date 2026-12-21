@@ -20,7 +20,10 @@ try{
    return [innerWidth,document.documentElement.scrollWidth,box.x,box.right,logo.naturalWidth,box.height];
   });
   const [width,content,left,right,logo,height]=dims;
-  if(content>width+1||!logo||left<0||right>width+1||height<38)faults.push(tag+' '+dims.join('/'));
+  if(content>width+1||!logo||left<0||right>width+1||height<38){
+   const out=await page.evaluate(()=>[...document.querySelectorAll('body *')].filter(el=>el.getBoundingClientRect().right>innerWidth+1).slice(0,6).map(el=>el.tagName+'.'+el.className));
+   faults.push(tag+' '+dims.join('/')+' '+out.join(','));
+  }
  };
  await go('works/catalog.html');
  const urls=readdirSync(new URL('photos/',dist)).map(file=>'../photos/'+file);

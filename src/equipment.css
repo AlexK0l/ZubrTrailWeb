@@ -107,3 +107,23 @@ html:has(dialog[open]){overflow:hidden}
  .tech-data dl div{break-inside:avoid;padding:6pt;font-size:10pt}
  .tech-data,.drive .tech-data,.pro .tech-data{margin:15pt 0}
 }
+
+/* Allow long Russian spec labels and technical drawing controls on narrow phones. */
+.dossier .specs>div,.dossier .identity,.drawing-board>div,.drawing-info article,.blueprint{min-width:0}
+.dossier .specs dt,.dossier .specs dd,.identity h2{overflow-wrap:anywhere}
+@media(max-width:860px){
+ .dossier .specs{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .dossier .specs>div{padding-inline:10px}
+ .dossier .identity,.dossier .machine-plate,.dossier .specs{width:100%;max-width:100%}
+}
+@media(max-width:365px){
+ .dossier .specs{grid-template-columns:minmax(0,1fr);gap:0;padding:4px 14px}
+ .dossier .specs>div{padding:10px 0}
+ .dossier .specs>div+div{border:0;border-top:1px solid #fff3}
+ .dossier .specs dd{font-size:1.24rem}
+ .bureau .drawing{padding-inline:14px}
+ .bureau .drawing-heading,.bureau .drawing-info article,.bureau .drawing-board{grid-template-columns:minmax(0,1fr)}
+ .bureau .pair button{padding-inline:12px}
+ .bureau .pin:before{inset:-5px}
+}
+
