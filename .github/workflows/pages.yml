@@ -29,36 +29,73 @@ jobs:
         run: node build.mjs
       - name: Test pages, models and assets
         run: node --test
-      - name: Upload static site
-        uses: actions/upload-pages-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
-          path: dist
+          name: zubrtrail
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
 
-  deploy:
-    name: Publish and verify Pages
+  publish:
+    name: Publish to gh-pages and check live URLs
     needs: build
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 12
     permissions:
+      contents: write
       pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
-      - name: Check public gallery and each site
-        env:
-          SITE_URL: ${{ steps.deployment.outputs.page_url }}
+      - uses: actions/checkout@v6
+        with:
+          ref: gh-pages
+          path: published
+      - uses: actions/download-artifact@v5
+        with:
+          name: zubrtrail
+          path: site
+      - name: Update the three sites and gallery
+        working-directory: published
         run: |
           set -euo pipefail
+          test -s ../site/index.html
+          for variant in drive pro works; do
+            test -s "../site/$variant/index.html"
+            rsync -r --delete "../site/$variant/" "$variant/"
+          done
+          cp ../site/index.html index.html
+          touch .nojekyll
+          echo "$GITHUB_SHA" > version.txt
+          git add -- .nojekyll version.txt index.html drive pro works
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Publish ZubrTrail from $GITHUB_SHA"
+            git push origin HEAD:gh-pages
+          fi
+      # GITHUB_TOKEN pushes do not automatically start a branch-based Pages build.
+      - name: Request Pages build from the publishing branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
+      - name: Verify the deployed revision and all four entry points
+        env:
+          SITE_URL: https://alexk0l.github.io/ZubrTrailWeb
+        run: |
+          set -euo pipefail
+          live=""
+          for i in {1..48}; do
+            live=$(curl -fsSL --max-time 10 "$SITE_URL/version.txt?rev=$GITHUB_SHA&try=$i" || true)
+            if [[ "$live" == "$GITHUB_SHA" ]]; then break; fi
+            sleep 7
+          done
+          test "$live" = "$GITHUB_SHA"
           for section in '' drive/ pro/ works/; do
-            page="${SITE_URL%/}/${section}"
-            curl --fail --silent --show-error --location --retry 5 --retry-all-errors \
-              --retry-delay 4 --max-time 25 "$page" -o "$RUNNER_TEMP/page.html"
-            grep -q 'ZubrTrail' "$RUNNER_TEMP/page.html"
+            page="$SITE_URL/$section"
+            curl -fsSL --retry 4 --retry-all-errors --retry-delay 4 --max-time 30 \
+              "${page}?rev=$GITHUB_SHA" -o "$RUNNER_TEMP/page.html"
+            cmp "$RUNNER_TEMP/page.html" "site/${section}index.html"
             echo "Verified $page"
+            echo "- [$page]($page)" >> "$GITHUB_STEP_SUMMARY"
           done
