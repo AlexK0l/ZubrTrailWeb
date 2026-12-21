@@ -946,6 +946,9 @@ td .btn{font-size:.94rem;padding:10px 15px}
 .machine-data .equipment-gallery{margin-top:22px}
 .main-photo,.photo-view{display:block;width:100%;position:relative;background:#f3f4f5;overflow:hidden}
 .photo-view{cursor:zoom-in}
+.main-photo .view-source{position:absolute;top:14px;left:14px;background:#131416d9;color:white;font:600 .79rem/1.3 var(--body,Arial,sans-serif);padding:10px 13px;cursor:pointer}
+.main-photo .view-source:hover,.main-photo .view-source:focus-visible{background:var(--red)}
+.main-photo .view-source[hidden]{display:none}
 .photo-view img{width:100%;aspect-ratio:1.47;object-fit:contain}
 .photo-count,.photo-view span{position:absolute;background:#131416d9;color:white;bottom:14px;display:grid;place-items:center}
 .photo-count{left:14px;padding:4px 11px;font-size:.81rem;pointer-events:none;font-variant-numeric:tabular-nums}
@@ -1040,7 +1043,7 @@ html:has(dialog[open]){overflow:hidden}
  .stock-list .btn{font-size:.83rem;padding-inline:12px}
 }
 @media print{
- .photo-strip,.photo-view span,.photo-count,.tech-title a,.equipment-gallery dialog{display:none}
+ .main-photo .view-source,.photo-strip,.photo-view span,.photo-count,.tech-title a,.equipment-gallery dialog{display:none}
  .equipment-gallery{max-width:350px}
  .tech-data dl div{break-inside:avoid;padding:6pt;font-size:10pt}
  .tech-data,.drive .tech-data,.pro .tech-data{margin:15pt 0}
@@ -1089,4 +1092,3 @@ html:has(dialog[open]){overflow:hidden}
  .pro .desk>div:first-child{flex-wrap:wrap}
  .works .stock-list h2,.edition .assort-list h2,.directory article h2,.card-link h3{font-size:clamp(1.42rem,6.8vw,2rem)}
 }
-
