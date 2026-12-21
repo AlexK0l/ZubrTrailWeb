@@ -1,4 +1,5 @@
 import {range} from './range.mjs';
+import {applySheets} from './dimensional.mjs';
 
 export const types=['Зерно','Щебень','Щепа','Спецтехника','Контейнеры','Скот','Панели'];
 const families=['Зерновозы','Самосвалы','С подвижным полом','Низкорамные','Контейнеровозы','Скотовозы','Панелевозы'];
@@ -74,7 +75,7 @@ function summary(specs,cargo){
 const covers={sat500:1,sat150:0,sat173:1,sat133:4,sat545:1,sat47k:3,'sat150-4':1,tps6:1,tt1s:1};
 // Keep factory codes as search aliases. The key stays stable for saved comparisons and URLs.
 export const tradeName=code=>'ZubrTrail '+code.replace(/^SAT/,'');
-export const products=entries.map(([key,code,cargo,name,about,edition],n)=>{
+const legacy=entries.map(([key,code,cargo,name,about,edition],n)=>{
  const id=tradeName(code);
  const {source,title,specs,photos:album}=range[key];
  const photos=album.slice();
@@ -87,6 +88,7 @@ export const products=entries.map(([key,code,cargo,name,about,edition],n)=>{
    tags:[key,code,title,keywords[cargo],edition,specs['Прицеп/ полуприцеп']].join(' '),
    params:summary(specs,cargo)};
 });
+export const products=applySheets(legacy).map(m=>m.sheet?{...m,tags:m.tags+" "+keywords[m.cargo]}:m);
 export const questions=products.map(m=>notes[m.cargo]);
 export const slug=m=>m.key;
 export const page=m=>m.key+'.html';

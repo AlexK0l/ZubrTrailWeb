@@ -6,7 +6,7 @@ import {action, art, brand, catalogLink, compareBtn, email, icon, params, phone}
 import {catalogFilters,attributes,emptyResults,kindName} from '../catalog.mjs';
 const sections=[
  ['Завод','about','plant','Производство','История предприятия в Бобруйске'],
- ['Каталог','catalog','road','22 исполнения','Прицепы и полуприцепы для семи видов груза'],
+ ['Каталог','catalog','road',products.length+' исполнений','Прицепы и полуприцепы для семи видов груза'],
  ['Под заказ','request?topic=1','design','По вашему заданию','От параметров груза до требований к кузову']
 ];
 const menu=[['Главная','index'],['О заводе','about'],['Каталог техники','catalog'],['Под заказ','request?topic=1'],['Подбор по грузу','select'],['Сравнение','compare'],['Лизинг','lease'],['Сервис и запчасти','service'],['Контакты','contacts']];

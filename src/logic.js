@@ -3,7 +3,11 @@ function normalize(value){
   return value.toLowerCase().replace(/ё/g,'е').replace(/[саткп]/g,c=>({'с':'s','а':'a','т':'t','к':'k','п':'p'})[c]).replace(/[\s-]+/g,'');
 }
 function matches(item,cargo,text,kind=''){
-  return (!kind || item.kind===kind) && (!cargo || item.cargo===cargo) && normalize(item.terms).includes(normalize(text));
+  if((kind&&item.kind!==kind)||(cargo&&item.cargo!==cargo))return false;
+  const query=normalize(text);
+  // A three-digit model query must not match the tail of a payload in kg.
+  if(/^\d{3}$/.test(query))return item.model.startsWith('sat'+query);
+  return normalize(item.terms).includes(query);
 }
 function selectedModels(list,known){
   return [...new Set(list.filter(v=>known.includes(v)))].slice(0,3);

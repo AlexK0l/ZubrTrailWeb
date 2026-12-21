@@ -27,6 +27,7 @@ if(!target)await rm('dist',{recursive:true,force:true});
 async function album(folder){
   await cp('src/photos',folder,{recursive:true});
   await makeLivery(folder);
+  await cp('src/dimensions',folder+'/drawings',{recursive:true});
 }
 if(!target)await album('dist/photos');
 for(const v of builds){
@@ -48,7 +49,7 @@ for(const v of builds){
     return chunks.join('\n');
   };
   await writeFile(dir+'/assets/site.js',js+'\n'+await extra('js')+'\n'+powerJS);
-  await writeFile(dir+'/assets/site.css',await readFile('src/site.css','utf8')+'\n'+await extra('css')+'\n'+await readFile('src/catalog.css','utf8')+'\n'+await readFile('src/equipment.css','utf8')+'\n'+await readFile('src/revision.css','utf8')+'\n'+powerCSS+(v==='motion'?'':'\n'+editionCSS));
+  await writeFile(dir+'/assets/site.css',await readFile('src/site.css','utf8')+'\n'+await extra('css')+'\n'+await readFile('src/catalog.css','utf8')+'\n'+await readFile('src/equipment.css','utf8')+'\n'+await readFile('src/revision.css','utf8')+'\n'+await readFile('src/sheet.css','utf8')+'\n'+powerCSS+(v==='motion'?'':'\n'+editionCSS));
   const images=new Set();
   const write=(file,title,body,desc)=>{
     const output=html(v,file,title,target?body.replaceAll('../photos/','photos/'):body,design.shell,desc);

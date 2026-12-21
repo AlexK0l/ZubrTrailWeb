@@ -6,7 +6,7 @@ import {fileURLToPath,pathToFileURL} from 'node:url';
 import {join,extname} from 'node:path';
 
 const types={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8',
- '.js':'text/javascript; charset=utf-8','.svg':'image/svg+xml','.woff':'font/woff','.webp':'image/webp'};
+ '.js':'text/javascript; charset=utf-8','.svg':'image/svg+xml','.woff':'font/woff','.webp':'image/webp','.jpeg':'image/jpeg','.png':'image/png'};
 const cookieName='zt_design_v1';
 const digest=key=>createHash('sha256').update(key).digest('hex');
 

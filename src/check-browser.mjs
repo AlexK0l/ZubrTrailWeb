@@ -46,6 +46,9 @@ try{
  const urls=readdirSync(new URL('photos/',dist)).filter(file=>file.endsWith('.webp')).map(file=>'../photos/'+file);
  const previews=new URL('photos/zubr/',dist);
  urls.push(...readdirSync(previews).map(file=>'../photos/zubr/'+file));
+ const diagrams=readdirSync(new URL('photos/drawings/',dist));
+ assert.equal(diagrams.length,44);
+ urls.push(...diagrams.map(file=>'../photos/drawings/'+file));
  const broken=await page.evaluate(async list=>{
   const missing=[];
   while(list.length){
@@ -109,9 +112,11 @@ try{
      await page.locator('#filters [name=axis]').selectOption('');
      await page.locator('#filters [name=unload]').selectOption('');
      await page.getByRole('searchbox').fill('ZubrTrail 500');
-     assert.equal(await page.locator('[data-model]:visible').count(),3);
+     assert.equal(await page.locator('[data-model]:visible').count(),7);
      await page.getByRole('searchbox').fill('САТ 500');
-     assert.equal(await page.locator('[data-model]:visible').count(),3);
+     assert.equal(await page.locator('[data-model]:visible').count(),7);
+     await page.getByRole('searchbox').fill('2216');
+     assert.equal(await page.locator('[data-model]:visible').count(),2);
      await page.getByRole('searchbox').fill('SAT197.2');
      assert.equal(await page.locator('[data-model]:visible').count(),1);
     }
@@ -147,7 +152,9 @@ try{
    assert.equal(await page.locator(rows).count(),products.length,v);
    const input=page.locator('[data-search='+search+']');
    await input.fill('САТ 500');
-   assert.equal(await page.locator(rows).count(),3);
+   assert.equal(await page.locator(rows).count(),7);
+   await input.fill('2216');
+   assert.equal(await page.locator(rows).count(),2);
    await input.fill('ZubrTrail 197.2');
    assert.equal(await page.locator(rows).count(),1);
    if(v==='fleet'){
@@ -161,6 +168,11 @@ try{
    assert.ok(!(await page.locator('.bigimg img').getAttribute('src')).includes('zubr/'));
    await page.locator('[data-act="tab:tech"]').click();
    assert.equal(await page.locator('.spec dd').count(),Object.keys(products[0].specs).length);
+   await go(v+'/sat500-p10.html');
+   await page.locator('[data-act="tab:tech"]').click();
+   await measure(v+'/BPW');
+   assert.equal(await page.locator('.sheet-image img').count(),1);
+   assert.match(await page.locator('.spec').innerText(),/42400/);
   }
   console.log('Checked',v,faults.filter(s=>s.startsWith(v)));
  }

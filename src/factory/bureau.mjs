@@ -45,9 +45,11 @@ export function bureau(){
  <div class="drawing-info" aria-live="polite">
  ${[0,6].map(n=>{
  const m=products[n];
- const explanations=['Для зерна и паллетированных грузов.','Уточните высоту седла тягача при заказе.',n?'Четырёхосная схема.':'Первая ось вынесена вперёд.',n?'Для складов с приёмкой сбоку и сзади.':'Для площадок с приёмкой сзади.'];
+ const specs=m.specs;
+ const values=[['Объём кузова',m.params['Объём кузова']],['Нагрузка на ССУ',specs['Нагрузка на ССУ, кг']+' кг'],['Количество осей',m.params['Количество осей']],['Разгрузка',n?'Задняя и боковая':'Задняя']];
+ const explanations=['Груз по каталогу — '+m.params['Грузоподъёмность']+'.','Уточните высоту седла тягача при заказе.',m.params['Производитель осей']+' · '+(n?'четырёхосная схема.':'первая ось вынесена вперёд.'),specs['Тип разгрузки']];
  return `<article ${n?'hidden':''} data-grain-info>
- <div>${callouts.map((c,i)=>{const [key,val]=Object.entries(m.params)[c[3]];return `<div data-callout ${i?'hidden':''}><p>${key}</p><h2>${val}</h2><p>${explanations[i]}</p></div>`}).join('')}</div>
+ <div>${callouts.map((c,i)=>{const [key,val]=values[i];return `<div data-callout ${i?'hidden':''}><p>${key}</p><h2>${val}</h2><p>${explanations[i]}</p></div>`}).join('')}</div>
  <div class="actions">${action('Сравнить','compare.html?ids=sat500,sat510','outline','compare')}${action('О модели '+m.id,page(m))}</div></article>`;
  }).join('')}</div></section>`;
 }

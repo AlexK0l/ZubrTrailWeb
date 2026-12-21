@@ -14,17 +14,20 @@ const read=f=>readFileSync(f,'utf8');
 const models=products.map(m=>({model:slug(m),kind:m.kind,side:String(m.side),rear:String(m.rear),cargo:String(m.cargo),terms:[m.id,m.name,types[m.cargo],m.tags].join(' ')}));
 const known=models.map(m=>m.model);
 
+const model500=['sat500','sat500-3','sat500-4','sat500-p8','sat500-p9','sat500-p10','sat500-p13'];
+const model510=['sat510','sat510-offset','sat510-p14','sat510-p15','sat510-p17','sat510-p19'];
+const grains=[...model500,...model510,'sat515','sat118-grain'];
 test('Поиск по параметрам, латинским и кириллическим кодам',()=>{
- for(const [text,ids] of [['ZubrTrail 500',['sat500','sat500-3','sat500-4']],['zubrtrail197.2',['sat197-2']],['ZubrTrail ТПС6-01',['tps6-01']],['САТ-500',['sat500','sat500-3','sat500-4']],['sat 510',['sat510','sat510-offset']],['САТ 47К',['sat47k']],['траЛ',['sat173','sat133']],['пшеница',['sat500','sat510','sat500-3','sat500-4','sat510-offset','sat515','sat118-grain']],['ТПС6-01',['tps6-01']],['тракторный завод',[]]]){
-  assert.deepEqual(models.filter(m=>logic.matches(m,'',text)).map(m=>m.model),ids);
+ for(const [text,ids] of [['ZubrTrail 500',model500],['500',model500],['zubrtrail197.2',['sat197-2']],['ZubrTrail ТПС6-01',['tps6-01']],['САТ-500',model500],['sat 510',model510],['САТ 47К',['sat47k','sat47k-p57','sat47k-p58']],['траЛ',['sat173','sat133']],['пшеница',grains],['ТПС6-01',['tps6-01']],['тракторный завод',[]],['2216',['sat500-p9','sat500-p10']],['ZubrTrail 118 2223',['sat118-p47']]]){
+  assert.deepEqual(models.filter(m=>logic.matches(m,'',text)).map(m=>m.model).sort(),[...ids].sort(),text);
  }
- assert.equal(models.filter(m=>logic.matches(m,'1','зерно')).length,0);
+ assert.equal(models.filter(m=>logic.matches(m,'1','зерно')).length,6);
 });
 test('Подбор по всем видам груза и способу разгрузки',()=>{
  types.forEach((t,i)=>assert.ok(models.some(m=>logic.pick(m,String(i),'')),t));
- assert.deepEqual(models.filter(m=>logic.pick(m,'0','')).map(m=>m.model),['sat500','sat510','sat500-3','sat500-4','sat510-offset','sat515','sat118-grain']);
- assert.deepEqual(models.filter(m=>logic.pick(m,'0','side')).map(m=>m.model),['sat510','sat510-offset','sat515']);
- assert.deepEqual(models.filter(m=>logic.pick(m,'0','rear')).map(m=>m.model),['sat500','sat510','sat500-3','sat500-4','sat510-offset','sat118-grain']);
+ for(const [unload,ids] of [['',grains],['side',[...model510,'sat515']],['rear',[...model500,...model510,'sat118-grain']]]){
+  assert.deepEqual(models.filter(m=>logic.pick(m,'0',unload)).map(m=>m.model).sort(),[...ids].sort());
+ }
 });
 test('Сравнение принимает до трёх уникальных известных кодов',()=>{
  assert.deepEqual(logic.selectedModels(['sat150','sat150','missing','sat510','sat500','sat183'],known),['sat150','sat510','sat500']);
@@ -44,6 +47,12 @@ test('Темы, модели и данные технического задан
   assert.ok(Object.values(f).every(val=>r.text.includes(val)));
  }
 });
+function assertSource(html,m){
+ if(!m.sheet)return assert.ok(html.includes('catalog-origin'),m.key);
+ assert.ok(html.includes('href="'+m.sheet.diagram+'"'),m.key);
+ assert.ok(html.includes('стр. '+m.sheet.page+'<'),m.key);
+ if(m.sheet.warning)assert.ok(html.includes(m.sheet.warning),m.key);
+}
 function checkLinks(file,base){
  const text=read(file);
  assert.ok(!text.includes('undefined'));
@@ -85,6 +94,7 @@ for(const v of Object.keys(variants)){
    assert.ok(file.includes('request.html?model='+slug(m)));
    assert.ok(Object.values(m.params).every(value=>file.includes(value)));
    assert.ok(file.includes('href="'+m.source+'"'));
+   assertSource(file,m);
    assert.equal((file.match(/data-frame>/g)||[]).length,m.photos.length);
    for(const path of m.photos)assert.ok(file.includes('../photos/'+path.split('/').at(-1)));
    for(const value of Object.values(m.specs))assert.ok(file.includes('<dd>'+value+'</dd>'),m.key+'/'+value);
@@ -206,25 +216,63 @@ test('Во всех каталогах фильтры по типу и груз�
 test('Фильтры работают вместе для прицепов и полуприцепов',()=>{
  const query=(kind,cargo='',word='')=>models.filter(m=>logic.matches(m,cargo,word,kind)).map(m=>m.model);
  assert.deepEqual(query('trailer'),['sat133']);
- assert.equal(query('semi').length,21);
+ assert.equal(query('semi').length,55);
  assert.deepEqual(query('trailer','1','САТ-135В'),[]);
  assert.deepEqual(query('trailer','3'),['sat133']);
  assert.deepEqual(query('semi','3'),['sat173']);
- assert.deepEqual(query('semi','6'),['sat197','sat197-2']);
+ assert.deepEqual(query('semi','6'),['sat197','sat197-2','sat197-p52']);
 });
 
 import {verifyAlbum} from '../src/photos.mjs';
 import {range} from '../src/range.mjs';
+import {sheets} from '../src/sheets.mjs';
+test('Габаритный каталог 11.2026 · 49 листов, 539 показателей и 44 чертежа',()=>{
+ const seq=(start,end)=>Array.from({length:end-start+1},(_,i)=>start+i);
+ assert.deepEqual(sheets.map(s=>s.page),[...seq(7,34),...seq(37,49),51,52,54,56,57,58,60,61]);
+ assert.equal(new Set(sheets.map(s=>s.model)).size,10);
+ assert.equal(new Set(sheets.map(s=>s.diagram)).size,44);
+ assert.equal(sheets.reduce((n,s)=>n+Object.keys(s.data).length,0),539);
+ const matched=products.filter(m=>m.sheet);
+ assert.equal(matched.length,sheets.length);
+ assert.equal(products.length,56);
+ const labels={
+  'Гидроцилиндр, Bar':'Гидроцилиндр, бар','Max давление, Bar':'Максимальное давление, бар',
+  'Снаряженная масса, кг (±3%)':'Снаряжённая масса, кг (±3%)',
+  'Автономная гидростанция, лебедка':'Автономная гидростанция и лебёдка'
+ };
+ for(const {page,number,model,diagram,data} of sheets){
+  const m=matched.find(m=>m.sheet.page===page);
+  assert.equal(m.id,'ZubrTrail '+model);
+  assert.equal(m.specs['Индекс исполнения']??null,number);
+  assert.equal(m.sheet.diagram,'../photos/drawings/'+diagram);
+  assert.deepEqual(readFileSync(join(root,'photos/drawings',diagram)),readFileSync(new URL('../src/dimensions/'+diagram,import.meta.url)));
+  assert.equal(Boolean(m.sheet.warning),[20,24,38,47,48,54].includes(page));
+  for(const [k,v] of Object.entries(data)){
+   const spec=m.specs;
+   if(k==='Кол-во осей'){
+    const layout=spec['Колёса']||spec['Схема осей'];
+    assert.equal(spec['Количество осей, шт']+(layout?' ('+layout+')':''),v);
+   }else if(k==='Объем кузова, м3'){
+    assert.equal([spec['Объём кузова, м³'],spec['Форма кузова']].filter(Boolean).join(' '),v);
+   }else if(k==='Длина платформы, м'){
+    assert.equal(+spec['Длина грузовой части платформы, мм'],model==='700'?parseInt(v,10):Number(v)*1000);
+    if(model==='700')assert.match(spec['Контейнеры'],/20 ft, 2 × 20 ft, 30 ft, 40 ft.*HQ/);
+   }else assert.equal(spec[labels[k]||k],v,page+' '+k);
+  }
+ }
+ for(const m of products.filter(m=>!m.sheet))assert.deepEqual(m.specs,range[m.key].specs);
+});
+
 test('Полная выгрузка завода и фотографии во всех карточках',()=>{
- assert.deepEqual(known.slice().sort(),Object.keys(range).sort());
+ assert.deepEqual(known.slice(0,22).sort(),Object.keys(range).sort());
  assert.equal(new Set(products.map(m=>m.source)).size,22);
- assert.equal(new Set(products.map(m=>m.label)).size,22);
- assert.equal(products.reduce((n,m)=>n+m.photos.length,0),196);
- assert.equal(products.reduce((n,m)=>n+Object.keys(m.specs).length,0),341);
+ assert.equal(new Set(products.map(m=>m.label)).size,56);
+ assert.equal(products.slice(0,22).reduce((n,m)=>n+m.photos.length,0),196);
+ assert.equal(Object.values(range).reduce((n,m)=>n+Object.keys(m.specs).length,0),341);
  assert.equal(verifyAlbum(join(root,'photos')),193);
  for(const m of products){
   assert.match(m.source,/^https:\/\/www\.satpricep\.by\/catalog\//);
-  assert.deepEqual(m.photos.slice().sort(),range[m.key].photos.slice().sort());
+  assert.deepEqual(m.photos.slice().sort(),range[m.albumKey].photos.slice().sort());
   assert.equal(Object.keys(m.params).length,4);
  }
 });
@@ -288,6 +336,7 @@ test('Три интерактивных сайта используют те ж�
   for(const m of products){
    assert.ok(read(join(dir,page(m))).includes('data-page="'+m.key+'"'));
    assert.deepEqual(items[m.n].specs,m.specs);
+   assertSource(items[m.n].sheetHtml,m);
    assert.deepEqual(items[m.n].pics,m.photos.map((_,i)=>[picture(m,i),picture(m,i,true)===picture(m,i)?null:picture(m,i,true)]));
   }
   assert.ok(read(join(dir,'catalog.html')).includes('data-page="catalog"'));

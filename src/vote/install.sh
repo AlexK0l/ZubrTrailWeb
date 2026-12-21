@@ -37,7 +37,7 @@ caddy validate --config "$cfg" --adapter caddyfile
 cd "$(dirname "$0")/../.."
 node build.mjs
 node src/vote/build.mjs
-node --test test/vote.test.mjs
+node --test test/vote.test.mjs test/site.test.mjs
 [[ -s dist-vote/public/cargo/index.html && -s dist-vote/public/motion/index.html ]] || die 'Неполная сборка.'
 stamp=$(date -u +%Y%m%dT%H%M%SZ)-$$
 backup=/var/backups/zubrtrail-vote/$stamp
@@ -133,6 +133,9 @@ check_service(){
  return 1
 }
 check_service
+for path in cargo/sat500-p10.html motion/sat500-p10.html photos/drawings/sheet-09.jpeg photos/drawings/sheet-40.png; do
+ curl -fsS --noproxy '*' --max-time 5 "http://127.0.0.1:$port/$path" -o /dev/null
+done
 mv -f "$stage" "$cfg"
 systemctl reload caddy
 touch "$app/.managed"

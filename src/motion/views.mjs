@@ -36,14 +36,14 @@ export function home(){
  <h1>${animatedTitle('Современные<br>полуприцепы<br><em>для ваших задач</em>')}</h1>
  <p class="motion-lead">Техника для сельского хозяйства, строительства и промышленной логистики.</p>
  <div class="actions">${action('Выбрать полуприцеп ↗','catalog.html?kind=semi')}${action('Запросить показ ↗',demo,'glass')}</div>
- <div class="motion-facts"><span>22 исполнения</span><span>7 видов груза</span><span>Производство в Беларуси</span></div>
+ <div class="motion-facts"><span>${products.length} исполнений</span><span>7 видов груза</span><span>Производство в Беларуси</span></div>
  </div></section>
  <section id="models" class="wrap section">${heading('Каталог','Модельный ряд')}
  <div class="motion-cards">${[1,0,3].map(n=>{
  const m=products[n];
  return `<a href="${page(m)}"><span class="motion-image"><img src="${picture(m)}" alt="${m.name}" loading="lazy"></span><div><small>${m.category}</small><h3>${m.id} ${arrow}</h3><p>${m.name}</p></div></a>`;
  }).join('')}</div>
- <div class="motion-all">${action('Все 22 исполнения ↗','catalog.html','outline')}</div></section>
+ <div class="motion-all">${action('Все '+products.length+' исполнений ↗','catalog.html','outline')}</div></section>
  <section id="technology"><div class="wrap section">${heading('Инженерные решения','Технологии разгрузки')}
  <div class="motion-tech">${technologies.map(([name,desc,n],i)=>`<a href="${page(products[n])}"><strong>0${i+1}</strong><h3>${name}</h3><p>${desc}</p><b>${products[n].id} ${arrow}</b></a>`).join('')}</div>
  </div></section>

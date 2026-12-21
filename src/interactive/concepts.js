@@ -26,8 +26,14 @@ const crops=[[0,0],[1,0],[2,0],[0,1],null,[2,1],null];
 const filters=()=>({q:'',cargo:'',axis:'',unload:'',kind:'',industry:''});
 let version=9, active=0, grouping='g', params=filters(), order=filters(), current=0,frame=0,asShot=false,tab='intro',quick=0;
 let cart={},example=false,timer;
-const canon=x=>x.toLowerCase().replace(/сат|sat|zubrtrail/gu,'').replace(/[\s.·_-]/gu,'');
-const match=(m,f)=> (!f.q.trim()||canon([m.id,m.code,m.name,m.label,m.tags,m.category].join(' ')).includes(canon(f.q)))
+const canon=x=>x.toLowerCase().replace(/сат|sat|zubrtrail/gu,'').replace(/[\s·_-]/gu,'');
+const searchMatch=(m,q)=>{
+ const query=canon(q).replace(/к/g,'k');
+ if(!query)return true;
+ if(/^\d{2,3}k?$/.test(query))return canon(m.code).replace(/к/g,'k').startsWith(query)||canon(m.name).includes(query+'м³');
+ return canon([m.id,m.code,m.name,m.label,m.tags,m.category].join(' ')).replace(/к/g,'k').includes(query);
+};
+const match=(m,f)=> searchMatch(m,f.q)
  &&(f.cargo===''||m.cargo===+f.cargo)&&(f.axis===''||m.axis===f.axis)&&(!f.kind||m.kind===f.kind)
  &&(f.industry===''||sectors[+f.industry][1].includes(m.cargo))&&(!f.unload||m[f.unload]);
 const find=f=>items.filter(m=>match(m,f));
@@ -73,7 +79,7 @@ function cargoHome(){
  <div class="intro"><h1>${grouping==='g'?'Что вы перевозите?':grouping==='t'?'Какая техника нужна?':'Ваша отрасль'}</h1>
  <div class="groups">${[['g','По грузу'],['t','По типу'],['s','По отрасли']].map(([k,t])=>btn('group:'+k,t,grouping===k?'on':'')).join('')}</div></div>
  <div id="blades">${choices()}</div>
- <div class="bridge"><strong>Знаете модель?</strong>${search('cargo',params,'Например, ZubrTrail 500 или САТ 500')}${btn('catalog',icon('catalog')+'Весь каталог · 22','flat')}</div>
+ <div class="bridge"><strong>Знаете модель?</strong>${search('cargo',params,'Например, ZubrTrail 500 или 2216')}${btn('catalog',icon('catalog')+'Весь каталог · '+items.length,'flat')}</div>
  <section id="results" class="area"><div id="facets"></div><div id="cards"></div></section>
  <div class="help"><h2>Нужна особая комплектация?</h2>${btn('quote:engineering','Задать вопрос инженеру','cta')}</div></main>${foot()}`;
 }
@@ -90,7 +96,7 @@ function catalogCards(){
  <div class="captionCard"><h3>${m.id}</h3><p>${m.name}</p>${info(m,2)}
  <div class="pair">${btn('quick:'+m.index,'Подробнее','flat')}${btn('one:'+m.index,'Запросить КП','cta')}</div></div></article>`).join('')}</div>${found.length?'':empty()}`;
 }
-function empty(){return `<div class="empty"><p>По этим условиям нет исполнений. Измените один из фильтров или очистите поиск.</p>${btn('reset','Все 22 исполнения','flat')}</div>`}
+function empty(){return `<div class="empty"><p>По этим условиям нет исполнений. Измените один из фильтров или очистите поиск.</p>${btn('reset','Все '+pill(items.length),'flat')}</div>`}
 function listUpdate(){
  if(version===9){$('#facets').innerHTML=filtersRow(params,active<0);catalogCards()}
  if(version===10){$('#facets').innerHTML=filtersRow(order,true);matrix()}
@@ -108,7 +114,7 @@ function matrix(){
  $('#matrix').innerHTML=found.length?`<div class="itemline legend"><span>Модель и исполнение</span><span>Параметр</span><span>Оси</span><span>В заявку</span></div>`+found.map(m=>`<div class="itemline ${cart[m.index]?'incart':''}">
  <button data-act="quick:${m.index}" class="itemlink">${pic(m,0,'thumb')}<span><b>${m.id}</b><small>${m.name}</small></span></button>
  <div class="char"><strong>${firstParam(m)[1]}</strong><small>${firstParam(m)[0]}</small></div>
- <div class="axle">${m.axis||'Уточнить'}</div>
+ <div class="axle">${m.specs['Схема осей']||m.axis||'Уточнить'}</div>
  ${btn('add:'+m.index,icon(cart[m.index]?'tick':'plus'),'square', (cart[m.index]?'Убрать из заявки ':'В заявку ')+m.label)}</div>`).join(''):empty();
 }
 const entries=()=>Object.keys(cart).map(i=>[items[i],cart[i]]);
@@ -133,13 +139,13 @@ function gallery(m){
  <div class="reel">${m.pics.map((p,j)=>btn('frame:'+j,pic(m,j,'thumb'),frame===j?'chosen':'','Ракурс '+(j+1))).join('')}</div>`;
 }
 const specs=m=>`<dl class="spec">${Object.entries(m.specs).map(([k,v])=>`<div><dt>${k==='Сталь'?'Сталь (узел уточняется)':esc(k.replace('Объем кузова, м3','Объём кузова, м³'))}</dt><dd>${esc(v||'Уточнить')}</dd></div>`).join('')}</dl>`;
-const docNote=m=>`<p class="note">Источник данных — <a href="${m.source}" target="_blank" rel="noopener">карточка производителя</a>. Номенклатура ZubrTrail условная. Комплектацию, массу и допустимость движения по маршруту согласуйте со специалистом.</p>`;
-const eName=m=>m.label.split(' · ')[1]||m.name;
+const docNote=m=>`${m.sheetHtml}<p class="note"><a href="${m.source}" target="_blank" rel="noopener">${m.sheet?'Фотографии модели на сайте завода':'Карточка производителя'}</a>. Комплектацию, массу и допустимость движения по маршруту согласуйте со специалистом.</p>`;
+const eName=m=>m.label.split(' · ').slice(1).join(' · ')||m.name;
 const tabs=[['intro','Обзор'],['tech','Характеристики'],['docs','Документы'],['support','Сервис']];
 function infoTab(m){
  let text;
  if(tab==='tech')text=btn('print:'+m.index,icon('doc')+'Печать / PDF','flat')+specs(m)+docNote(m);
- else if(tab==='docs')text=`<h2>Спецификация</h2><p>${m.label} · ${m.name}</p>${btn('print:'+m.index,icon('doc')+'Печать / сохранить в PDF','flat')}<h3>Руководство по агрегату</h3><p>Для подбора инструкции укажите год выпуска, марку узла и VIN в запросе на завод.</p>${btn('quote:docs:'+m.index,'Запросить руководство','textbtn')}${docNote(m)}`;
+ else if(tab==='docs')text=`<h2>Спецификация</h2><p>${m.id} · ${m.name}</p>${btn('print:'+m.index,icon('doc')+'Печать / сохранить в PDF','flat')}<h3>Руководство по агрегату</h3><p>Для подбора инструкции укажите год выпуска, марку узла и VIN в запросе на завод.</p>${btn('quote:docs:'+m.index,'Запросить руководство','textbtn')}${docNote(m)}`;
  else if(tab==='support')text=serviceBody(m);
  else text=`<p class="desc">${m.about}</p>${info(m)}<div class="notebox"><b>Что уточнить при заказе</b><p>${m.note}</p></div>${btn('quote:engineering:'+m.index,'Обсудить с инженером','textbtn')}`;
  return `<nav class="tabs">${tabs.map(([k,t])=>btn('tab:'+k,t,tab===k?'on':'')).join('')}</nav><div class="pane">${text}</div>`;
@@ -148,10 +154,10 @@ function passport(){
  const m=items[current],same=items.filter(o=>o.id===m.id);
  return `${header(true)}<main class="passport">
  <div class="breadcrumb">${btn('catalog',icon('catalog')+'Сменить модель')}<span>/</span>${btn('folder:'+m.cargo,m.category)}<span>/</span>${m.id}</div>
- <div class="spread"><section class="redsheet"><div class="editorial"><div class="redhead"><h1>${m.id}</h1><p>${m.name}</p></div><div id="showcase">${gallery(m)}</div></div></section>
+ <div class="spread"><section class="redsheet"><div class="editorial"><div class="redhead"><h1>${m.id}</h1><p>${m.name}</p></div><div id="showcase">${gallery(m)}</div>${m.albumNote}</div></section>
  <section class="desk">
- <div class="editions"><div class="row"><strong>${same.length>1?'Исполнение':'Модель'}</strong>${btn('catalog','Все 22 исполнения','textbtn')}</div>
- ${same.length>1?`<div class="chips">${same.map(o=>btn('variant:'+o.index,eName(o),o.index===current?'on':'')).join('')}</div>`:`<p>${m.name}</p>`}</div>
+ <div class="editions"><div class="row"><strong>${same.length>1?'Исполнение':'Модель'}</strong>${btn('catalog','Все '+pill(items.length),'textbtn')}</div>
+ ${same.length>1?`<details class="sheet-others"><summary>${eName(m)}</summary><div class="chips">${same.map(o=>btn('variant:'+o.index,eName(o),o.index===current?'on':'')).join('')}</div></details>`:`<p>${m.name}</p>`}</div>
  <div id="tab">${infoTab(m)}</div>
  <div class="buy">${btn('one:'+m.index,'Запросить КП','cta')}${btn('quote:stock:'+m.index,'Уточнить наличие','flat')}</div>
  </section></div>
@@ -173,9 +179,14 @@ function quicklook(i){
  show(m.id,`<div class="peek">${pic(m)}<h3>${m.name}</h3><p>${m.about}</p>${info(m)}<div class="pair">${btn('one:'+i,'Запросить КП','cta')}${version===10?btn('pickorder:'+i,cart[i]?'Убрать из заявки':'В заявку','flat'):btn('quote:stock:'+i,'Уточнить наличие','flat')}</div>
  <details><summary>Все характеристики</summary>${specs(m)}${docNote(m)}</details><div class="row">${btn('print:'+i,'Печать / PDF','textbtn')}${btn('full:'+i,'Паспорт модели','textbtn')}</div></div>`);
 }
-function printModel(i){
+async function printModel(i){
  const m=items[i];
  $('#print').innerHTML=`<div class="row">${logo(false)}<strong>Спецификация · ${new Date().toLocaleDateString('ru-RU')}</strong></div><h1>${m.id}</h1><h3>${m.name}</h3>${specs(m)}${docNote(m)}<p>Проект для обсуждения. Дата относится к выгрузке. Технические параметры требуют подтверждения.</p>`;
+ const drawing=$('#print .sheet-image img');
+ if(drawing){
+  drawing.loading='eager';
+  await drawing.decode().catch(()=>{});
+ }
  const reopen=modal.open;
  if(reopen)modal.close();
  window.print();
@@ -206,7 +217,7 @@ function quote(why='sale',idx){
   modal.close();toast('Черновик подготовлен. Отправки на завод не было.');
  };
 }
-const lines=()=>entries().map(([m,n])=>m.label+' / '+m.name+' × '+n+' шт.').join('\n');
+const lines=()=>entries().map(([m,n])=>m.id+' / '+m.name+' × '+n+' шт.').join('\n');
 function save(s){
  const a=document.createElement('a'),url=URL.createObjectURL(new Blob(['\uFEFFZubrTrail\n'+s],{type:'text/plain;charset=utf-8'}));
  a.href=url;a.download='ZubrTrail-zapros.txt';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);

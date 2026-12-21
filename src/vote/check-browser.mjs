@@ -33,6 +33,11 @@ async function open(width){
 }
 try{
  const a=await open(1440),b=await open(390);
+ for(const [file,mime] of [['sheet-40.png','image/png'],['sheet-09.jpeg','image/jpeg']]){
+  const response=await a.request.get(root+'photos/drawings/'+file);
+  assert.ok(response.ok());
+  assert.equal(response.headers()['content-type'],mime);
+ }
  for(const [id,path] of [[9,'cargo'],[12,'motion']]){
   const [tab]=await Promise.all([a.waitForEvent('popup'),a.locator('[data-id="'+id+'"] a').click()]);
   await tab.waitForURL(root+path+'/index.html');

@@ -51,6 +51,7 @@ function comparison(){
  <div id="compare-box" hidden><label class="difference-switch"><input type="checkbox" id="differences">Только различия</label><div class="scrolltable" tabindex="0" role="region" aria-label="Характеристики выбранных моделей">
  <table><tbody><tr><th>Техника</th>${cols(m=>`<a href="${page(m)}">${art(m)}<b>${m.id}</b><p>${m.name}</p></a>`)}</tr>
  ${values.map(key=>`<tr class="row"><th scope="row">${key}</th>${cols(m=>m.specs[key]||'—')}</tr>`).join('')}
+ <tr class="row"><th scope="row">Источник параметров</th>${cols(m=>m.sheet?`<a href="${m.sheet.diagram}" target="_blank" rel="noopener">Каталог 11.2026 · стр. ${m.sheet.page} ↗</a>${m.sheet.warning?`<p>${m.sheet.warning}</p>`:''}`:'Карточка завода')}</tr>
  <tr><th>Предложение</th>${cols(m=>action('КП на '+m.id,'request.html?model='+slug(m),'red'))}</tr></tbody></table>
  </div><div class="actions"><button type="button" class="btn outline" data-clear>Очистить</button><button type="button" class="btn black" data-print>${icon('print')}Печать</button></div></div></div>`;
 }

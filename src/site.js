@@ -21,7 +21,14 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape' && menu.getAttribute('aria-expanded')==='true'){openNav(false);menu.focus()}
 });
 document.addEventListener('click',e=>{if(!e.target.closest('header'))openNav(false)});
-all('[data-print]').forEach(btn=>btn.onclick=()=>window.print());
+all('[data-print]').forEach(btn=>btn.onclick=async()=>{
+ const drawing=document.querySelector('.sheet-image img');
+ if(drawing){
+  drawing.loading='eager';
+  await drawing.decode().catch(()=>{});
+ }
+ window.print();
+});
 
 function slides(slideSelector,buttons){
   const items=all(slideSelector), picks=all(buttons);
