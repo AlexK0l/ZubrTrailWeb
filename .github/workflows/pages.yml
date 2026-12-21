@@ -65,10 +65,12 @@ jobs:
           test -s ../site/index.html
           for variant in drive pro works panorama bureau mosaic indexer podium; do
             test -s "../site/$variant/index.html"
-            rsync -r --delete "../site/$variant/" "$variant/"
+            # Checkout and artifact extraction can give same-size revisions the same mtime.
+            rsync -r --checksum --delete "../site/$variant/" "$variant/"
+            diff -qr "../site/$variant" "$variant"
           done
           mkdir -p photos
-          rsync -r ../site/photos/ photos/
+          rsync -r --checksum ../site/photos/ photos/
           cp ../site/index.html index.html
           touch .nojekyll
           echo "$GITHUB_SHA" > version.txt
