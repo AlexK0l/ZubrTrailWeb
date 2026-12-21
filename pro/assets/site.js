@@ -61,7 +61,9 @@ function slides(slideSelector,buttons){
   if(!items.length)return;
   let index=0;
   function show(n){
+    const step=n<index?-1:1;
     index=(n+items.length)%items.length;
+    for(let i=0;i<items.length&&picks[index]?.hidden;i++)index=(index+step+items.length)%items.length;
     items.forEach((s,i)=>s.hidden=i!==index);
     picks.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
   }
@@ -118,7 +120,7 @@ function comparisons(){
     all('[data-col]').forEach(cell=>cell.hidden=!active.includes(cell.dataset.col));
     all('.row').forEach(row=>{
       const values=[...row.querySelectorAll('td:not([hidden])')].map(cell=>cell.textContent);
-      row.hidden=values.every(v=>v==='—');
+      row.hidden=values.every(v=>v==='—')||(active.length>1&&$('#differences').checked&&new Set(values).size<2);
       row.classList.toggle('different',new Set(values).size>1);
     });
   }
@@ -130,6 +132,7 @@ function comparisons(){
     paint();
     if(!here)notify(active.includes(id)?'Модель добавлена в сравнение':'Модель убрана из сравнения');
   });
+  if(here)$('#differences').onchange=paint;
   if(here)$('[data-clear]').onclick=()=>{active=[];paint()};
   paint();
   window.addEventListener('pageshow',e=>{
@@ -142,20 +145,26 @@ comparisons();
 
 const filters=$('#filters');
 if(filters){
-  const {q,cargo,kind}=filters.elements;
+  const {q,cargo,kind,axis,unload}=filters.elements;
   if([...kind].some(el=>el.value===args.get('kind')))kind.value=args.get('kind');
-  if(valid(cargo,args.get('cargo')))cargo.value=args.get('cargo');
+  for(const field of [cargo,axis,unload])if(valid(field,args.get(field.name)))field.value=args.get(field.name);
   q.value=args.get('q')||'';
   if(args.get('search'))q.focus();
   function filter(){
     let count=0;
+    const totals={'':0,semi:0,trailer:0};
     all('[data-model]').forEach(card=>{
-      card.hidden=!matches(card.dataset,cargo.value,q.value,kind.value);
+      const d=card.dataset;
+      const eligible=matches(d,cargo.value,q.value)&&(!axis.value||axis.value===d.axis)
+        &&(!unload.value||(unload.value==='side'?(d.sideLoad??d.side):d.rear)==='true');
+      if(eligible){totals['']++;totals[d.kind]++}
+      card.hidden=!eligible||Boolean(kind.value&&kind.value!==d.kind);
       if(!card.hidden)count++;
     });
-    $('#results').textContent='Найдено моделей — '+count;
+    for(const input of kind)input.closest('label').querySelector('b').textContent=totals[input.value];
+    $('#results').textContent='Найдено исполнений — '+count;
     $('#empty').hidden=count>0;
-    for(const input of [q,cargo,...[...kind].filter(el=>el.checked)]){
+    for(const input of [q,cargo,axis,unload,...[...kind].filter(el=>el.checked)]){
       if(input.value)args.set(input.name,input.value);
       else args.delete(input.name);
     }
@@ -197,7 +206,7 @@ if(form){
   if($('#brief')&&!args.has('topic')&&!model.value)topic.value='1';
   city.value=args.get('country')==='0'?'Беларусь':args.get('country')==='1'?'Россия':'';
   function hint(){
-    const prompts=['Укажите количество, комплектацию и желаемую дату поставки.','Опишите груз, его вес и размеры, модель тягача, погрузку и разгрузку.','Укажите количество единиц техники, срок лизинга и желаемый аванс.','Укажите VIN, год выпуска и признаки неисправности.','Укажите VIN, каталожный номер детали и количество.'];
+    const prompts=['Укажите количество, комплектацию и желаемую дату поставки.','Опишите груз, его вес и размеры, модель тягача, погрузку и разгрузку.','Укажите количество единиц техники, срок лизинга и желаемый аванс.','Укажите VIN, год выпуска и признаки неисправности.','Укажите VIN, каталожный номер детали и количество.','Какая комплектация нужна и к какому сроку?','Укажите интересующую модель, город и удобные даты для показа.'];
     note.placeholder=prompts[topic.value];
     $('#prompt').textContent=note.placeholder;
     const brief=$('#brief');
@@ -294,12 +303,13 @@ if($('.material-options')){
   const choices=all('[data-material]');
   const choicesSide=all('[data-side]');
   let kind=choices.some(b=>b.dataset.material===args.get('cargo'))?args.get('cargo'):'0';
-  let side=choicesSide.find(b=>b.dataset.side===args.get('unload'))?.dataset.side;
-  if(!side)side=$('.config')?'sat510':'';
+  let side=choicesSide.find(b=>b.dataset.side===args.get('unload'))?.dataset.side||'';
+  const axis=$('#choose-axis');
   const version=$('#choose-version');
   if(version){
     version.value=valid(version,args.get('model'))?args.get('model'):side;
-    version.onchange=selectProduct;
+    version.onchange=axis.onchange=selectProduct;
+    if(valid(axis,args.get('axis')))axis.value=args.get('axis');
   }
   function selectProduct(){
     choices.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.material===kind)));
@@ -308,7 +318,14 @@ if($('.material-options')){
     const passes=p=>kind!=='0'||!side||(side==='sat510'?p.dataset.sideLoad==='true':p.dataset.rear==='true');
     const machines=all('[data-machine]');
     if(version){
-      const ids=machines.filter(p=>p.dataset.kind===kind&&passes(p)).map(p=>p.dataset.machine);
+      const compatible=machines.filter(p=>p.dataset.kind===kind&&passes(p));
+      for(const opt of axis.options)opt.disabled=!!opt.value&&!compatible.some(p=>p.dataset.axis===opt.value);
+      if(axis.selectedOptions[0]?.disabled)axis.value='';
+      const ids=compatible.filter(p=>!axis.value||axis.value===p.dataset.axis).map(p=>p.dataset.machine);
+      if(axis.value)args.set('axis',axis.value);else args.delete('axis');
+      const list=$('.config-total');
+      list.textContent='В каталоге · '+ids.length+' ↗';
+      list.href='catalog.html?cargo='+kind+'&axis='+axis.value+(kind==='0'&&side?'&unload='+(side==='sat510'?'side':'rear'):'');
       for(const option of version.options)option.hidden=!ids.includes(option.value);
       if(!ids.includes(version.value))version.value=ids.includes(side)?side:ids[0];
       version.parentElement.hidden=ids.length<2;
@@ -322,7 +339,7 @@ if($('.material-options')){
   }
   choices.forEach(b=>b.onclick=()=>{kind=b.dataset.material;selectProduct()});
   choicesSide.forEach(b=>b.onclick=()=>{
-    side=!$('.config')&&side===b.dataset.side?'':b.dataset.side;
+    side=side===b.dataset.side?'':b.dataset.side;
     if(version)version.value=side;
     selectProduct();
   });

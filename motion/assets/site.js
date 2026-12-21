@@ -1,0 +1,325 @@
+'use strict';
+const modelIds=["sat500","sat150","sat173","sat545","sat700","sat47k","sat510","sat133","sat500-3","sat500-4","sat510-offset","sat515","sat118-grain","sat118","sat545-3","sat150-4","sat197","sat197-2","sat600","tps6","tps6-01","tt1s"];
+// Also bundled into each version as a classic script, including for file://.
+function normalize(value){
+  return value.toLowerCase().replace(/ё/g,'е').replace(/[саткп]/g,c=>({'с':'s','а':'a','т':'t','к':'k','п':'p'})[c]).replace(/[\s-]+/g,'');
+}
+function matches(item,cargo,text,kind=''){
+  return (!kind || item.kind===kind) && (!cargo || item.cargo===cargo) && normalize(item.terms).includes(normalize(text));
+}
+function selectedModels(list,known){
+  return [...new Set(list.filter(v=>known.includes(v)))].slice(0,3);
+}
+function pick(item,cargo,unload){
+  if(item.cargo!==cargo) return false;
+  return cargo!=='0'|| !unload || item[unload]==='true';
+}
+function goodContact(value){
+  const v=value.trim();
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/u.test(v) || (/^\+?[\d ()-]+$/.test(v) && /^\d{7,15}$/.test(v.replace(/\D/g,'')));
+}
+function makeLetter(subject,model,f){
+  const title=subject+' · '+model;
+  const body=['Добрый день!',title,'',f.note.trim(),'','Имя — '+f.person.trim(),'Контакт — '+f.contact.trim()];
+  const details=[['Груз',f.load],['Тягач',f.truck],['Разгрузка',f.unload]]
+    .filter(([,v])=>v?.trim()).map(([k,v])=>k+' — '+v.trim());
+  if(details.length)body.splice(3,0,...details);
+  if(f.company.trim())body.push('Компания — '+f.company.trim());
+  if(f.city.trim())body.push('Город и страна — '+f.city.trim());
+  const text=body.join('\n');
+  return {text,href:'mailto:info@satpricep.by?subject='+encodeURIComponent(title)+'&body='+encodeURIComponent(text)};
+}
+if(typeof module!=='undefined') module.exports={normalize,matches,selectedModels,pick,goodContact,makeLetter};
+
+const $=q=>document.querySelector(q);
+const all=q=>[...document.querySelectorAll(q)];
+const url=new URL(location.href);
+const args=url.searchParams;
+const valid=(field,value)=>[...field.options].some(o=>o.value===value);
+const updateURL=()=>{try{history.replaceState(null,'',url.href)}catch{/* file URLs may restrict history */}};
+let delay;
+function notify(text){
+  clearTimeout(delay);
+  $('#notice').textContent=text;
+  delay=setTimeout(()=>$('#notice').textContent='',3600);
+}
+const menu=$('[data-menu]');
+function openNav(open){
+  menu.setAttribute('aria-expanded',String(open));
+  $('#nav').classList.toggle('open',open);
+  document.body.classList.toggle('menu-open',open);
+}
+menu.onclick=()=>openNav(menu.getAttribute('aria-expanded')!=='true');
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape' && menu.getAttribute('aria-expanded')==='true'){openNav(false);menu.focus()}
+});
+document.addEventListener('click',e=>{if(!e.target.closest('header'))openNav(false)});
+all('[data-print]').forEach(btn=>btn.onclick=()=>window.print());
+
+function slides(slideSelector,buttons){
+  const items=all(slideSelector), picks=all(buttons);
+  if(!items.length)return;
+  let index=0;
+  function show(n){
+    const step=n<index?-1:1;
+    index=(n+items.length)%items.length;
+    for(let i=0;i<items.length&&picks[index]?.hidden;i++)index=(index+step+items.length)%items.length;
+    items.forEach((s,i)=>s.hidden=i!==index);
+    picks.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
+  }
+  picks.forEach((b,i)=>b.onclick=()=>show(i));
+  all('[data-move]').forEach(b=>b.onclick=()=>show(index+Number(b.dataset.move)));
+  let start;
+  const region=items[0].parentNode;
+  region.addEventListener('touchstart',e=>start=e.touches[0],{passive:true});
+  region.addEventListener('touchend',e=>{
+    if(!start)return;
+    const dx=e.changedTouches[0].clientX-start.clientX;
+    if(Math.abs(dx)>Math.max(55,Math.abs(e.changedTouches[0].clientY-start.clientY)*1.5))show(index+(dx<0?1:-1));
+    start=null;
+  },{passive:true});
+}
+slides('[data-slide]','[data-index]');
+
+
+function comparisons(){
+  const key='zubr-compare-'+document.body.dataset.version;
+  const here=Boolean($('#compare-list'));
+  const buttons=all('[data-compare]');
+  let saved='';
+  try{saved=localStorage.getItem(key)||''}catch{}
+  let active=selectedModels(((here?args.get('ids'):args.get('compare'))??saved).split(','),modelIds);
+  function paint(){
+    const ids=active.join(',');
+    try{localStorage.setItem(key,ids)}catch{}
+    all('[data-count]').forEach(el=>{el.hidden=!active.length;el.textContent=active.length});
+    buttons.forEach(btn=>{
+      const selected=active.includes(btn.dataset.compare);
+      btn.setAttribute('aria-pressed',String(selected));
+      const id=btn.dataset.label;
+      btn.setAttribute('aria-label',(selected?'Убрать из сравнения ':'Добавить к сравнению ')+id);
+      btn.querySelector('span').textContent=here?id:selected?'В сравнении':'К сравнению';
+    });
+    all('a[href]').forEach(a=>{
+      const raw=a.getAttribute('href');
+      if(!/^[a-z0-9-]+\.html(?:[?#]|$)/.test(raw))return;
+      const to=new URL(raw,location.href);
+      if(to.searchParams.has('ids') && !a.dataset.dynamic)return;
+      if(to.pathname.endsWith('/compare.html')){
+        a.dataset.dynamic='true';
+        to.searchParams.set('ids',ids);
+      }else if(location.protocol==='file:'){
+        to.searchParams.set('compare',ids);
+      }else return;
+      a.setAttribute('href',to.pathname.split('/').pop()+to.search+to.hash);
+    });
+    if(!here)return;
+    args.set('ids',ids);updateURL();
+    $('#compare-box').hidden=!active.length;
+    $('#compare-empty').hidden=!!active.length;
+    all('[data-col]').forEach(cell=>cell.hidden=!active.includes(cell.dataset.col));
+    all('.row').forEach(row=>{
+      const values=[...row.querySelectorAll('td:not([hidden])')].map(cell=>cell.textContent);
+      row.hidden=values.every(v=>v==='—')||(active.length>1&&$('#differences').checked&&new Set(values).size<2);
+      row.classList.toggle('different',new Set(values).size>1);
+    });
+  }
+  buttons.forEach(btn=>btn.onclick=()=>{
+    const id=btn.dataset.compare;
+    if(active.includes(id))active=active.filter(s=>s!==id);
+    else if(active.length===3)return notify('Можно сравнить до трёх моделей. Уберите одну из выбранных.');
+    else active.push(id);
+    paint();
+    if(!here)notify(active.includes(id)?'Модель добавлена в сравнение':'Модель убрана из сравнения');
+  });
+  if(here)$('#differences').onchange=paint;
+  if(here)$('[data-clear]').onclick=()=>{active=[];paint()};
+  paint();
+  window.addEventListener('pageshow',e=>{
+    if(e.persisted&&!here){
+      try{active=selectedModels((localStorage.getItem(key)||'').split(','),modelIds);paint()}catch{}
+    }
+  });
+}
+comparisons();
+
+const filters=$('#filters');
+if(filters){
+  const {q,cargo,kind,axis,unload}=filters.elements;
+  if([...kind].some(el=>el.value===args.get('kind')))kind.value=args.get('kind');
+  for(const field of [cargo,axis,unload])if(valid(field,args.get(field.name)))field.value=args.get(field.name);
+  q.value=args.get('q')||'';
+  if(args.get('search'))q.focus();
+  function filter(){
+    let count=0;
+    const totals={'':0,semi:0,trailer:0};
+    all('[data-model]').forEach(card=>{
+      const d=card.dataset;
+      const eligible=matches(d,cargo.value,q.value)&&(!axis.value||axis.value===d.axis)
+        &&(!unload.value||(unload.value==='side'?(d.sideLoad??d.side):d.rear)==='true');
+      if(eligible){totals['']++;totals[d.kind]++}
+      card.hidden=!eligible||Boolean(kind.value&&kind.value!==d.kind);
+      if(!card.hidden)count++;
+    });
+    for(const input of kind)input.closest('label').querySelector('b').textContent=totals[input.value];
+    $('#results').textContent='Найдено исполнений — '+count;
+    $('#empty').hidden=count>0;
+    for(const input of [q,cargo,axis,unload,...[...kind].filter(el=>el.checked)]){
+      if(input.value)args.set(input.name,input.value);
+      else args.delete(input.name);
+    }
+    updateURL();
+    filters.dispatchEvent(new Event('filtered'));
+  }
+  filters.oninput=filter;
+  filters.onsubmit=e=>{e.preventDefault();filter()};
+  filters.onreset=()=>setTimeout(filter,0);
+  filter();
+}
+if($('#selection')){
+  let cargo='';
+  const direction=$('#direction');
+  function choose(i,scroll){
+    if(cargo!==i)direction.value='';
+    cargo=i;
+    $('#unload').hidden=i!=='0';
+    $('#selection').hidden=false;
+    all('[data-choice]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.choice===cargo)));
+    all('[data-model]').forEach(el=>el.hidden=!pick(el.dataset,cargo,direction.value));
+    if(scroll)$('#selection').scrollIntoView({block:'start'});
+  }
+  all('[data-choice]').forEach(b=>b.onclick=()=>choose(b.dataset.choice,true));
+  direction.onchange=()=>choose(cargo,false);
+}
+if(location.pathname.endsWith('lease.html')&&modelIds.includes(args.get('model'))){
+  all('a[href*="country="]').forEach(a=>a.href+='&model='+args.get('model'));
+}
+
+const form=$('#request');
+if(form){
+  const fields=form.elements;
+  const {topic,model,city,note,person,contact}=fields;
+  for(const field of [topic,model]){
+    const value=args.get(field.name);
+    if(valid(field,value))field.value=value;
+  }
+  if($('#brief')&&!args.has('topic')&&!model.value)topic.value='1';
+  city.value=args.get('country')==='0'?'Беларусь':args.get('country')==='1'?'Россия':'';
+  function hint(){
+    const prompts=['Укажите количество, комплектацию и желаемую дату поставки.','Опишите груз, его вес и размеры, модель тягача, погрузку и разгрузку.','Укажите количество единиц техники, срок лизинга и желаемый аванс.','Укажите VIN, год выпуска и признаки неисправности.','Укажите VIN, каталожный номер детали и количество.','Какая комплектация нужна и к какому сроку?','Укажите интересующую модель, город и удобные даты для показа.'];
+    note.placeholder=prompts[topic.value];
+    $('#prompt').textContent=note.placeholder;
+    const brief=$('#brief');
+    const custom=brief&&topic.value==='1';
+    if(brief){
+      brief.hidden=brief.disabled=!custom;
+      fields.load.required=custom;
+    }
+    note.required=!custom&&(topic.value!=='0'||!model.value);
+    $('#note-title').textContent=custom?'Дополнительные пожелания':note.required?'Задача (обязательно)':'Задача';
+    if(custom)note.placeholder='Материал кузова, тип подвески или другие пожелания';
+  }
+  hint();
+  let download;
+  form.oninput=()=>{
+    $('#draft').hidden=true;
+    for(const input of [person,contact,note,fields.load].filter(Boolean))input.setCustomValidity('');
+    hint();
+  };
+  form.onsubmit=e=>{
+    e.preventDefault();
+    person.setCustomValidity(person.value.trim()?'':'Введите имя');
+    contact.setCustomValidity(goodContact(contact.value)?'':'Укажите телефон с кодом или адрес электронной почты');
+    note.setCustomValidity(note.required&&!note.value.trim()?'Опишите задачу':'');
+    if(fields.load)fields.load.setCustomValidity(fields.load.required&&!fields.load.value.trim()?'Опишите груз':'');
+    if(!form.reportValidity())return;
+    const selected=field=>field.selectedOptions[0].textContent;
+    const result=makeLetter(selected(topic),selected(model),Object.fromEntries(new FormData(form)));
+    const output=$('#draft textarea');
+    output.value=result.text;
+    $('#letter').href=result.href;
+    if(download)URL.revokeObjectURL(download);
+    download=URL.createObjectURL(new Blob(['\ufeff',result.text],{type:'text/plain;charset=utf-8'}));
+    $('#download').href=download;
+    $('#draft').hidden=false;
+    $('#draft h2').focus();
+    $('#draft').scrollIntoView({block:'start'});
+    $('[data-copy]').onclick=async()=>{
+      try{await navigator.clipboard.writeText(output.value);notify('Текст скопирован')}
+      catch{output.focus();output.select();notify('Скопируйте выделенный текст')}
+    };
+  };
+}
+
+const gallery=document.querySelector('.equipment-gallery');
+if(gallery){
+ const thumbs=all('[data-frame]'), main=$('.photo-view img'), view=$('.full-photo');
+ const expanded=view.querySelector('img'), toggle=$('.view-source');
+ let current=0,original=false;
+ function showFrame(){
+  const thumb=thumbs[current].querySelector('img');
+  toggle.hidden=thumb.getAttribute('src')===thumb.dataset.original;
+  toggle.textContent=original?'Макет ZubrTrail':'Заводское фото';
+  main.src=original?thumb.dataset.original:thumb.src;
+  expanded.src=main.src;
+ }
+ toggle.onclick=()=>{original=!original;showFrame()};
+ function chooseFrame(n){
+  current=(n+thumbs.length)%thumbs.length;
+  const count=(current+1)+' / '+thumbs.length;
+  original=false;
+  showFrame();
+  $('.photo-count').textContent=count;
+  view.querySelector('div span').textContent=count;
+  thumbs.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===current)));
+  const strip=thumbs[current].parentElement;
+  strip.scrollLeft+=thumbs[current].getBoundingClientRect().left-strip.getBoundingClientRect().left-(strip.clientWidth-thumbs[current].clientWidth)/2;
+ }
+ thumbs.forEach((b,i)=>b.onclick=()=>chooseFrame(i));
+ $('.photo-view').onclick=()=>{showFrame();view.showModal()};
+ view.querySelector('.dismiss').onclick=()=>view.close();
+ view.querySelector('.rewind').onclick=()=>chooseFrame(current-1);
+ view.querySelector('.advance').onclick=()=>chooseFrame(current+1);
+ view.onclick=e=>{if(e.target===view)view.close()};
+ gallery.onkeydown=e=>{
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+   e.preventDefault();
+   chooseFrame(current+(e.key==='ArrowRight'?1:-1));
+   if(e.target.matches('[data-frame]'))thumbs[current].focus({preventScroll:true});
+  }
+ };
+ for(const elem of [view,main]){
+  let start;
+  elem.addEventListener('touchstart',e=>start=e.touches[0].clientX,{passive:true});
+  elem.addEventListener('touchend',e=>{
+   const dx=e.changedTouches[0].clientX-start;
+   if(Math.abs(dx)>50)chooseFrame(current+(dx<0?1:-1));
+  },{passive:true});
+ }
+}
+
+{
+ const theme=$('#theme'),pref='zubr-motion-light';
+ function setLight(enabled){
+   document.body.classList.toggle('day',enabled);
+   theme.textContent=enabled?'☾':'☀';
+   theme.setAttribute('aria-label',enabled?'Включить тёмную тему':'Включить светлую тему');
+   $('.motion-head .brand img').src='assets/logo'+(enabled?'':'-outline')+'.svg';
+ }
+ let day=false;
+ try{day=localStorage.getItem(pref)==='1'}catch{}
+ setLight(day);
+ theme.onclick=()=>{
+   day=!day;setLight(day);
+   try{localStorage.setItem(pref,day?'1':'0')}catch{}
+ };
+ all('#nav a').forEach(link=>link.addEventListener('click',()=>openNav(false)));
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  const progress=$('.motion-progress');
+  function track(){
+    const height=document.documentElement.scrollHeight-innerHeight;
+    progress.style.transform='scaleX('+(height>0?scrollY/height:0)+')';
+  }
+  window.addEventListener('scroll',track,{passive:true});track();
+ }
+}
