@@ -1089,3 +1089,28 @@ html:has(dialog[open]){overflow:hidden}
  .bureau .pin:before{inset:-5px}
 }
 
+
+/* Mixed-case model names need room for the brand and configuration suffix. */
+.archive-note{display:block;font:400 .82rem/1.5 Inter,sans-serif;opacity:.76;max-width:48ch;margin-top:22px}
+.card-link h3,.drawing-title h2,[data-model] h2,.directory article h2,.identity h1,
+.drive .detail h1,.sheet h1,.machine-data h1,.pro .desk h1,.showroom .exhibit h2{text-transform:none}
+:is(.drive .detail>div,.works .dossier .identity,.podium .dossier .identity,.works .sheet) h1{
+ font-size:clamp(2rem,4.85vw,6.6rem);overflow-wrap:normal;line-height:1.1;text-wrap:balance
+}
+.works .sheet section,.assort-list article,.stock-list article,.sheets article a,.directory article>a>div{min-width:0}
+.works .stock-list h2,.edition .assort-list h2,.directory article h2,.card-link h3{line-height:1.17;text-wrap:balance}
+.podium .assort-list h2{font-size:clamp(1.8rem,3.55vw,4.4rem)}
+.bureau .pair button{white-space:nowrap}
+@media(max-width:860px){
+ :is(.drive .detail>div,.works .dossier .identity,.podium .dossier .identity,.works .sheet) h1{font-size:clamp(2rem,9.2vw,4rem)}
+ .bureau .pair{display:flex;max-width:100%}
+ .bureau .pair button{flex:1;padding-inline:12px;font-size:clamp(.79rem,3.6vw,1rem)}
+}
+@media(max-width:680px){
+ .showroom .exhibit h2{font-size:8.1vw;margin:4px 0 16px}
+ .directory summary small{max-width:45%;overflow-wrap:normal}
+ .full-photo>div{font-size:.84rem}
+ .pro .desk>div:first-child{flex-wrap:wrap}
+ .works .stock-list h2,.edition .assort-list h2,.directory article h2,.card-link h3{font-size:clamp(1.42rem,6.8vw,2rem)}
+}
+
