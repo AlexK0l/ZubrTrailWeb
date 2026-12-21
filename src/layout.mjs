@@ -27,19 +27,16 @@ export const tabs = {
 };
 const paths = {
  drive:['catalog','select','lease','service','about','contacts'],
- pro:['catalog','select','service','lease','contacts','about'],
- works:['about','catalog','select','lease','service','contacts']
 };
-function header(v,file){
- const links = paths[v].map(k=>`<a href="${tabs[k][1]}" ${file===tabs[k][1]?'aria-current="page"':''}>${tabs[k][0]}</a>`).join('');
+function header(file){
+ const links = paths.drive.map(k=>`<a href="${tabs[k][1]}" ${file===tabs[k][1]?'aria-current="page"':''}>${tabs[k][0]}</a>`).join('');
  return `<a class="skip" href="#content">Перейти к содержанию</a>
  <header class="top">
- ${v==='pro'?`<div class="utility"><div class="wrap">${icon('pin')}Бобруйск, Беларусь <span>Отдел продаж</span>${phone}${email}</div></div>`:''}
  <div class="wrap bar">${brand}<nav id="nav" aria-label="Основное меню">${links}${action('Запросить КП')}</nav>
  <div class="bar-tools">
  <a href="catalog.html?search=1" class="square" aria-label="Поиск по каталогу">${icon('search')}</a>
  <a href="compare.html" class="square" aria-label="Сравнить модели">${icon('compare')}<b data-count hidden></b></a>
- ${v==='drive'?phone:''}${action(v==='works'?'Обсудить проект':'Запросить КП',v==='works'?'request.html?topic=1':'request.html')}
+ ${phone}${action('Запросить КП')}
  <button class="square mobile" aria-label="Меню" aria-expanded="false" aria-controls="nav" data-menu>${icon('menu')}</button>
  </div></div></header>`;
 }
@@ -53,18 +50,19 @@ function footer(){
  <div class="legal"><span>© 2026 ZubrTrail</span><span>Изображения иллюстративные. Комплектацию и характеристики уточняйте у производителя.</span></div>
  </div></footer><div role="status" id="notice"></div>`;
 }
-export function html(v,file,title,content,description='Прицепы и полуприцепы ZubrTrail из Бобруйска. Подбор техники по грузу, характеристики, покупка и обслуживание.'){
+export function html(v,file,title,content,shell,description='Прицепы и полуприцепы ZubrTrail из Бобруйска. Подбор техники по грузу, характеристики, покупка и обслуживание.'){
  const home=file==='index.html';
+ const frame=shell?shell(file):{top:header(file),bottom:footer()};
  return `<!doctype html>
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${title} — ZubrTrail</title><meta name="description" content="${description}">
 <link rel="icon" href="assets/bison.svg">
-<link rel="stylesheet" href="assets/site.css">
-${home?`<link rel="preload" as="image" href="assets/img/${variants[v][2]}.webp">`:''}
-<script src="assets/site.js" defer></script></head>
-<body class="${v} ${home?'home':'inner'}" data-version="${v}">${header(v,file)}
-<main id="content">${content}</main>${footer()}</body></html>`;
+<link rel="stylesheet" href="assets/site.css?v=2">
+${home&&v!=='works'?`<link rel="preload" as="image" href="assets/img/${variants[v][2]}.webp">`:''}
+<script src="assets/site.js?v=2" defer></script></head>
+<body class="${v} ${home?'home':'inner'}" data-version="${v}">${frame.top}
+<main id="content">${content}</main>${frame.bottom}</body></html>`;
 }
 export function art(m){
  return m.id==='SAT510'? `<span class="art studio"><img src="assets/img/studio.webp" alt="${m.name} ${m.id}"></span>`:
@@ -98,3 +96,4 @@ export const ownerLinks=`<section class="wrap section">${heading('Покупка
  ['service.html','Обслуживание','Ремонт, гарантия и руководства'],
  ['service.html#parts','Запчасти','Подбор по модели и VIN']
 ].map(([href,name,desc])=>`<a href="${href}"><h3>${name}</h3><p>${desc}</p>${icon('plus')}</a>`).join('')}</div></section>`;
+

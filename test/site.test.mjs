@@ -86,3 +86,29 @@ for(const v of Object.keys(variants)){
  });
 }
 
+
+test('У главных разные маршруты и навигация',()=>{
+ const [film,desk,factory]=['drive','pro','works'].map(v=>read(join(root,v,'index.html')));
+ assert.equal((film.match(/data-slide/g)||[]).length,3);
+ assert.match(film,/class="cargos"/);
+ assert.match(desk,/class="rail"/);
+ assert.equal((desk.match(/data-machine="/g)||[]).length,7);
+ assert.equal((desk.match(/data-material="/g)||[]).length,6);
+ assert.equal((factory.match(/class="chapter"/g)||[]).length,3);
+ for(const text of [desk,factory])assert.doesNotMatch(text,/class="(?:top|foot-grid|cinema|card|owners)"/);
+});
+test('Вариантам соответствуют три способа просмотра моделей',()=>{
+ assert.match(read(join(root,'drive/catalog.html')),/class="grid"/);
+ assert.match(read(join(root,'pro/catalog.html')),/id="order"/);
+ assert.equal((read(join(root,'works/catalog.html')).match(/data-family=/g)||[]).length,6);
+ const order=read(join(root,'works/request.html'));
+ assert.equal((order.match(/<section data-stage/g)||[]).length,3);
+ for(const field of ['load','truck','unload','topic','model','note','person','contact'])assert.match(order,new RegExp('name="'+field+'"'));
+});
+test('Галерея содержит три встроенные страницы и два режима',()=>{
+ const index=read(join(root,'index.html'));
+ assert.equal((index.match(/<iframe /g)||[]).length,3);
+ for(const screen of ['desktop','mobile'])assert.ok(index.includes('data-screen="'+screen+'"'));
+ new Script(index.split('<script>')[1].split('</script>')[0]);
+});
+
