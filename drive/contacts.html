@@ -3,10 +3,28 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Контакты — ZubrTrail</title><meta name="description" content="Прицепы и полуприцепы ZubrTrail из Бобруйска. Подбор техники по грузу, характеристики, покупка и обслуживание.">
 <link rel="icon" href="assets/favicon.svg">
-<link rel="stylesheet" href="assets/site.css?v=13">
+<script>
+(()=>{
+ if(self!==top||matchMedia('(prefers-reduced-motion: reduce)').matches||navigator.connection?.saveData)return;
+ const root=document.documentElement;
+ const key='zubr-power-transition-path';
+ let viaLink=false;
+ try{
+  viaLink=sessionStorage.getItem(key)===location.pathname;
+  sessionStorage.removeItem(key);
+ }catch{}
+ root.dataset.powerEntry=viaLink?'navigation':'direct';
+ root.classList.add('power-entering');
+ // Leave the entire document accessible even if the deferred bundle fails.
+ setTimeout(()=>root.classList.remove('power-entering','power-arrived'),3800);
+})();
+</script><link rel="stylesheet" href="assets/site.css?v=14">
 
-<script src="assets/site.js?v=13" defer></script></head>
-<body class="drive inner" data-version="drive"><a class="skip" href="#content">Перейти к содержанию</a>
+<script src="assets/site.js?v=14" defer></script></head>
+<body class="drive inner" data-version="drive"><div class="power-page-wipe" aria-hidden="true">
+ <div class="power-page-wipe__layer power-page-wipe__layer--red"></div>
+ <div class="power-page-wipe__layer power-page-wipe__layer--dark"></div>
+ <span class="power-page-wipe__brand">ZUBR <b>TRAIL</b></span></div><div class="motion-progress" aria-hidden="true"></div><a class="skip" href="#content">Перейти к содержанию</a>
  <header class="top">
  <div class="wrap bar"><a class="brand" href="index.html" aria-label="ZubrTrail, главная"><img src="assets/logo-outline.svg" width="172" height="60" alt="ZubrTrail"></a><a class="catalog-link" href="catalog.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Каталог</a><nav id="nav" aria-label="Основное меню"><a href="select.html" >Подбор</a><a href="lease.html" >Лизинг</a><a href="service.html" >Сервис</a><a href="about.html" >О заводе</a><a href="contacts.html" aria-current="page">Контакты</a><a class="btn red" href="request.html">Запросить КП</a></nav>
  <div class="bar-tools">

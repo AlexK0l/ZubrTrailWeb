@@ -4,8 +4,26 @@
 <title>ZubrTrail 545 · 3 оси · ZubrTrail</title>
 <link rel="icon" href="assets/favicon.svg">
 <link rel="preload" href="assets/fonts/Oswald_700Bold.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="assets/site.css?v=12"><script src="assets/site.js?v=12" defer></script></head>
-<body data-start="9" data-page="sat545-3">
+<script>
+(()=>{
+ if(self!==top||matchMedia('(prefers-reduced-motion: reduce)').matches||navigator.connection?.saveData)return;
+ const root=document.documentElement;
+ const key='zubr-power-transition-path';
+ let viaLink=false;
+ try{
+  viaLink=sessionStorage.getItem(key)===location.pathname;
+  sessionStorage.removeItem(key);
+ }catch{}
+ root.dataset.powerEntry=viaLink?'navigation':'direct';
+ root.classList.add('power-entering');
+ // Leave the entire document accessible even if the deferred bundle fails.
+ setTimeout(()=>root.classList.remove('power-entering','power-arrived'),3800);
+})();
+</script><link rel="stylesheet" href="assets/site.css?v=14"><script src="assets/site.js?v=14" defer></script></head>
+<body data-version="cargo" data-start="9" data-page="sat545-3"><div class="power-page-wipe" aria-hidden="true">
+ <div class="power-page-wipe__layer power-page-wipe__layer--red"></div>
+ <div class="power-page-wipe__layer power-page-wipe__layer--dark"></div>
+ <span class="power-page-wipe__brand">ZUBR <b>TRAIL</b></span></div><div class="motion-progress" aria-hidden="true"></div>
 <div id="site"></div><dialog id="modal" aria-labelledby="modalHeading"></dialog>
 <div id="print"></div><div role="status" id="notice"></div>
 <noscript>Для подбора техники включите JavaScript. Отдел продаж <a href="tel:+375296520045">+375 29 652-00-45</a>.</noscript>
