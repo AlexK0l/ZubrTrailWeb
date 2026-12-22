@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://alexk0l.github.io/ZubrTrailWeb/motion/site/sitemap.xml
