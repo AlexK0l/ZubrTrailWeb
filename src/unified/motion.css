@@ -17,6 +17,7 @@
    The same image softly extends into the margins behind the copy. */
 .slide[data-view=rear]{--scene:url("media/zt500-rear.avif")}
 .slide[data-view=front]{--scene:url("media/zt500-front.avif")}
+.slide[data-view=road]{--scene:url("media/zt500-road.avif")}
 .slide[data-view]{background:#14171c;min-height:max(490px,43.6vw)}
 .slide[data-view]:before{content:"";position:absolute;inset:-6%;z-index:-3;background:var(--scene) center/cover;filter:blur(20px) brightness(.66)}
 .trailer-photo{position:absolute;z-index:-2;pointer-events:none;right:-.55%;top:calc(50% - 19.7vw);width:88%;aspect-ratio:12/5;
@@ -27,6 +28,7 @@
 .slide[data-view] .hero-copy :is(h1,h2){font-size:min(5.1vw,104px)}
 .slide[data-view] .hero-copy p{width:29vw;min-width:0;max-width:23em;text-wrap:pretty}
 .slide[data-view=front] h2{line-height:1.07}
+.slide[data-view=road] h2 .power-headline-line:first-child{font-size:.74em}
 .slide[data-view=rear] h1 .power-headline-line:nth-child(2){text-transform:none;font-size:1.24em}
 @media(min-width:801px){
  .slide[data-view=rear] h1 .power-headline-line:first-child{font-size:.77em;letter-spacing:-.03em}
@@ -46,7 +48,8 @@
  .slide[data-view]:after{background:linear-gradient(180deg,#0b0e13c9,transparent 54%),linear-gradient(0deg,#08090bf0,transparent 17%)}
  .slide[data-view] .wrap{padding-top:32px;padding-bottom:calc(53vw + 76px)}
  .slide[data-view] .hero-copy :is(h1,h2){font-size:clamp(32px,10.1vw,58px)}
- .slide[data-view] .hero-copy h2{font-size:clamp(42px,14.4vw,82px)}
+ .slide[data-view=front] .hero-copy h2{font-size:clamp(42px,14.4vw,82px)}
+ .slide[data-view=road] h2 .power-headline-line:first-child{font-size:1em}
  .slide[data-view] .hero-copy p{width:auto;max-width:27em}
  .trailer-photo{width:122%;inset-block:auto 58px;right:-.2%;
   mask-image:linear-gradient(0deg,transparent,#000 6%,#000 97%,transparent);mask-composite:add}

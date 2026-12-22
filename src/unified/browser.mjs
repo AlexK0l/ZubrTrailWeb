@@ -125,6 +125,14 @@ try{
    assert.equal(await page.locator(sel).evaluate(el=>getComputedStyle(el).animationPlayState),'paused');
   }
   await click('.ticker-pause');
+  if(await page.locator('.slide[data-view=road]').count()){
+   await click('[data-slide="1"]');
+   const road=page.locator('.slide[data-view=road]:not([hidden])');
+   await road.waitFor({state:'visible'});
+   assert.match(await road.locator('.trailer-photo img').getAttribute('alt'),/ZubrTrail 500/);
+   await checkTrailer();
+   await check('road '+width);
+  }
   await jump('#pick');
   await page.waitForSelector('.choice.power-in');
   await page.waitForSelector('.motion-head.power-scrolled');

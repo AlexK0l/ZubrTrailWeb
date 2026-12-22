@@ -27,7 +27,8 @@ export function frame(d){
 }
 const views500=new Map([
  ['zt500-rear.avif',{view:'rear',alt:'Красный полуприцеп ZubrTrail 500 с зерном со стороны задних ворот'}],
- ['zt500-front.avif',{view:'front',alt:'Красный полуприцеп ZubrTrail 500 со стороны передней площадки и гидроцилиндра'}]
+ ['zt500-front.avif',{view:'front',alt:'Красный полуприцеп ZubrTrail 500 со стороны передней площадки и гидроцилиндра'}],
+ ['zt500-road.avif',{view:'road',alt:'Красный четырёхосный полуприцеп ZubrTrail 500 с зерном на загородной трассе'}]
 ]);
 function slidePhoto(image,lazy){
  const shot=views500.get(image);
