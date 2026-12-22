@@ -40,7 +40,8 @@ test('Unified project · every page ships the same Motion Edition engine as vari
  assert.ok(readFileSync(root+'motion.css','utf8').startsWith(powerCSS));
  for(const path of readdirSync(root).filter(name=>name.endsWith('.html'))){
   const html=readFileSync(root+path,'utf8');
-  for(const part of [motionHead,motionLayers,'data-version="motion"','href="motion.css"','src="power-motion.js"']){
+  assert.match(html,/href="motion\.css(?:\?[^"]*)?"/,path);
+  for(const part of [motionHead,motionLayers,'data-version="motion"','src="power-motion.js"']){
    assert.ok(html.includes(part),path+' is missing '+part.slice(0,40));
   }
   assert.equal(html.includes('motion-hero'),path==='index.html',path);

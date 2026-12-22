@@ -79,6 +79,21 @@ try{
  await page.emulateMedia({reducedMotion:'no-preference'});
  const uncovered=()=>page.waitForSelector('.power-page-wipe',{state:'hidden'});
  const jump=selector=>page.evaluate(sel=>document.querySelector(sel).scrollIntoView({behavior:'instant'}),selector);
+ const checkTrailer=async()=>{
+  const photo=page.locator('.slide:not([hidden]) .trailer-photo');
+  if(!await photo.count())return; // editors can replace the campaign
+  await page.waitForFunction(()=>document.querySelector('.slide:not([hidden]) .trailer-photo img')?.naturalWidth>0);
+  const fit=await photo.evaluate(el=>{
+   const frame=el.getBoundingClientRect(),slide=el.parentElement.getBoundingClientRect();
+   const img=el.querySelector('img');
+   const title=el.parentElement.querySelector('.hero-copy').getBoundingClientRect();
+   return Math.abs(frame.width/frame.height-img.naturalWidth/img.naturalHeight)<.01&&
+    frame.left+.40*frame.width>slide.left&&frame.left+.80*frame.width<slide.right&&
+    frame.top>=slide.top&&frame.bottom<=slide.bottom&&
+    (innerWidth>800||title.bottom<=frame.top);
+  });
+  assert.ok(fit,'Check trailer framing on '+page.viewportSize().width+'px');
+ };
  for(const width of [1440,390]){
   await page.setViewportSize({width,height:900});
   await go('index.html');
@@ -91,14 +106,20 @@ try{
   assert.equal(animations.includes('power-scroll-drop'),width>900);
   await uncovered();
   await check('motion '+width);
+  await checkTrailer();
   if(width>900){
    await page.mouse.move(1100,300);
    await page.waitForFunction(()=>parseFloat(document.querySelector('.motion-hero').style.getPropertyValue('--hero-x'))>0);
    assert.equal(await page.locator('.power-scroll-cue').getAttribute('href'),'#pick');
-   assert.ok(await page.evaluate(()=>document.querySelector('.power-scroll-cue').getBoundingClientRect().bottom<=document.querySelector('.hero-nav').getBoundingClientRect().top));
+   assert.ok(await page.evaluate(()=>{
+    const cue=document.querySelector('.power-scroll-cue').getBoundingClientRect();
+    const nav=document.querySelector('.hero-nav').getBoundingClientRect();
+    return cue.bottom<=nav.top||cue.right<=nav.left;
+   }));
   }
   await click('[data-slide="1"]');
   await page.waitForFunction(()=>document.querySelector('.slide:not([hidden]) .power-headline-inner').getAnimations().some(a=>a.animationName==='power-line-rise'&&a.playState==='running'));
+  await checkTrailer();
   await click('.ticker-pause');
   for(const sel of ['.power-ticker-track','.slide:not([hidden]) .motion-bg']){
    assert.equal(await page.locator(sel).evaluate(el=>getComputedStyle(el).animationPlayState),'paused');

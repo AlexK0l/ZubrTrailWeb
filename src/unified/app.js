@@ -133,6 +133,8 @@ function setSlide(by){
  $('.hero-nav span').textContent=String(slide+1).padStart(2,'0');
  $('.hero-nav b').style.width=(slide+1)*100/slides.length+'%';
 }
+const initialSlide=Number(args.get('slide'));
+if(Number.isInteger(initialSlide)&&initialSlide>1&&initialSlide<=all('.slide').length)setSlide(initialSlide-1);
 function menu(open){$('#nav').classList.toggle('open',open);$('[data-menu]').setAttribute('aria-expanded',String(open))}
 function filters(open){$('.filters').classList.toggle('open',open);$('[data-filters]').setAttribute('aria-expanded',String(open))}
 document.addEventListener('click',ev=>{

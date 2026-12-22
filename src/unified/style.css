@@ -77,7 +77,7 @@ header{position:sticky;top:0;background:white;z-index:30;box-shadow:0 1px 0 #161
 .slide>img,.plant>img,.closing>img,.slide:after,.closing:after,.plant:after{position:absolute;inset:0;height:100%;width:100%;z-index:-2}
 .slide>img{object-position:55% 52%}
 .slide:after,.closing:after,.plant:after{content:'';z-index:-1;background:linear-gradient(90deg,rgba(8,9,11,.94),rgba(12,10,10,.64) 28%,rgba(12,10,10,.1) 54%,transparent 78%),linear-gradient(0deg,#08080894,transparent 30%)}
-.slide:nth-child(3):after{background:linear-gradient(90deg,#0d0e10ed,#0d0e1088,transparent)}
+.slide:last-child:after{background:linear-gradient(90deg,#0d0e10ed,#0d0e1088,transparent)}
 .slogan{font-size:clamp(11px,.91vw,15px);letter-spacing:.18em;margin-bottom:clamp(18px,1.6vw,32px)}
 .hero-copy h1,.hero-copy h2{font-size:clamp(64px,5.67vw,108px);line-height:1.032;letter-spacing:-.032em}
 .hero-copy p,.plant p,.closing p{color:#f3f3f4;font-size:clamp(16px,1.22vw,21px);line-height:1.5;max-width:28em;margin:clamp(18px,1.65vw,34px) 0 clamp(24px,2.15vw,38px)}

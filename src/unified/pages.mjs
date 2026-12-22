@@ -25,9 +25,18 @@ export function frame(d){
  <div class="legal"><span>© ZubrTrail · ${e(c.name)}</span><a href="privacy.html">Обработка персональных данных</a><a href="#main">Наверх ↑</a></div></div></footer>
  <a hidden class="tray" href="compare.html">${icon('compare')} Сравнить <span></span> ${icon('arrow')}</a><dialog id="modal"><button class="icon close" data-close aria-label="Закрыть">${icon('close')}</button><div id="panel"></div></dialog><div class="toast" role="status"></div>`];
 }
+const views500=new Map([
+ ['zt500-rear.avif',{view:'rear',alt:'Красный полуприцеп ZubrTrail 500 с зерном со стороны задних ворот'}],
+ ['zt500-front.avif',{view:'front',alt:'Красный полуприцеп ZubrTrail 500 со стороны передней площадки и гидроцилиндра'}]
+]);
+function slidePhoto(image,lazy){
+ const shot=views500.get(image);
+ if(!shot)return media(image,'',lazy,'motion-bg');
+ return `<div class="motion-bg trailer-photo">${media(image,shot.alt,lazy)}</div>`;
+}
 function hero(d){
- return `<section class="hero motion-hero" data-scroll-target="#pick" aria-label="ZubrTrail"><div class="slides">${d.slides.map((s,i)=>`<div class="slide" ${i?'hidden':''}>
- ${media(s.image,'',!!i,'motion-bg')}
+ return `<section class="hero motion-hero" data-scroll-target="#pick" aria-label="ZubrTrail"><div class="slides">${d.slides.map((s,i)=>`<div class="slide" ${views500.has(s.image)?`data-view="${views500.get(s.image).view}"`:''} ${i?'hidden':''}>
+ ${slidePhoto(s.image,!!i)}
  <div class="wrap"><div class="hero-copy"><div class="slogan eyebrow">${e(s.tag)}</div>
  <${i?'h2':'h1'}>${animatedTitle(s.title.split('|').map((l,n,a)=>n===a.length-1?`<em>${e(l)}</em>`:e(l)).join('<br>'))}</${i?'h2':'h1'}>
  <p class="motion-lead">${e(s.text)}</p><div class="actions">${link(s.link,s.label)}${link('catalog.html','Каталог техники','glass','grid')}</div></div></div></div>`).join('')}</div>
