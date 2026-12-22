@@ -72,3 +72,8 @@ for(const v of builds){
   console.log(dir,4+Object.keys(sections).length+products.length,'pages');
 }
 if(!target)await writeFile('dist/index.html',gallery());
+
+if(!target){
+ const {build}=await import('./src/unified/build.mjs');
+ await build();
+}

@@ -245,3 +245,4 @@ try{
 
 // The isolated ballot build and SQLite database are never published to Pages.
 await import('./vote/check-browser.mjs');
+await import('./unified/browser.mjs');

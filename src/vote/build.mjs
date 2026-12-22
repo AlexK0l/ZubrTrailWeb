@@ -2,7 +2,7 @@ import {cp,mkdir,rm} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import {join} from 'node:path';
 
-// Run after the gallery build. The VPS package contains only the two finalists.
+// The vote retains the two original designs. The independent site is under /motion/site/.
 const root=fileURLToPath(new URL('../../',import.meta.url));
 const dir=join(root,'dist-vote');
 const assets=join(dir,'public');
