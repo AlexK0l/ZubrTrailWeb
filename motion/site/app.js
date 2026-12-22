@@ -197,8 +197,4 @@ document.addEventListener('keydown',ev=>{
  if(ev.key==='Escape'){if(dialog.open){ev.preventDefault();dialog.close();return}menu(false);$('.drop').open=false;if(catalog)filters(false)}
  if(dialog.open&&dialog.className==='viewer'&&ev.key.startsWith('Arrow'))photo(dialog.dataset.zoom,frame+(ev.key==='ArrowLeft'?-1:1))
 });
-if('IntersectionObserver' in window){
- const observer=new IntersectionObserver(entries=>entries.forEach(v=>{if(v.isIntersecting){v.target.classList.add('seen');observer.unobserve(v.target)}}));
- all('[data-show]').forEach(b=>observer.observe(b));
-}
 sync();

@@ -75,17 +75,13 @@ header{position:sticky;top:0;background:white;z-index:30;box-shadow:0 1px 0 #161
 .slide{display:flex;align-items:center;min-height:clamp(555px,43.6vw,855px)}
 .slide .wrap{width:100%;padding-block:clamp(50px,4.35vw,89px)}
 .slide>img,.plant>img,.closing>img,.slide:after,.closing:after,.plant:after{position:absolute;inset:0;height:100%;width:100%;z-index:-2}
-.slide>img{object-position:55% 52%;animation:zoom-in 1.4s cubic-bezier(.15,.55,.3,1) both}
+.slide>img{object-position:55% 52%}
 .slide:after,.closing:after,.plant:after{content:'';z-index:-1;background:linear-gradient(90deg,rgba(8,9,11,.94),rgba(12,10,10,.64) 28%,rgba(12,10,10,.1) 54%,transparent 78%),linear-gradient(0deg,#08080894,transparent 30%)}
 .slide:nth-child(3):after{background:linear-gradient(90deg,#0d0e10ed,#0d0e1088,transparent)}
 .slogan{font-size:clamp(11px,.91vw,15px);letter-spacing:.18em;margin-bottom:clamp(18px,1.6vw,32px)}
 .hero-copy h1,.hero-copy h2{font-size:clamp(64px,5.67vw,108px);line-height:1.032;letter-spacing:-.032em}
-.hero-copy span{display:block;animation:arrive .65s cubic-bezier(.11,.67,.22,1) both}
-.hero-copy span:nth-child(2){animation-delay:.06s}
-.hero-copy span:nth-child(3){animation-delay:.12s}
 .hero-copy p,.plant p,.closing p{color:#f3f3f4;font-size:clamp(16px,1.22vw,21px);line-height:1.5;max-width:28em;margin:clamp(18px,1.65vw,34px) 0 clamp(24px,2.15vw,38px)}
 .hero-copy p{width:34vw;min-width:380px;text-shadow:0 1px 10px #0009}
-.hero-copy .actions{animation:arrive .6s .14s both}
 .hero-copy .btn{min-height:56px;padding-inline:clamp(18px,1.7vw,32px);gap:22px}
 .hero-copy .glass{flex-direction:row-reverse;gap:12px}
 .slide-foot{position:relative}
@@ -95,8 +91,6 @@ header{position:sticky;top:0;background:white;z-index:30;box-shadow:0 1px 0 #161
 .hero-nav small{color:#ddd;margin-right:8px}
 .hero-nav button{border:1px solid #ffffff80;border-radius:50%;width:46px;height:46px}
 @keyframes arrive{from{opacity:0;transform:translateY(17px)}to{opacity:1;transform:none}}
-@keyframes zoom-in{from{transform:scale(1.035)}to{transform:none}}
-.seen{animation:arrive .62s both}
 .row{justify-content:space-between;gap:16px;align-items:flex-end;flex-wrap:wrap}
 .picker{padding-top:clamp(48px,4.2vw,88px)}
 .switch{gap:3px;background:var(--mist);padding:5px;border-radius:6px}
@@ -105,8 +99,7 @@ header{position:sticky;top:0;background:white;z-index:30;box-shadow:0 1px 0 #161
 .switch button[aria-pressed=false]:hover{color:var(--red)}
 #choices,.cards,.split,.foot,.layout,.product,.techspec,.pair,.cells,.catalog-top{display:grid;gap:var(--gap);grid-template-columns:repeat(3,minmax(0,1fr))}
 #choices,.cards,.tech-tabs{margin-top:clamp(26px,2.45vw,50px)}
-.choice{min-height:clamp(208px,17.1vw,300px);border-radius:6px;position:relative;overflow:hidden;isolation:isolate;color:white;display:flex;align-items:flex-end;padding:clamp(18px,2vw,37px);background:#262321;animation:arrive .44s both}
-.choice:nth-child(2){animation-delay:.05s}.choice:nth-child(3){animation-delay:.1s}
+.choice{min-height:clamp(208px,17.1vw,300px);border-radius:6px;position:relative;overflow:hidden;isolation:isolate;color:white;display:flex;align-items:flex-end;padding:clamp(18px,2vw,37px);background:#262321}
 .choice:before,.choice>img,.crop{content:'';position:absolute;inset:0;height:100%;width:100%;z-index:-2;transition:transform .65s}
 .crop img{position:absolute;top:50%;width:300%;height:auto;max-width:none;transform:translate(calc(-33.333% * var(--x)),calc(-25% - 50% * var(--y)))}
 .choice:before{background:linear-gradient(0deg,#100c0aec,transparent 78%),#180f0420;z-index:-1}
@@ -162,7 +155,7 @@ input:not([type=checkbox]),textarea,select,.searchbox{display:block;border:1px s
 .plant:after{background:linear-gradient(90deg,#090a0be8,#0a0a0a8c 56%,#0505051c)}
 .plant h2{max-width:12em}
 .plant .section{padding-block:clamp(84px,9.7vw,185px)}
-.split h2+.btn,.cards+.btn,.cards+small{margin-top:24px}
+.split .motion-section-title+.btn,.cards+.btn,.cards+small{margin-top:24px}
 .ways details{border-top:1px solid var(--line);padding-bottom:12px}
 .ways summary{font-weight:700;font-size:1.1rem;padding:17px 0 5px;display:flex;justify-content:space-between}
 .ways summary:after{content:'+';color:var(--red)}
@@ -331,8 +324,6 @@ dialog::backdrop{background:#0b0d11b5}
  .slide:after{background:linear-gradient(to top,#09090aad,transparent 16%,transparent 69%,#141414 98%);top:auto;height:78vw}
  .slide{background:#141414}
  .hero-copy h1,.hero-copy h2{font-size:clamp(42px,10.6vw,62px);line-height:1.055}
- .hero-copy span{display:inline}.hero-copy span:first-child{display:block}
- .hero-copy span:last-child:before{content:' '}
  .hero-copy p{width:auto;font-size:14px;line-height:1.47;max-width:350px;margin:17px 0 22px}
  .slide .slogan{font-size:10px;margin-bottom:15px}
  .hero-copy .actions{gap:8px;flex-wrap:nowrap}
@@ -377,7 +368,7 @@ dialog::backdrop{background:#0b0d11b5}
  .tray{bottom:10px;padding:11px 14px}
  footer{padding-bottom:45px}
 }
-@media(max-width:420px){.tools>.btn{font-size:0;gap:0}.tools>.btn:before{content:'КП';font-size:13px}.hero-copy h1,.hero-copy h2{font-size:10.1vw}.factsbox .actions{gap:6px}.factsbox .actions .btn{padding-inline:9px}.facts dd{font-size:13px}}
+@media(max-width:420px){.tools>.btn{font-size:0;gap:0}.tools>.btn:after{content:'КП';font-size:13px}.hero-copy h1,.hero-copy h2{font-size:10.1vw}.factsbox .actions{gap:6px}.factsbox .actions .btn{padding-inline:9px}.facts dd{font-size:13px}}
 @media(max-width:360px){.hero-copy .btn svg{display:none}.choice strong{font-size:21px}.hero-copy .btn{padding-inline:6px}.top .brand{width:100px}.tools>.icon{width:32px}.switch button{font-size:10.5px}}
 @media(prefers-reduced-motion:reduce){*,*:after,*:before{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media print{header,.crumbs,footer,.closing,.tray,.actions,.thumbs,.icon,.album,.textlink,.techspec .btn,.version,.inside>section,.factsbox>p:not(.warning){display:none!important}.techspec,.product{display:block}.wrap{margin:0}.techspec{padding:12px 0}h1,h2,h3{font-size:18pt}.spec>div{font-size:10pt;padding:4px}img{max-height:115mm;object-fit:contain}.drawing{break-inside:avoid}select{border:none}}

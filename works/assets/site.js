@@ -390,7 +390,7 @@ if(form?.classList.contains('stages')){
   motion:['.motion-hero','.motion-hero','ZUBR TRAIL|ДВИЖЕНИЕ В КАЖДОЙ ДЕТАЛИ|СОЗДАНО ДЛЯ РАБОТЫ|ИНЖЕНЕРИЯ ПЕРЕВОЗОК']
  };
  const interactive=!!$('#site');
- let header=$('header'),hero=null,observer,watch,heroFrame=0;
+ let header=$('header'),hero=null,observer,watch,lists,heroFrame=0;
  const variant=()=>document.body.dataset.version;
  const delayFor=()=>parseFloat(getComputedStyle(document.body).getPropertyValue('--cover-ms'))||660;
  const key='zubr-power-transition-path';
@@ -439,6 +439,8 @@ if(form?.classList.contains('stages')){
   if(dest.pathname===location.pathname&&dest.search===location.search&&dest.hash)return;
   event.preventDefault();
   if(root.classList.contains('power-leaving'))return;
+  // A modal in the top layer would obscure the page transition.
+  link.closest('dialog[open]')?.close();
   restore();
   root.classList.add('power-leaving');
   leaving=setTimeout(()=>{
@@ -486,7 +488,7 @@ if(form?.classList.contains('stages')){
   if(variant()==='motion'){
    const cue=document.createElement('a');
    cue.className='power-scroll-cue';
-   cue.href='#models';
+   cue.href=hero.dataset.scrollTarget||'#models';
    cue.innerHTML='<span>Листайте вниз</span><span class="power-scroll-icon" aria-hidden="true"></span>';
    hero.append(cue);
   }
@@ -535,21 +537,35 @@ if(form?.classList.contains('stages')){
   '.form-layout form','.form-layout aside','.callout','.cargos>*','.owners a',
   '.assort-list>article','.stock-list>article','.sheets>article','.directory>details',
   '.history section','.assort-head','.desk-heading','.machine-data','.dossier .identity',
-  '.plantwide','.help','.section-top','.fast-track form','.buy','.pane .notebox'
+  '.plantwide','.help','.section-top','.fast-track form','.buy','.pane .notebox',
+  '[data-motion-reveal]','[data-motion-list]>*'
  ];
  function observe(){
   if(!('IntersectionObserver' in window))return;
   observer=new IntersectionObserver(entries=>{
    for(const entry of entries)entry.target.classList.toggle('power-in',entry.isIntersecting);
   },{rootMargin:'0px 0px -24px 0px'});
-  for(const el of document.querySelectorAll(blocks.join(','))){
-   if(hero?.contains(el)||el.closest('.power-reveal'))continue;
+  function reveal(el){
+   if(hero?.contains(el)||el.closest('.power-reveal'))return;
    const parent=el.parentElement;
    const index=[...parent.children].indexOf(el);
-   const stride=parent.matches('.grid,.motion-cards,.motion-tech')?3:5;
+   const stride=parent.matches('.grid,.motion-cards,.motion-tech,.unified .cards,[data-motion-list]')?3:5;
    el.style.setProperty('--enter-delay',index%stride*65+'ms');
    el.classList.add('power-reveal');
    observer.observe(el);
+  }
+  document.querySelectorAll(blocks.join(',')).forEach(reveal);
+  // Filters, picker tabs and model selectors replace just their own children.
+  // Keep the other sections and the currently playing hero intact.
+  const liveLists=document.querySelectorAll('[data-motion-list]');
+  if(liveLists.length){
+   lists=new MutationObserver(records=>{
+    for(const record of records){
+     for(const el of record.removedNodes)if(el.nodeType===1)observer.unobserve(el);
+     for(const el of record.addedNodes)if(el.nodeType===1&&el.isConnected)reveal(el);
+    }
+   });
+   for(const list of liveLists)lists.observe(list,{childList:true});
   }
   if(!hero)return;
   let seen=false,visible=false;
@@ -566,6 +582,7 @@ if(form?.classList.contains('stages')){
  }
 
  function mount(){
+  lists?.disconnect();
   observer?.disconnect();
   watch?.disconnect();
   header=$('header');
@@ -579,6 +596,7 @@ if(form?.classList.contains('stages')){
  }
  reduced.addEventListener('change',()=>{
   if(quiet()&&!root.classList.contains('power-leaving'))restore();
+  hero?.classList.remove('power-play');
   $('.power-ticker')?.remove();
   $('.power-scroll-cue')?.remove();
   document.querySelectorAll('.power-reveal').forEach(el=>el.classList.remove('power-reveal','power-in'));
