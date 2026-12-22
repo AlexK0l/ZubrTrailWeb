@@ -72,6 +72,7 @@ try{
  assert.match((await page.locator('#payment').innerText()).replace(/\s/g,''),/2000BYN/);
  await click('[data-search]');await page.fill('#siteQuery','545');assert.ok(await page.locator('#hits a').count()>1);
  await page.keyboard.press('Escape');
+ await page.locator('#modal').waitFor({state:'hidden'});
  await click('[data-menu]');await click('.drop summary');await click('.drop a');
  await page.waitForURL(/catalog.html/);
  assert.deepEqual([...faults],[]);

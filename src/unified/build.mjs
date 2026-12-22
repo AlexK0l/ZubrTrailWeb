@@ -53,7 +53,7 @@ ${base===demo||['compare.html','privacy.html'].includes(file)?'<meta name="robot
  await copy('src/unified/style.css','style.css');
  await save('app.js',(await readFile(join(src,'app.js'),'utf8')).replace("'./shared.mjs'","'./shared.js'"));
  const dirs=['src/unified/media','src/photos','src/production/hd','assets/img','src/dimensions'];
- const assets=new Set(['hero.webp','road.webp','cargo.webp','welding.webp','assembly.webp','chassis.webp','cutting.webp','yard.webp','axle.webp',...d.models.flatMap(m=>[...m.photos,m.drawing]),...d.slides.map(s=>s.image),...d.shipments.map(s=>s.image),...[...d.promotions,...d.articles].map(a=>a.image).filter(i=>!d.families.some(f=>f.id===i))].filter(Boolean));
+ const assets=new Set(['hero.webp','road.webp','cargo.webp','welding.webp','assembly.webp','chassis.webp','cutting.webp','yard.webp','axle.webp',...d.models.flatMap(m=>[...m.photos,m.drawing]),...d.slides.map(s=>s.image),...d.families.map(f=>f.video).filter(v=>v&&/^[\w.-]+\.(mp4|webm)$/i.test(v)),...d.shipments.map(s=>s.image),...[...d.promotions,...d.articles].map(a=>a.image).filter(i=>!d.families.some(f=>f.id===i))].filter(Boolean));
  for(const name of assets){
   if(!/^[\w.-]+\.(?:webp|jpe?g|png|avif|mp4|webm)$/i.test(name))throw Error('Некорректное имя файла '+name);
   const dir=dirs.find(p=>existsSync(join(root,p,name)));

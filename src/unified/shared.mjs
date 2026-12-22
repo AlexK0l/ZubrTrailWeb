@@ -62,7 +62,7 @@ export function card(d,f,ms,mode='series'){
  <div class="photo"><a href="${href}">${media(m.photos[0],'Серия ZubrTrail '+m.id)}</a>${compare(m)}
  <button class="quick" data-quick="${m.key}">Быстрый просмотр ${icon('plus')}</button></div>
  <div class="copy"><div class="caps">${single?e(m.name):qty(ms.length)}</div><h3><a href="${href}">ZubrTrail ${m.id}</a></h3><p>${e(f.name)}</p>${stats(ms)}
- ${single?`<div class="availability">${e(d.groups.available[m.available])}${m.price?' · '+e(m.price):''}</div>`:`<small>${ms.length>1?'Диапазоны по серии. ':''}К сравнению и КП · ${e(m.name)}</small>`}
+ ${single?`<div class="availability">${e(d.groups.available[m.available])}${m.price?' · '+e(m.price):''}</div>`:`<small>${ms.length>1?'Диапазоны по серии. ':''}Выбрано · ${e(m.name)}</small>`}
  <div class="actions">${link(href,'Подробнее','dark')}${quote(m.key,'Запросить КП','border')}</div></div></article>`
 }
 export function results(d,ms,series=false){
@@ -92,7 +92,7 @@ export function model(d,m,quick=false){
  <div class="actions"><a download href="specs/${m.key}.html" class="btn border" data-doc="${m.key}">Спецификация ${icon('save')}</a><button class="btn border" data-print>Печать / PDF</button></div>
  <h3>Комплектация и опции</h3><p>${e(f.options)}. Состав и совместимость оборудования согласуются с инженером.</p>
  <h3>Условия покупки</h3><p>${e(m.terms||'Прямая покупка на заводе или подбор финансирования. Стоимость и срок поставки зависят от исполнения.')}</p>
- ${f.video?link(f.video,'Видео завода','dark','play'):link(d.company.rutube,'Видеоканал завода','border','play')} <a class="textlink" href="${e(m.source||'factory.html')}">Источник данных ↗</a></div></section>`}`
+ ${f.video?(/^[\w.-]+\.(mp4|webm)$/i.test(f.video)?`<video controls preload="none" width="100%" src="media/${e(f.video)}"></video>`:link(f.video,'Видео завода','dark','play')):link(d.company.rutube,'Видеоканал завода','border','play')} <a class="textlink" href="${e(m.source||'factory.html')}">Источник данных ↗</a></div></section>`}`
 }
 export function comparison(d,rows,diff){
  const items=rows.map(k=>get(d,k)).filter(Boolean);

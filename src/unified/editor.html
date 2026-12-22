@@ -1,0 +1,111 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Редактор ZubrTrail</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f4f6;color:#111;font:16px/1.45 Arial,sans-serif}
+header{background:#121314;color:white;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:16px 5%;position:sticky;top:0}header strong{margin-right:auto;font-size:21px}button,select,input,textarea{font:inherit;border:1px solid #bbb;padding:11px 14px;border-radius:4px;max-width:100%}button{background:white;cursor:pointer}header button{background:#c80f2e;color:white;border:none}a{color:#ffab00}
+main{width:min(980px,94%);margin:28px auto}nav{display:flex;gap:10px;flex-wrap:wrap;margin:15px 0}
+#form{background:white;padding:25px;border:1px solid #ddd}label{display:block;font-weight:bold;margin:0 0 15px}
+input:not([type=checkbox]),textarea,select{display:block;font-weight:400;width:100%;margin-top:5px}
+fieldset{border:1px solid #ddd;margin:12px 0;padding:16px}fieldset label{display:inline-flex;font-weight:400;gap:4px;margin:6px 12px 6px 0}fieldset input{accent-color:#c80f2e}#msg{color:#ffcc62;max-width:52%;font-size:14px}small{font-weight:400}h2{font-size:20px}p{color:#545960}input[type=checkbox]{height:18px;width:18px}
+</style>
+<header><strong>ZubrTrail / Контент</strong><span id="msg" role="status"></span><a id="open" href="/preview/index.html" target="_blank" hidden>Предпросмотр ↗</a><button id="save">Сохранить локально</button></header>
+<main><p>Изменения попадут на сайт после проверки и публикации в GitHub. Предыдущая версия сохраняется при каждом локальном сохранении.</p>
+<nav><select id="section" aria-label="Раздел"></select><select id="record" aria-label="Запись"></select><button id="add">Добавить</button><button id="remove">Убрать запись</button></nav>
+<section id="form"></section></main>
+<script type="module">
+const $=s=>document.querySelector(s),S=$('#section'),R=$('#record'),box=$('#form'),msg=$('#msg');
+const data=await (await fetch('/data')).json(),c=data.config;
+const titles={families:'Семейства',editions:'Исполнения и характеристики',stock:'Наличие, условия и цены',lease:'Лизинг',articles:'Новости и материалы',promotions:'Акции',shipments:'Отгрузки',company:'Контакты',slides:'Главные баннеры',seo:'Поисковая оптимизация'};
+const words={id:'Номер серии',name:'Название',key:'Код исполнения',description:'Описание',video:'Видео · ссылка или файл',options:'Опции',cover:'Основное исполнение',photos:'Фотографии через запятую',visible:'Показывать на сайте',specs:'Характеристики',material:'Материал',source:'Ссылка на источник',page:'Страница каталога',drawing:'Чертёж',note:'Примечание',status:'Наличие',price:'Цена с валютой',terms:'Условия',advance:'Аванс, %',rate:'Ставка, % годовых',months:'Срок в месяцах',currency:'Код валюты',slug:'Адрес страницы латиницей',title:'Заголовок',label:'Подпись',image:'Фотография или номер серии',text:'Текст',link:'Ссылка',button:'Кнопка',model:'Серия',date:'Дата',url:'Ссылка на материал',phone:'Телефон',email:'Почта',service:'Сервис',parts:'Запчасти',address:'Адрес',hours:'Время работы',unp:'УНП',tag:'Надпись',cargo:'Грузы',type:'Тип',industry:'Отрасли',unload:'Разгрузка',task:'Назначение',customName:'Название исполнения вручную'};
+const templates={stock:{key:'',price:'',status:'check',terms:''},articles:{slug:'',label:'Новости',title:'',text:'',image:'',link:'catalog.html',button:'В каталог'},shipments:{model:'500',title:'',text:'',date:'',url:'',image:''},families:{id:'',name:'',description:'',video:'',options:'',cover:'',photos:[],visible:true},slides:{image:'',tag:'',title:'',text:'',label:'',link:'catalog.html'}};
+templates.promotions={...templates.articles,label:'Акции'};
+let list=[],dirty=false;
+for(const [k,v] of Object.entries(titles))S.add(new Option(v,k));
+function set(){dirty=true;msg.textContent='Есть несохранённые изменения'}
+function load(n=0){
+ const k=S.value;R.replaceChildren();
+ if(k==='editions'){
+  const byKey=new Map(data.edition.map(m=>[m.key,{...m,visible:true}]));
+  c.editions.forEach(m=>byKey.set(m.key,{...byKey.get(m.key),...m}));
+  list=[...byKey.values()];
+ }else if(k==='seo')list=data.list;
+ else list=Array.isArray(c[k])?c[k]:[c[k]];
+ list.forEach((v,i)=>R.add(new Option(typeof v==='string'?v:[v.id||'',v.key||v.title||v.name||words[k]||'Новая запись',v.specs?.['Индекс исполнения']].filter(Boolean).join(' · '),i)));
+ R.hidden=list.length<2;R.value=n;$('#add').hidden=!templates[k]&&k!=='editions';$('#remove').hidden=!templates[k]||!list.length;
+ render();
+}
+function render(){
+ const k=S.value,i=+R.value;let row=list[i];
+ box.replaceChildren();
+ if(!row){box.textContent='Записей пока нет. Нажмите «Добавить».';return}
+ if(k==='seo')row=c.seo[row]||{title:'',description:''};
+ const changed=()=>{
+  if(k==='seo')c.seo[list[i]]=row;
+  if(k==='editions'){
+   const n=c.editions.findIndex(v=>v.key===row.key);
+   if(n<0)c.editions.push(row);else c.editions[n]=row
+  }
+  set()
+ };
+ function field(obj,key){
+  const v=obj[key],multi=Array.isArray(v)&&data.groups[key];
+  const label=document.createElement(multi?'fieldset':'label');label.textContent=words[key]||key;
+  box.append(label);
+  if(multi){
+   for(const [code,caption] of Object.entries(data.groups[key])){
+    const l=document.createElement('label'),b=document.createElement('input');b.type='checkbox';b.checked=v.includes(code);
+    b.onchange=()=>{obj[key]=b.checked?[...obj[key],code]:obj[key].filter(x=>x!==code);changed()};
+    l.append(b,caption);label.append(l)
+   }return
+  }
+  const ops=key==='status'?data.groups.available:key==='material'?data.groups.material:null;
+  const input=document.createElement(ops?'select':['description','text','note','terms','options'].includes(key)?'textarea':'input');
+  if(ops)Object.entries(ops).forEach(([id,t])=>input.add(new Option(t,id)));
+  if(typeof v==='boolean'){input.type='checkbox';input.checked=v}
+  else{input.value=Array.isArray(v)?v.join(', '):v??'';if(typeof v==='number')input.type='number'}
+  if(input.tagName==='TEXTAREA')input.rows=5;
+  if(k==='editions'&&key==='key')input.readOnly=true;
+  label.append(input);
+  input.oninput=()=>{obj[key]=typeof v==='boolean'?input.checked:typeof v==='number'?Number(input.value):Array.isArray(v)?input.value.split(',').map(p=>p.trim()).filter(Boolean):input.value;changed()};
+  if(['image','drawing','photos','video'].includes(key)){
+   const file=document.createElement('input');file.type='file';file.accept=key==='video'?'.mp4,.webm':'.jpg,.jpeg,.webp,.png,.avif';
+   file.onchange=async()=>{
+    const blob=file.files[0];if(!blob)return;
+    const r=await fetch('/media?file='+encodeURIComponent(blob.name),{method:'POST',headers:{'X-ZT-Editor':'1'},body:blob});
+    const result=await r.json();if(!r.ok){msg.textContent=result;return}
+    input.value=key==='photos'?[result.name,input.value].filter(Boolean).join(', '):result.name;input.oninput()
+   };
+   label.append(file)
+  }
+ }
+ if(k==='shipments'&&!('image'in row))row.image='';
+ for(const key of Object.keys(row)){
+  if(key!=='specs')field(row,key);
+  else{
+   const h=document.createElement('h2');h.textContent='Технические характеристики';box.append(h);
+   for(const attr of Object.keys(row.specs))field(row.specs,attr);
+   const more=document.createElement('button');more.textContent='Добавить параметр';more.onclick=()=>{const name=prompt('Название параметра и единица измерения');if(name&&!Object.hasOwn(row.specs,name)){row.specs[name]='';changed();render()}};box.append(more)
+  }
+ }
+}
+S.onchange=()=>load();R.onchange=render;
+$('#add').onclick=()=>{
+ const k=S.value;
+ if(k==='editions'){
+  const key=prompt('Код нового исполнения латиницей. За основу возьмём выбранное исполнение.');if(!key||!/^[a-z0-9-]+$/.test(key)||list.some(m=>m.key===key))return;
+  c.editions.push({...structuredClone(list[+R.value]),key,page:null,source:'',drawing:'',note:'',customName:''});load(list.length);
+ }else{c[k].push(structuredClone(templates[k]));load(c[k].length-1)}
+ set()
+};
+$('#remove').onclick=()=>{if(confirm('Убрать выбранную запись из локального проекта?')){c[S.value].splice(+R.value,1);set();load()}};
+$('#save').onclick=async()=>{
+ msg.textContent='Сборка…';
+ try{
+  const response=await fetch('/save',{method:'POST',headers:{'X-ZT-Editor':'1','Content-Type':'application/json'},body:JSON.stringify({config:c,revision:data.revision})});
+  const result=await response.json();if(!response.ok)throw Error(result);
+  data.revision=result.revision;dirty=false;msg.textContent='Сохранено';$('#open').hidden=false
+ }catch(err){msg.textContent=err.message}
+};
+window.addEventListener('beforeunload',event=>{if(dirty){event.preventDefault();event.returnValue=true}});
+load()
+</script></html>

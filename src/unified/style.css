@@ -108,7 +108,7 @@ header{position:sticky;top:0;background:white;z-index:30;box-shadow:0 1px 0 #161
 .choice{min-height:clamp(208px,17.1vw,300px);border-radius:6px;position:relative;overflow:hidden;isolation:isolate;color:white;display:flex;align-items:flex-end;padding:clamp(18px,2vw,37px);background:#262321;animation:arrive .44s both}
 .choice:nth-child(2){animation-delay:.05s}.choice:nth-child(3){animation-delay:.1s}
 .choice:before,.choice>img,.crop{content:'';position:absolute;inset:0;height:100%;width:100%;z-index:-2;transition:transform .65s}
-.crop img{object-fit:cover;width:300%;height:200%;max-width:none;transform:translate(calc(-33.333% * var(--x)),calc(-50% * var(--y)))}
+.crop img{position:absolute;top:50%;width:300%;height:auto;max-width:none;transform:translate(calc(-33.333% * var(--x)),calc(-25% - 50% * var(--y)))}
 .choice:before{background:linear-gradient(0deg,#100c0aec,transparent 78%),#180f0420;z-index:-1}
 .choice:hover>img,.choice:hover .crop,.photo a:hover img,.story:hover img{transform:scale(1.04)}
 .choice strong{font:700 clamp(25px,2.15vw,38px)/1.14 Oswald;text-transform:uppercase;max-width:81%}
@@ -348,7 +348,7 @@ dialog::backdrop{background:#0b0d11b5}
  #choices,.cards,.layout .cards,.foot{grid-template-columns:1fr}
  .choice{min-height:142px;padding:18px}.choice strong{font-size:24px}.choice-count{top:14px;left:18px}.choice i{bottom:16px;top:auto;right:15px}
  #choices{margin-top:18px}
- .crop img{object-fit:fill}
+ .crop img{width:300%;height:auto}
  .bridge{gap:8px}.bridge .btn{padding:9px}.bridge .btn svg{display:none}.bridge .searchbox{padding-inline:9px;gap:6px}
  .bridge input[type=search]{font-size:14px}
  .tech-tabs{gap:6px;margin:22px 0}
@@ -381,4 +381,3 @@ dialog::backdrop{background:#0b0d11b5}
 @media(max-width:360px){.hero-copy .btn svg{display:none}.choice strong{font-size:21px}.hero-copy .btn{padding-inline:6px}.top .brand{width:100px}.tools>.icon{width:32px}.switch button{font-size:10.5px}}
 @media(prefers-reduced-motion:reduce){*,*:after,*:before{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media print{header,.crumbs,footer,.closing,.tray,.actions,.thumbs,.icon,.album,.textlink,.techspec .btn,.version,.inside>section,.factsbox>p:not(.warning){display:none!important}.techspec,.product{display:block}.wrap{margin:0}.techspec{padding:12px 0}h1,h2,h3{font-size:18pt}.spec>div{font-size:10pt;padding:4px}img{max-height:115mm;object-fit:contain}.drawing{break-inside:avoid}select{border:none}}
-

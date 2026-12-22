@@ -194,7 +194,7 @@ document.addEventListener('submit',ev=>{
  if(ev.target.id==='lease'){ev.preventDefault();calculate();track('lease_calculate');$('#payment').scrollIntoView({block:'center'})}
 });
 document.addEventListener('keydown',ev=>{
- if(ev.key==='Escape'){menu(false);$('.drop').open=false;if(catalog)filters(false)}
+ if(ev.key==='Escape'){if(dialog.open){ev.preventDefault();dialog.close();return}menu(false);$('.drop').open=false;if(catalog)filters(false)}
  if(dialog.open&&dialog.className==='viewer'&&ev.key.startsWith('Arrow'))photo(dialog.dataset.zoom,frame+(ev.key==='ArrowLeft'?-1:1))
 });
 if('IntersectionObserver' in window){

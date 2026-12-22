@@ -40,6 +40,11 @@ export function prepare(c){
  const families=c.families.filter(f=>f.visible!==false),base=source(),byKey=new Map(base.map(m=>[m.key,m]));
  for(const item of c.editions)byKey.set(item.key,{...byKey.get(item.key),...item});
  const models=[];
+ if(new Set(families.map(f=>f.id)).size!==families.length)throw Error('Повторяется номер модели');
+ for(const f of families)if(!/^[A-Za-z0-9.-]+$/.test(f.id)||!f.name)throw Error('Проверьте номер и название серии');
+ for(const a of [...c.articles,...c.promotions])if(!/^[a-z0-9-]+$/.test(a.slug)||!a.title)throw Error('Укажите заголовок и адрес материала');
+ if(!c.slides.length)throw Error('Добавьте главный баннер');
+ for(const url of [...c.slides.map(s=>s.link),...c.families.map(f=>f.video),...c.editions.map(m=>m.source),...c.shipments.map(s=>s.url),...[...c.promotions,...c.articles].map(a=>a.link)])if(url&&!/^(https:\/\/[^\s]+|[\w-]+\.(?:html|mp4|webm)(?:[?#][^\s]*)?|#[\w-]+)$/i.test(url))throw Error('Проверьте ссылку '+url);
  for(const raw of byKey.values()){
   const m={...raw};const f=families.find(f=>f.id===m.id);if(!f||m.visible===false)continue;
   const s=m.specs;
@@ -54,6 +59,7 @@ export function prepare(c){
   m.name=m.customName||[m.vol.length>1?'Зерновоз':m.vol[0]+' м³',s['Форма кузова'],m.ax==='3+1'?m.ax:m.ax+' оси',m.make,m.index&&'инд. '+m.index].filter(Boolean).join(' · ');
   if(models.some(n=>n.id===m.id&&n.name===m.name))m.name+=' · стр. '+m.page;
   m.photos=unique([...f.photos,...m.photos]);
+  if(!m.photos.length)throw Error('Добавьте фотографию для '+m.id);
   models.push(m);
  }
  for(const f of families){
