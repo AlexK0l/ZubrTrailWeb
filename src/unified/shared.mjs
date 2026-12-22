@@ -6,7 +6,7 @@ export const quote=(model='',action='Запросить КП',style='red')=>`<bu
 const strokes={arrow:'M3 12h17m-7-7 7 7-7 7',back:'M21 12H4m7 7-7-7 7-7',up:'M5 19 19 5M6 5h13v13',chevron:'m6 9 6 6 6-6',compare:'M5 20V9m7 11V3m7 17v-8',search:'M20 20l-5-5m2-6a7 7 0 1 1-14 0 7 7 0 1 1 14 0',close:'M5 5l14 14m0-14L5 19',menu:'M3 6h18M3 12h18M3 18h18',grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',plus:'M12 5v14M5 12h14',play:'M6 4v16l13-8z',save:'M12 2v13m-5-5 5 5 5-5M4 16v5h16v-5',check:'m3 12 6 6L21 5',phone:'M4 3h5l1 5-3 2q2 5 7 7l2-3 5 1v5q0 2-4 1Q4 18 3 6q0-3 1-3',tune:'M3 7h3m6 0h9M3 17h9m6 0h3M12 7a3 3 0 1 1-6 0 3 3 0 1 1 6 0m6 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0'};
 export function icon(name){return `<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="${strokes[name]}"/></svg>`}
 export const link=(url,txt,cls='red',i='arrow')=>`<a href="${e(url)}" class="btn ${cls}">${e(txt)}${icon(i)}</a>`;
-export const media=(name,alt,lazy=true)=>`<img src="media/${e(name)}" alt="${e(alt)}" ${lazy?'loading="lazy" decoding="async"':'fetchpriority="high"'}>`;
+export const media=(name,alt,lazy=true,cls='')=>`<img${cls?` class="${e(cls)}"`:''} src="media/${e(name)}" alt="${e(alt)}" ${lazy?'loading="lazy" decoding="async"':'fetchpriority="high"'}>`;
 export const family=(d,id)=>d.families.find(f=>f.id===id);
 export const page=m=>'model-'+m.id+'.html?edition='+m.key;
 export const get=(d,key)=>d.models.find(m=>m.key===key);
@@ -59,7 +59,7 @@ function stats(ms){
 export function card(d,f,ms,mode='series'){
  const single=mode==='edition',m=ms.find(m=>m.key===f.main.key)||ms[0],href=mode==='series'?'model-'+m.id+'.html':page(m);
  return `<article class="card">
- <div class="photo"><a href="${href}">${media(m.photos[0],'Серия ZubrTrail '+m.id)}</a>${compare(m)}
+ <div class="photo motion-image"><a href="${href}">${media(m.photos[0],'Серия ZubrTrail '+m.id)}</a>${compare(m)}
  <button class="quick" data-quick="${m.key}">Быстрый просмотр ${icon('plus')}</button></div>
  <div class="copy"><div class="caps">${single?e(m.name):qty(ms.length)}</div><h3><a href="${href}">ZubrTrail ${m.id}</a></h3><p>${e(f.name)}</p>${stats(ms)}
  ${single?`<div class="availability">${e(d.groups.available[m.available])}${m.price?' · '+e(m.price):''}</div>`:`<small>${ms.length>1?'Диапазоны по серии. ':''}Выбрано · ${e(m.name)}</small>`}

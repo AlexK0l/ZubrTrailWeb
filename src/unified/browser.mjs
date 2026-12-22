@@ -75,6 +75,64 @@ try{
  await page.locator('#modal').waitFor({state:'hidden'});
  await click('[data-menu]');await click('.drop summary');await click('.drop a');
  await page.waitForURL(/catalog.html/);
+ // Check the actual animation timeline as well as the reduced-motion layout above.
+ await page.emulateMedia({reducedMotion:'no-preference'});
+ const uncovered=()=>page.waitForSelector('.power-page-wipe',{state:'hidden'});
+ const jump=selector=>page.evaluate(sel=>document.querySelector(sel).scrollIntoView({behavior:'instant'}),selector);
+ for(const width of [1440,390]){
+  await page.setViewportSize({width,height:900});
+  await go('index.html');
+  await page.waitForSelector('html.power-motion .power-ticker');
+  assert.equal(await page.locator('html').getAttribute('data-power-entry'),'direct');
+  const animations=await page.evaluate(()=>document.getAnimations().map(a=>a.animationName));
+  for(const name of ['power-line-rise','power-hero-breathe','power-marquee','power-eyebrow']){
+   assert.ok(animations.includes(name),width+' missing '+name);
+  }
+  assert.equal(animations.includes('power-scroll-drop'),width>900);
+  await uncovered();
+  await check('motion '+width);
+  if(width>900){
+   await page.mouse.move(1100,300);
+   await page.waitForFunction(()=>parseFloat(document.querySelector('.motion-hero').style.getPropertyValue('--hero-x'))>0);
+   assert.equal(await page.locator('.power-scroll-cue').getAttribute('href'),'#pick');
+   assert.ok(await page.evaluate(()=>document.querySelector('.power-scroll-cue').getBoundingClientRect().bottom<=document.querySelector('.hero-nav').getBoundingClientRect().top));
+  }
+  await click('[data-slide="1"]');
+  await page.waitForFunction(()=>document.querySelector('.slide:not([hidden]) .power-headline-inner').getAnimations().some(a=>a.animationName==='power-line-rise'&&a.playState==='running'));
+  await click('.ticker-pause');
+  for(const sel of ['.power-ticker-track','.slide:not([hidden]) .motion-bg']){
+   assert.equal(await page.locator(sel).evaluate(el=>getComputedStyle(el).animationPlayState),'paused');
+  }
+  await click('.ticker-pause');
+  await jump('#pick');
+  await page.waitForSelector('.choice.power-in');
+  await page.waitForSelector('.motion-head.power-scrolled');
+  await page.waitForFunction(()=>document.querySelector('.motion-progress').style.transform.startsWith('scaleX(0.'));
+  await click('[data-mode=industry]');
+  await page.waitForSelector('[data-pick^="industry:"].power-in');
+  await jump('.closing');
+  await page.waitForFunction(()=>!document.querySelector('.choice.power-in'));
+  await jump('#pick');
+  await page.waitForSelector('.choice.power-in');
+  assert.equal(await page.locator('.power-ticker').count(),1);
+ }
+ await click('[data-mode=cargo]');
+ await click('[data-pick="cargo:grain"]');
+ await page.waitForSelector('html.power-leaving .power-page-wipe');
+ await page.waitForURL(/cargo-grain\.html/);
+ assert.equal(await page.locator('html').getAttribute('data-power-entry'),'navigation');
+ await uncovered();
+ await click('[data-reset]');
+ await page.fill('#query','2216');
+ await page.waitForSelector('#results .card.power-in');
+ assert.equal(await page.locator('#results .card.power-reveal').count(),2);
+ await go('index.html');
+ await page.waitForSelector('.power-ticker');
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await page.waitForFunction(()=>!document.querySelector('.power-ticker,.power-reveal,.power-entering'));
+ assert.equal(await page.locator('.motion-progress').isVisible(),false);
+ assert.equal(await page.locator('.power-headline-inner').first().evaluate(el=>getComputedStyle(el).animationName),'none');
+ console.log('Verified unified Motion Edition, slides, pause, scroll, live filters, navigation and reduced motion');
  assert.deepEqual([...faults],[]);
  console.log('Verified unified catalog, search, 4-column comparison, lease, forms and mobile navigation');
 }finally{await browser.close();web.close()}

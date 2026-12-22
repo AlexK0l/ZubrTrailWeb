@@ -1,0 +1,37 @@
+/* Motion Edition uses a light header here, plus the unified site's amber accent. */
+.unified{--orange:var(--amber);--power-motion-red:var(--red);--base:white}
+.motion-progress{position:fixed;inset:0 auto auto 0;width:100%;height:3px;transform:scaleX(0);transform-origin:left;z-index:40}
+.motion-head #nav a{padding:11px 0}
+.motion-head #nav .drop>div>div a{padding:9px}
+@media(min-width:1241px){.motion-head #nav>a{padding:16px 0}}
+.motion-head .drop summary{position:relative}
+.motion-head .drop summary:before{content:"";position:absolute;inset:auto 0 0;height:2px;background:var(--red);transform:scaleX(0);transform-origin:left;transition:transform .3s var(--power-motion-curve)}
+.motion-head .drop[open] summary:before,.motion-head .drop summary:is(:hover,:focus-visible):before{transform:scaleX(1)}
+
+/* Keep the scroll hint above the slide controls. All slides use the same timeline. */
+.power-scroll-cue{bottom:calc(clamp(32px,3.2vw,63px) + 70px)}
+.motion-hero .power-headline-line{padding-block:.12em .14em;margin-block:-.12em -.14em}
+.motion-hero .slide>img{pointer-events:none}
+.hero-nav button:hover,.tech-tabs button:hover,.switch button:hover{transform:translateY(-2px)}
+.hero-nav button,.tech-tabs button,.switch button{transition:transform .3s var(--power-motion-curve),color .25s,background .25s,border-color .25s}
+.motion .btn svg,.choice i,.story h3 svg,.tech-item .num{transition:transform .32s var(--power-motion-curve)}
+.motion .btn:hover svg{transform:translate(3px,-3px)}
+.choice:hover i,.story:hover h3 svg{transform:rotate(42deg)}
+.tech-item .num{display:inline-block}
+.tech-item:hover .num{transform:translateY(-3px) scale(1.07)}
+.motion .card:hover .motion-image:after{transform:translateX(145%)}
+.motion .card :is(.quick,.compare){z-index:2}
+.story>img,.plant>img,.tech-item>img{transition:transform .8s var(--power-motion-curve),filter .5s}
+.story:hover>img,.plant:hover>img,.tech-item:hover>img{transform:scale(1.075);filter:saturate(1.09) contrast(1.05)}
+.story:hover>img,.tech-item:hover>img{transform:scale(1.035)}
+.choice:after,.ways details:before{content:"";position:absolute;inset:0 0 auto;height:3px;background:var(--red);transform:scaleX(0);transform-origin:left;transition:transform .5s;pointer-events:none}
+.ways details{position:relative}
+.choice:hover:after,.ways details:hover:before{transform:scaleX(1)}
+@media(max-width:780px){
+ .motion-section-title:hover .kicker{letter-spacing:.11em}
+}
+@media(prefers-reduced-motion:reduce){
+ .unified :is(.btn,.icon,.brand img,.card,.story img,.tech-item img,.plant img,.closing img,.choice i,.choice>img,.choice .crop,.hero-nav button,.tech-tabs button,.switch button,.btn svg,.story h3 svg,.tech-item .num):hover,
+ .unified :is(.card,.story,.tech-item,.plant,.closing,.brand,.btn):hover :is(img,svg,.num),
+ .unified .choice:hover>:is(img,.crop,i){transform:none}
+}

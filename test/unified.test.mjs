@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {existsSync,readFileSync,readdirSync} from 'node:fs';
 import {prepare,config} from '../src/unified/data.mjs';
 import {comparison,payment,matches,facets,model,origin} from '../src/unified/shared.mjs';
+import {motionHead,motionLayers,powerCSS,powerJS} from '../src/motion/shared.mjs';
 const d=prepare(config),root='dist/motion/site/';
 test('Unified project · compatible selectors and valid products',()=>{
  assert.ok(d.models.length>0);
@@ -33,3 +34,15 @@ test('Unified project · static pages, internal paths and structured data',()=>{
   }
  }
 })
+
+test('Unified project · every page ships the same Motion Edition engine as variant 12',()=>{
+ assert.equal(readFileSync(root+'power-motion.js','utf8'),powerJS);
+ assert.ok(readFileSync(root+'motion.css','utf8').startsWith(powerCSS));
+ for(const path of readdirSync(root).filter(name=>name.endsWith('.html'))){
+  const html=readFileSync(root+path,'utf8');
+  for(const part of [motionHead,motionLayers,'data-version="motion"','href="motion.css"','src="power-motion.js"']){
+   assert.ok(html.includes(part),path+' is missing '+part.slice(0,40));
+  }
+  assert.equal(html.includes('motion-hero'),path==='index.html',path);
+ }
+});

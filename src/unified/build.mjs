@@ -3,6 +3,7 @@ import {existsSync} from 'node:fs';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {resolve,join} from 'node:path';
 import {brandAssets} from '../brand/assets.mjs';
+import {motionHead,motionLayers,powerCSS,powerJS} from '../motion/shared.mjs';
 import {config,prepare} from './data.mjs';
 import {pages,frame} from './pages.mjs';
 import {e,specRows,warning,origin} from './shared.mjs';
@@ -35,8 +36,9 @@ export async function build({out=join(root,'dist/motion/site'),base=process.env.
 <meta property="og:title" content="${e(caption)}"><meta property="og:image" content="${e(image)}"><meta property="og:description" content="${e(desc)}">
 ${base===demo||['compare.html','privacy.html'].includes(file)?'<meta name="robots" content="noindex,follow">':''}
 <link rel="icon" href="favicon.svg"><link rel="preload" href="fonts/Oswald_700Bold.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="style.css"><script type="application/ld+json">${json}</script><script type="module" src="app.js"></script>
-</head><body>${header}<main id="main">${landing?body:`<div class="wrap inside"><nav class="crumbs" aria-label="Хлебные крошки">${crumbs}</nav>${f?'':`<h1>${e(title)}</h1>`}${body}</div>`}</main>${footer}</body></html>`;
+${motionHead}<link rel="stylesheet" href="style.css?v=2"><link rel="stylesheet" href="motion.css">
+<script type="application/ld+json">${json}</script><script defer src="power-motion.js"></script><script type="module" src="app.js?v=2"></script>
+</head><body class="motion unified ${landing?'home':'inner'}" data-version="motion">${motionLayers}${header}<main id="main">${landing?body:`<div class="wrap inside"><nav class="crumbs" aria-label="Хлебные крошки">${crumbs}</nav>${f?'':`<h1>${e(title)}</h1>`}${body}</div>`}</main>${footer}</body></html>`;
   if((html.match(/<h1>/g)||[]).length!==1||/undefined|href="(?:javascript:|data:|\/\/)/i.test(html))throw Error('Проверьте страницу '+file);
   htmlPages.push([file,html]);
  }
@@ -51,6 +53,8 @@ ${base===demo||['compare.html','privacy.html'].includes(file)?'<meta name="robot
  for(const font of ['Inter_400Regular','Inter_700Bold','Oswald_700Bold'])await copy('assets/fonts/'+font+'.woff','fonts/'+font+'.woff');
  await copy('src/unified/shared.mjs','shared.js');
  await copy('src/unified/style.css','style.css');
+ await save('motion.css',powerCSS+'\n'+await readFile(join(src,'motion.css'),'utf8'));
+ await save('power-motion.js',powerJS);
  await save('app.js',(await readFile(join(src,'app.js'),'utf8')).replace("'./shared.mjs'","'./shared.js'"));
  const dirs=['src/unified/media','src/photos','src/production/hd','assets/img','src/dimensions'];
  const assets=new Set(['hero.webp','road.webp','cargo.webp','welding.webp','assembly.webp','chassis.webp','cutting.webp','yard.webp','axle.webp',...d.models.flatMap(m=>[...m.photos,m.drawing]),...d.slides.map(s=>s.image),...d.families.map(f=>f.video).filter(v=>v&&/^[\w.-]+\.(mp4|webm)$/i.test(v)),...d.shipments.map(s=>s.image),...[...d.promotions,...d.articles].map(a=>a.image).filter(i=>!d.families.some(f=>f.id===i))].filter(Boolean));
