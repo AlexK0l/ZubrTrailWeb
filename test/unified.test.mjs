@@ -1,4 +1,5 @@
 import {test} from 'node:test';
+import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 import {existsSync,readFileSync,readdirSync} from 'node:fs';
 import {prepare,config} from '../src/unified/data.mjs';
@@ -35,17 +36,25 @@ test('Unified project · static pages, internal paths and structured data',()=>{
  }
 })
 
-test('Unified homepage · the opening slide renders its title, paragraphs and primary image',()=>{
+test('Unified homepage · opening copy and consistent versions of the banner photos',()=>{
  const html=readFileSync(root+'index.html','utf8');
- const intro=html.split('<div class="slide"')[1].split('<div class="wrap slide-foot')[0];
+ const carousel=html.split('<div class="slides">')[1].split('<div class="wrap slide-foot')[0];
+ const intro=carousel.split('<div class="slide"')[1];
  const first=config.slides[0];
  const heading=intro.match(/<h1>(.*?)<\/h1>/)[1].replace(/<[^>]+>/g,'');
  assert.equal(heading,e(first.title.replaceAll('|',' ')));
  const paragraphs=[...intro.matchAll(/<p class="motion-lead">(.*?)<\/p>/g)].map(m=>m[1]);
  assert.equal(paragraphs.join('\n\n'),brandText(first.text));
- assert.ok(intro.includes('src="media/'+first.image+'"'));
  assert.ok(intro.includes('fetchpriority="high"'));
- assert.ok(html.match(/property="og:image" content="([^"]+)"/)[1].endsWith('/media/'+first.image));
+ const css=readFileSync(root+'motion.css','utf8');
+ for(const slide of config.slides){
+  const path='media/'+slide.image;
+  const hash=createHash('sha256').update(readFileSync(root+path)).digest('hex').slice(0,16);
+  const url=path+'?v='+hash;
+  assert.ok((slide===first?intro:carousel).includes('src="'+url+'"'),path);
+  if(css.includes('url("'+path))assert.ok(css.includes('url("'+url+'")'),path);
+  if(slide===first)assert.ok(html.match(/property="og:image" content="([^"]+)"/)[1].endsWith('/'+url));
+ }
 });
 
 test('Factory history · anniversary, chronological sections and complete photo archive',()=>{

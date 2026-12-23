@@ -15,6 +15,13 @@ export const demo='https://alexk0l.github.io/ZubrTrailWeb/motion/site/';
 const brandFont='Inter_900Black-ZUBR';
 const brandCSS=prefix=>`@font-face{font-family:ZubrBlack;src:url(${prefix}fonts/${brandFont}.woff) format("woff");font-weight:900;font-display:swap}
 .zt-name>b{font-family:ZubrBlack,Inter,Arial,sans-serif;font-weight:900}`;
+const dirs=['src/unified/media','src/photos','src/production/hd','assets/img','src/dimensions'];
+function assetPath(name){
+ if(!/^[\w.-]+\.(?:webp|jpe?g|png|avif|mp4|webm)$/i.test(name))throw Error('Некорректное имя файла '+name);
+ const dir=dirs.find(p=>existsSync(join(root,p,name)));
+ if(!dir)throw Error('Не найдено изображение '+name);
+ return dir+'/'+name;
+}
 export async function build({out=join(root,'dist/motion/site'),base=process.env.ZT_BASE||demo,settings=config}={}){
  const c=structuredClone(settings),d=prepare(c);
  const motionLayers=renderMotionLayers(wordmark);
@@ -24,7 +31,15 @@ export async function build({out=join(root,'dist/motion/site'),base=process.env.
  const catalog='export default '+JSON.stringify(client)+';';
  const [app,shared]=await Promise.all(['app.js','shared.mjs'].map(file=>readFile(join(src,file),'utf8')));
  const rev=createHash('sha256').update(catalog).update(app).update(shared).digest('hex').slice(0,16);
- const motionCSS=powerCSS+'\n'+brandCSS('')+'\n'+await readFile(join(src,'motion.css'),'utf8');
+ // Keep the photo, its blurred background and the social preview on the same revision.
+ const slideURLs=new Map();
+ for(const {image} of d.slides){
+  const bytes=await readFile(join(root,assetPath(image)));
+  const hash=createHash('sha256').update(bytes).digest('hex').slice(0,16);
+  slideURLs.set('media/'+image,'media/'+image+'?v='+hash);
+ }
+ const versionSlides=text=>text.replace(/media\/[\w.-]+(?=")/g,url=>slideURLs.get(url)||url);
+ const motionCSS=powerCSS+'\n'+brandCSS('')+'\n'+versionSlides(await readFile(join(src,'motion.css'),'utf8'));
  const motionRev=createHash('sha256').update(motionCSS).update(powerJS).digest('hex').slice(0,16);
  const [header,footer]=frame(d,motionRev);
  const address=file=>new URL(file==='index.html'?'./':file,base).href;
@@ -60,7 +75,7 @@ ${motionHead}<link rel="stylesheet" href="style.css?v=3"><link rel="stylesheet" 
    const target=catalogUrl(path,rev);
    return target===path?match:'href="'+target+(end==='?'?'&amp;':end);
   }).replace(/<form action="catalog\.html"[^>]*>/g,`$&<input type="hidden" name="v" value="${rev}">`);
-  htmlPages.push([file,linked]);
+  htmlPages.push([file,versionSlides(linked)]);
  }
  for(const [file,html] of htmlPages)for(const [,href] of html.matchAll(/href="([^"#?]+\.html)/g)){
   if(!href.includes('/')&&!files.has(href))throw Error(file+' → '+href);
@@ -77,14 +92,8 @@ ${motionHead}<link rel="stylesheet" href="style.css?v=3"><link rel="stylesheet" 
  await save('motion.css',motionCSS);
  await save('power-motion.js',powerJS);
  await save('app.js',app.replace("'./shared.mjs'",`'./shared.js?v=${rev}'`).replace("'./catalog.js'",`'./catalog.js?v=${rev}'`));
- const dirs=['src/unified/media','src/photos','src/production/hd','assets/img','src/dimensions'];
  const assets=new Set(['hero.webp','road.webp','cargo.webp',frameWelding,'assembly.webp','steel-frame.avif','cutting.webp','yard.webp','axle.webp',...archivePhotos.map(p=>p.file),...d.models.flatMap(m=>[...m.photos,m.drawing]),...d.slides.map(s=>s.image),...d.families.map(f=>f.video).filter(v=>v&&/^[\w.-]+\.(mp4|webm)$/i.test(v)),...d.shipments.map(s=>s.image),...[...d.promotions,...d.articles].map(a=>a.image).filter(i=>!d.families.some(f=>f.id===i))].filter(Boolean));
- for(const name of assets){
-  if(!/^[\w.-]+\.(?:webp|jpe?g|png|avif|mp4|webm)$/i.test(name))throw Error('Некорректное имя файла '+name);
-  const dir=dirs.find(p=>existsSync(join(root,p,name)));
-  if(!dir)throw Error('Не найдено изображение '+name);
-  await copy(dir+'/'+name,'media/'+name);
- }
+ for(const name of assets)await copy(assetPath(name),'media/'+name);
  for(const m of d.models){
   let drawing='';
   if(m.drawing){const bytes=await readFile(join(out,'media',m.drawing));drawing=`<img width="100%" alt="Чертёж" src="data:image/${m.drawing.split('.').at(-1)};base64,${bytes.toString('base64')}">`}
