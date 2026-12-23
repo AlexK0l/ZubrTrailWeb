@@ -70,10 +70,10 @@ ${motionHead}<link rel="stylesheet" href="style.css?v=4"><link rel="stylesheet" 
   await save('specs/'+m.key+'.html',`<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>ZubrTrail ${e(m.id)} · ${e(m.name)}</title><style>body{max-width:900px;margin:2em auto;padding:0 12px;font:15px/1.5 Arial}h1{border-left:6px solid #C80F2E;padding-left:12px}dl div{display:grid;grid-template-columns:45% 55%;border-top:1px solid #ddd;padding:5px}dd{margin:0;font-weight:bolder}img{break-inside:avoid}@media print{body{font-size:10pt}}</style><h1>ZubrTrail ${e(m.id)}</h1><h2>${e(m.name)}</h2><p>${origin(m)}</p>${warning(m)}<dl>${specRows(m)}</dl>${drawing}<p>${e(c.company.name)} · ${e(c.company.phone)} · ${e(c.company.email)}</p></html>`);
  }
  for(const [file,html] of htmlPages)await save(file,html);
- // Keep old series bookmarks usable without listing a discontinued specification.
+ // Keep old bookmarks on a stable, canonical grain listing without a redirect.
  if(!files.has('model-515.html')&&files.has('type-grain.html')){
   const grain=htmlPages.find(([file])=>file==='type-grain.html')[1];
-  await save('model-515.html',grain.replace('<head>','<head><meta http-equiv="refresh" content="0;url=type-grain.html">'));
+  await save('model-515.html',grain.replace('</h1>','</h1><p class="warning">Серии 515 нет в габаритном каталоге за ноябрь 2026 года. Ниже представлены зерновозы из этого каталога.</p>'));
  }
  const map=all.map(a=>[a.file,a.title]);
  const client={families:d.families,models:d.models,groups:d.groups,company:d.company,lease:d.lease,map};
