@@ -29,6 +29,22 @@ function comparison(variants,cssVersion){
 <a class="other" href="../index.html">Сайт с исходным логотипом →</a></main></body></html>`;
 }
 
+async function monolitTypography(dir){
+ const file='Merriweather-Regular.woff2',license='Merriweather-OFL.txt';
+ const [font,notice,rules]=await Promise.all([file,license,'type.css'].map(name=>asset('monolit/'+name)));
+ const fonts=join(dir,'fonts');
+ await mkdir(fonts,{recursive:true});
+ await writeFile(join(fonts,file),font);
+ await writeFile(join(fonts,license),notice);
+ const url=`fonts/${file}?v=${sum(font)}`;
+ const css=src=>`@font-face{font-family:Merriweather;src:url("${src}") format("woff2");font-weight:400;font-display:swap}\n${rules}`;
+ return {
+  web:css(url),
+  print:`/* ${notice} */\n`+css('data:font/woff2;base64,'+font.toString('base64')),
+  preload:`<link rel="preload" href="${url}" as="font" type="font/woff2" crossorigin>`
+ };
+}
+
 // The foreground, the blurred margins and the social preview use the same file.
 async function prepareBanner(dir,id,base,style){
  const views=['harvest','rear','front','road','assembly-red'];
@@ -94,8 +110,8 @@ if(otherMark){
   const other=variants.find(m=>m.id!==id);
   await mkdir(join(dir,'specs'),{recursive:true});
   // Apply the same type rules to Monolit pages and their standalone specifications.
-  const typography=id==='monolit'?(await asset('monolit/type.css')).toString():'';
-  const banner=await prepareBanner(dir,id,base,style.toString()+typography);
+  const typography=id==='monolit'?await monolitTypography(dir):{web:'',print:'',preload:''};
+  const banner=await prepareBanner(dir,id,base,style.toString()+typography.web);
   const save=(file,contents)=>writeFile(join(dir,file),contents);
   const logo='logo.webp?v='+version;
   const brand=markImage(logo,width);
@@ -114,7 +130,7 @@ if(otherMark){
     .replace(renderMotionLayers(wordmark),wipe)
     .replace(/<img src="logo(?:-outline)?\.svg[^"]*"[^>]*>/g,brand)
     .replace('<link rel="icon" href="favicon.svg">',`<link rel="icon" type="image/webp" href="${logo}">`)
-    .replace('</head>',`<link rel="stylesheet" href="versions.css?v=${banner.cssVersion}"></head>`)
+    .replace('</head>',`${typography.preload}<link rel="stylesheet" href="versions.css?v=${banner.cssVersion}"></head>`)
     .replace('</title>',` · ${title}</title>`)
     .replace('<div class="legal">',links+'<div class="legal">')
     .replaceAll(new URL('logo.svg',base).href,new URL(id+'/logo.webp',base).href);
@@ -127,7 +143,7 @@ if(otherMark){
    const file='specs/'+key+'.html';
    const spec=await readFile(join(out,file),'utf8');
    await save(file,spec
-    .replace('</style>',typography+'h1{display:flex;align-items:center;gap:14px}h1 img{width:102px;height:auto}</style>')
+    .replace('</style>',()=>typography.print+'h1{display:flex;align-items:center;gap:14px}h1 img{width:102px;height:auto}</style>')
     .replace('<h1>'+wordmark,'<h1>'+printLogo));
   }
  }

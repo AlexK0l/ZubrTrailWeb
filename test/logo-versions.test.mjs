@@ -32,8 +32,20 @@ test('Trailer banners · five matching views per mark, including the moving body
  assert.ok(!read('index.html').includes('banner/decal.webp'));
 });
 const pages=dir=>readdirSync(join(root,dir)).filter(p=>p.endsWith('.html')).sort();
-test('Monolit shares the Roboto Slab body face and retains its own heading weights',()=>{
+test('Monolit alone ships Merriweather Regular with Roboto Slab Black headings',()=>{
  const rules=readFileSync('src/unified/logos/monolit/type.css','utf8');
+ const name='Merriweather-Regular.woff2';
+ const bytes=readFileSync('src/unified/logos/monolit/'+name);
+ const url='fonts/'+name+'?v='+createHash('sha256').update(bytes).digest('hex').slice(0,16);
+ assert.ok(bytes.equals(readFileSync(join(root,'monolit/fonts',name))));
+ assert.ok(read('monolit/fonts/Merriweather-OFL.txt').includes('SIL OPEN FONT LICENSE'));
+ assert.ok(read('monolit/versions.css').includes('url("'+url+'")'));
+ assert.ok(rules.includes('--typeface:Merriweather'));
+ assert.ok(rules.includes('font-weight:900'));
+ for(const path of pages('')){
+  assert.ok(read('monolit/'+path).includes('href="'+url+'" as="font"'),path);
+  for(const other of ['', 'hebrew/'])assert.ok(!read(other+path).includes(name),path);
+ }
  assert.ok(read('style.css').includes('--typeface:"Roboto Slab"'));
  assert.ok(!rules.includes('sans-serif'));
  assert.ok(rules.includes('font-family:"Roboto Slab"'));
@@ -41,12 +53,14 @@ test('Monolit shares the Roboto Slab body face and retains its own heading weigh
  assert.ok(read('monolit/versions.css').includes(rules));
  assert.ok(!read('hebrew/versions.css').includes(rules));
  assert.ok(!read('style.css').includes(rules));
- for(const name of pages('specs')){
-  const spec=read('monolit/specs/'+name);
-  assert.ok(spec.includes(rules),name);
-  assert.ok(/body\{[^}]*font:[^}]*"Roboto Slab"/.test(spec),name);
-  assert.ok(!read('hebrew/specs/'+name).includes(rules),name);
-  assert.ok(!read('specs/'+name).includes(rules),name);
+ const embedded='data:font/woff2;base64,'+bytes.toString('base64');
+ for(const file of pages('specs')){
+  const spec=read('monolit/specs/'+file);
+  assert.ok(spec.includes(rules)&&spec.includes(embedded),file);
+  assert.ok(spec.includes('SIL OPEN FONT LICENSE'),file);
+  assert.equal(spec.split('data:font/woff2;base64,').length,3,file);
+  assert.ok(!read('hebrew/specs/'+file).includes(rules),file);
+  assert.ok(!read('specs/'+file).includes(rules),file);
  }
 });
 const links=file=>{

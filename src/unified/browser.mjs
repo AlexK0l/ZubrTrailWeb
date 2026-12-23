@@ -28,22 +28,23 @@ try{
  const checkTypography=async path=>{
   const issues=await page.evaluate(async monolit=>{
    const errors=[];
-   for(const weight of [400,700,900]){
-    const [face]=await document.fonts.load(weight+' 16px "Roboto Slab"','Зубр Ёё ZUBRtrail');
-    if(face?.status!=='loaded')errors.push('weight '+weight);
+   const bodyFace=monolit?'Merriweather':'Roboto Slab';
+   for(const weight of monolit?[400,900]:[400,700,900]){
+    const family=weight===400?bodyFace:'Roboto Slab';
+    const [face]=await document.fonts.load(weight+' 16px "'+family+'"','Зубр Ёё ZUBRtrail');
+    if(face?.status!=='loaded')errors.push(family+' weight '+weight);
    }
    for(const selector of ['body','p','#nav','.tools .btn','input[type=search]','.motion-lead .zt-name','.bp-svg text']){
     const el=document.querySelector(selector);
     const style=el&&getComputedStyle(el);
-    if(!style||style.fontFamily.split(',')[0].replaceAll('"','')!=='Roboto Slab')errors.push(selector+' family');
+    if(!style||style.fontFamily.split(',')[0].replaceAll('"','')!==bodyFace)errors.push(selector+' family');
     if((selector==='body'||selector==='p')&&style?.fontWeight!=='400')errors.push(selector+' weight');
    }
-   const headings=monolit?'h1,h2,h3,.choice strong,h2 .zt-name':'h1,h2,h3,.choice strong';
+   const headings=monolit?'h1,h2,h3,.choice strong,h2 .zt-name,h3 .zt-name,.foot strong,.ways summary':'h1,h2,h3,.choice strong';
    for(const el of document.querySelectorAll(headings)){
     const style=getComputedStyle(el);
-    if(style.fontFamily.split(',')[0].replaceAll('"','')!=='Roboto Slab'||!['700','900'].includes(style.fontWeight))errors.push(el.outerHTML.slice(0,90));
+    if(style.fontFamily.split(',')[0].replaceAll('"','')!=='Roboto Slab'||style.fontWeight!==(monolit?'900':'700'))errors.push(el.outerHTML.slice(0,90)+' '+style.fontWeight);
    }
-   if(monolit&&getComputedStyle(document.querySelector('h1')).fontWeight!=='900')errors.push('h1 weight');
    for(const el of document.querySelectorAll('.top .brand,.top .tools,#nav')){
     const box=el.getBoundingClientRect();
     if(box.width&&(box.left<0||box.right>innerWidth+1))errors.push(el.className||el.id);
@@ -379,7 +380,7 @@ try{
    }
   }
  }
- console.log('Verified Roboto Slab Regular for body copy, Bold and Black headings in Monolit and unchanged original and Hebrew typography');
+ console.log('Verified Merriweather Regular and Roboto Slab Black in Monolit and unchanged original and Hebrew typography');
  await go('hebrew/catalog.html');
  await page.fill('#query','2216');
  assert.equal(await page.locator('#results .card').count(),2);
@@ -400,7 +401,7 @@ try{
    return [style.fontFamily.split(',')[0].replaceAll('"',''),style.fontWeight];
   });
  });
- assert.deepEqual(specType,[['Roboto Slab','400'],['Roboto Slab','700'],['Roboto Slab','900']]);
+ assert.deepEqual(specType,[['Merriweather','400'],['Roboto Slab','900'],['Roboto Slab','900']]);
  console.log('Verified both marks at 4 widths, catalog selection across logos and product navigation');
  assert.deepEqual([...faults],[]);
  console.log('Verified unified catalog, search, 4-column comparison, lease, forms and mobile navigation');
