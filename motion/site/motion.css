@@ -139,13 +139,12 @@ html.power-entering[data-power-entry="direct"].power-arrived .power-page-wipe__b
  .motion-head{position:relative}
 }
 
-@font-face{font-family:ZubrBlack;src:url(fonts/Inter_900Black-ZUBR.woff) format("woff");font-weight:900;font-display:swap}
-.zt-name>b{font-family:ZubrBlack,Inter,Arial,sans-serif;font-weight:900}
 /* Motion Edition uses a light header here, plus the unified site's amber accent. */
 .unified{--orange:var(--amber);--power-motion-red:var(--red);--base:white}
+.power-scroll-cue,.power-ticker-track span,.power-page-wipe__brand,.bp-svg text{font-family:var(--typeface)}
 /* Preserve the name in uppercase headings and in the animated wordmark. */
-.zt-name,.power-ticker-track .zt-name{font-family:Inter,Arial,sans-serif;font-weight:400;letter-spacing:-.02em;text-transform:none;white-space:nowrap}
-.zt-name>b{font-size:inherit;letter-spacing:-.02em}
+.zt-name,.power-ticker-track .zt-name{font-family:var(--typeface);font-weight:400;letter-spacing:-.02em;text-transform:none;white-space:nowrap}
+.zt-name>b{font-weight:900;font-size:inherit;letter-spacing:-.02em}
 :is(h1,h2,h3,.power-page-wipe__brand) .zt-name{font-size:.9em;letter-spacing:-.045em}
 .power-ticker-track .zt-name{padding:0;font-size:inherit}
 .power-page-wipe__brand .zt-name{color:var(--power-motion-red)}
@@ -206,7 +205,7 @@ html.power-entering[data-power-entry="direct"].power-arrived .power-page-wipe__b
  .slide[data-view] .hero-copy :is(h1,h2){font-size:clamp(32px,10.1vw,58px)}
  .slide[data-view=front] .hero-copy h2{font-size:clamp(42px,14.4vw,82px)}
  .slide[data-view=rear] .hero-copy h2{font-size:clamp(44px,14.4vw,78px)}
- .slide[data-view=road] h2 .power-headline-line:first-child{font-size:1em}
+ .slide[data-view=road] h2 .power-headline-line:first-child{font-size:.91em}
  .slide[data-view] .hero-copy p{width:auto;max-width:27em}
  .trailer-photo{width:122%;inset-block:auto 58px;right:-.2%;
   mask-image:linear-gradient(0deg,transparent,#000 6%,#000 97%,transparent);mask-composite:add}
@@ -295,7 +294,7 @@ img[src$="/frame-welding.avif"]{object-position:85% 50%}
  min-height:clamp(43px,3.55vw,59px);border-bottom:1px solid #b1dbff36;
  color:#f1f7ff;font-size:clamp(13px,1.07vw,18px);font-weight:700;
 }
-.bp-list b{font:700 .88em/1 Inter,sans-serif;color:var(--amber);font-variant-numeric:tabular-nums}
+.bp-list b{font:700 .88em/1 var(--typeface);color:var(--amber);font-variant-numeric:tabular-nums}
 .bp-list button:is(:hover,:focus-visible,[aria-pressed=true]){color:var(--amber);border-color:var(--amber)}
 .bp-list button[aria-pressed=true]{background:linear-gradient(90deg,transparent,#ffb12d1a)}
 .bp-note{color:#d4e4f2;margin:clamp(14px,1.45vw,22px) 0;line-height:1.45;min-height:4.35em;font-size:clamp(14px,1.14vw,19px);text-wrap:pretty}
@@ -413,7 +412,7 @@ img[src$="/frame-welding.avif"]{object-position:85% 50%}
 .factory-history{--space:clamp(24px,3vw,48px);font-size:clamp(16px,1.22vw,19px);margin-bottom:var(--unit);padding-bottom:var(--unit);border-bottom:1px solid var(--line)}
 .history-row{display:grid;grid-template-columns:46% 1fr;gap:5%;align-items:start}
 .factory-history>.history-row:first-child{align-items:center}
-.factory-history h1{font-size:min(4.45vw,76px)}
+.factory-history h1{font-size:min(3.84vw,65px)}
 .factory-history h1 span{color:var(--red)}
 .factory-history h2{font-size:min(3.35vw,54px);max-width:12em}
 .factory-history p{margin:0;color:#393b3e}
@@ -430,7 +429,7 @@ img[src$="/frame-welding.avif"]{object-position:85% 50%}
 .history-yard{margin-top:var(--space)}
 @media(max-width:930px){
  .history-row{grid-template-columns:1fr;gap:20px}
- .factory-history h1{font-size:min(9.4vw,60px)}
+ .factory-history h1{font-size:min(8.35vw,60px)}
  .factory-history h2{font-size:min(7.7vw,42px)}
  .history-yard{max-width:580px}
 }
