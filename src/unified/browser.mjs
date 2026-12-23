@@ -74,7 +74,20 @@ try{
  await page.keyboard.press('Escape');
  await page.locator('#modal').waitFor({state:'hidden'});
  await click('[data-menu]');await click('.drop summary');await click('.drop a');
- await page.waitForURL(/catalog.html/);
+ await page.waitForURL(/catalog\.html\?v=[a-f0-9]+/);
+ const series=async()=>[...new Set(await page.locator('#results h3 a').allTextContents())].sort();
+ const listed=['118','150','500','510','515','545'].map(id=>'ZubrTrail '+id);
+ assert.deepEqual(await series(),listed);
+ await page.locator('#series').uncheck();
+ assert.deepEqual(await series(),listed);
+ for(const hidden of ['700','47К','197','133','173']){
+  await page.fill('#query',hidden);
+  assert.equal(await page.locator('#results .card').count(),0,hidden);
+ }
+ await click('[data-reset]');
+ assert.deepEqual(await series(),listed);
+ assert.ok(new URL(page.url()).searchParams.has('v'));
+ console.log('Verified published model families in the grouped catalog, all editions, search and reset');
  // Check the actual animation timeline as well as the reduced-motion layout above.
  await page.emulateMedia({reducedMotion:'no-preference'});
  const uncovered=()=>page.waitForSelector('.power-page-wipe',{state:'hidden'});

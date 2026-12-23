@@ -43,13 +43,19 @@ export function facets(d,state){
   }).join('')}</select></label>`;
  }).join('');
 }
+// Catalog navigation and its data modules must refer to the same build.
+const moduleVersion=new URL(import.meta.url).searchParams.get('v');
+export function catalogUrl(path='catalog.html',version=moduleVersion){
+ if(!version||!/^(?:catalog|(?:cargo|industry|type)-[a-z0-9-]+)\.html(?:[?#]|$)/.test(path))return path;
+ return path.replace(/\.html(\?)?/,(_,query)=>'.html?v='+encodeURIComponent(version)+(query?'&':''));
+}
 export const pickerGroups={cargo:'По грузу',type:'По типу техники',industry:'По отрасли'};
 export function choices(d,kind){
  const tiles={cargo:[0,1,2],type:['510','545','150'],industry:[0,1,3,4,'500','welding.webp']};
  return Object.entries(d.groups[kind]).slice(0,tiles[kind].length).map(([key,title],i)=>{
   let photo=tiles[kind][i],m=d.models.filter(o=>o[kind].includes(key));
   const image=typeof photo==='number'?`<span class="crop" style="--x:${photo%3};--y:${Math.floor(photo/3)}">${media('cargo.webp','')}</span>`:media(family(d,photo)?.main.photos[0]||photo,'');
-  return `<a class="choice" href="${kind}-${key}.html" data-pick="${kind}:${key}">${image}<span class="choice-count">${qty(m.length)}</span><strong>${title}</strong><i>${icon('up')}</i></a>`;
+  return `<a class="choice" href="${catalogUrl(kind+'-'+key+'.html')}" data-pick="${kind}:${key}">${image}<span class="choice-count">${qty(m.length)}</span><strong>${title}</strong><i>${icon('up')}</i></a>`;
  }).join('');
 }
 function stats(ms){
@@ -98,7 +104,7 @@ export function comparison(d,rows,diff){
  const items=rows.map(k=>get(d,k)).filter(Boolean);
  const pick=`<label class="version">Добавить исполнение<select data-add><option value="">Выберите модель</option>${d.families.map(f=>`<optgroup label="ZubrTrail ${f.id}">${d.models.filter(m=>m.id===f.id&&!rows.includes(m.key)).map(m=>`<option value="${m.key}">${m.id} · ${e(m.name)}</option>`).join('')}</optgroup>`).join('')}</select></label>`;
  const tools=`<div class="comparetools">${rows.length<4?pick:''}<label class="check"><input type="checkbox" data-diff ${diff?'checked':''}>Только различия</label><button class="textlink" data-empty>Очистить</button></div>`;
- if(!items.length)return tools+`<div class="empty"><h2>Выберите до четырёх исполнений</h2>${link('catalog.html','В каталог')}</div>`;
+ if(!items.length)return tools+`<div class="empty"><h2>Выберите до четырёх исполнений</h2>${link(catalogUrl(),'В каталог')}</div>`;
  const cols=items.map(m=>{
   const f=family(d,m.id),s=m.specs;
   const details={...s};

@@ -47,3 +47,23 @@ test('Unified project · every page ships the same Motion Edition engine as vari
   assert.equal(html.includes('motion-hero'),path==='index.html',path);
  }
 });
+
+test('Unified catalog · navigation, modules and data use the same version',()=>{
+ const app=readFileSync(root+'app.js','utf8');
+ const rev=app.match(/catalog\.js\?v=([a-f0-9]{16})'/)?.[1];
+ assert.ok(rev);
+ assert.ok(app.includes("from './shared.js?v="+rev+"'"));
+ for(const path of readdirSync(root).filter(name=>name.endsWith('.html'))){
+  const html=readFileSync(root+path,'utf8');
+  assert.ok(html.includes('src="app.js?v='+rev+'"'),path);
+  for(const [,href] of html.matchAll(/href="((?:catalog|(?:type|industry|cargo)-[a-z-]+)\.html[^"]*)"/g)){
+   assert.equal(new URL(href,'https://example.org/').searchParams.get('v'),rev,path+' '+href);
+  }
+ }
+ assert.ok(readFileSync(root+'index.html','utf8').includes('catalog.html?v='+rev+'&amp;unload=side'));
+ assert.ok(!readFileSync(root+'sitemap.xml','utf8').includes('?v='));
+ const published=JSON.parse(readFileSync(root+'catalog.js','utf8').slice('export default '.length,-1));
+ const visible=config.families.filter(f=>f.visible!==false).map(f=>f.id).sort();
+ assert.deepEqual([...new Set(published.models.map(m=>m.id))].sort(),visible);
+ assert.deepEqual(readdirSync(root).filter(p=>p.startsWith('model-')).sort(),visible.map(id=>'model-'+id+'.html'));
+});
