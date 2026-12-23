@@ -42,7 +42,7 @@ export function gallery(){
  <title>ZubrTrail — варианты сайта</title><link rel="icon" href="drive/assets/favicon.svg">
  <link rel="stylesheet" href="drive/assets/site.css?v=15"></head>
  <body class="gallery"><main class="wrap">
- <div class="gallery-top">${brand.replace('assets/','drive/assets/')}<span>Дизайн сайта &nbsp; / &nbsp; 2026</span></div>
+ <div class="gallery-top">${brand.replace('assets/','drive/assets/')}<a href="motion/site/logos/index.html" style="color:var(--orange);font-size:clamp(12px,1.3vw,16px);font-weight:700;text-align:right">Сравнить логотипы ↗</a></div>
  <div class="gallery-intro"><h1>12 вариантов ZubrTrail</h1>
  <div class="modes" role="group" aria-label="Размер предпросмотра">
  <button data-screen="desktop" aria-pressed="true">Компьютер</button>

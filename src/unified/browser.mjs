@@ -296,6 +296,43 @@ try{
  assert.equal(await page.locator('.motion-progress').isVisible(),false);
  assert.equal(await page.locator('.power-headline-inner').first().evaluate(el=>getComputedStyle(el).animationName),'none');
  console.log('Verified unified Motion Edition, slides, pause, scroll, live filters, navigation and reduced motion');
+ // Each logo is a separate, navigable copy of the unified site.
+ await page.evaluate(()=>localStorage.removeItem('zubrtrail_compare_v1'));
+ for(const width of [1440,768,390,320]){
+  await page.setViewportSize({width,height:900});
+  await go('logos/index.html');
+  await check('logos/index.html');
+  const choices=page.locator('.pair .mark img');
+  assert.equal(await choices.count(),2);
+  await choices.evaluateAll(images=>Promise.all(images.map(img=>img.decode())));
+  for(const id of ['hebrew','monolit']){
+   const path=id+'/index.html';
+   await go(path);
+   await check(path);
+   for(const area of ['.top','.foot']){
+    const fits=await page.locator(area+' .brand img').evaluate(async(img,area)=>{
+     await img.decode();
+     const rect=img.getBoundingClientRect(),box=img.closest(area).getBoundingClientRect();
+     return rect.height>52&&rect.left>=box.left-1&&rect.right<=box.right+1&&
+      rect.top>=box.top-1&&rect.bottom<=box.bottom+1&&
+      Math.abs(rect.width/rect.height-img.naturalWidth/img.naturalHeight)<.015;
+    },area);
+    assert.ok(fits,path+' '+area+' at '+width);
+   }
+  }
+ }
+ await go('hebrew/catalog.html');
+ await page.fill('#query','2216');
+ assert.equal(await page.locator('#results .card').count(),2);
+ await page.locator('#results .card img').first().evaluate(img=>{img.loading='eager';return img.decode()});
+ await click('[data-other-mark]');
+ await page.waitForURL(u=>u.pathname.endsWith('/monolit/catalog.html')&&u.searchParams.get('q')==='2216');
+ assert.equal(await page.locator('#query').inputValue(),'2216');
+ await click('#results h3 a');
+ await page.waitForURL(u=>u.pathname.includes('/monolit/model-'));
+ await page.locator('#model [data-doc]').first().waitFor({state:'attached'});
+ assert.ok((await page.locator('.top .brand img').evaluate(img=>img.src)).includes('/monolit/logo.webp'));
+ console.log('Verified both marks at 4 widths, catalog selection across logos and product navigation');
  assert.deepEqual([...faults],[]);
  console.log('Verified unified catalog, search, 4-column comparison, lease, forms and mobile navigation');
 }finally{await browser.close();web.close()}

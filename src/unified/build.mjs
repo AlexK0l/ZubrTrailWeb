@@ -7,6 +7,7 @@ import {brandAssets} from '../brand/assets.mjs';
 import {motionHead,renderMotionLayers,powerCSS,powerJS} from '../motion/shared.mjs';
 import {config,prepare} from './data.mjs';
 import {archivePhotos} from './history.mjs';
+import {buildLogoVersions} from './logos/build.mjs';
 import {pages,frame} from './pages.mjs';
 import {e,wordmark,brandText,specRows,warning,origin,catalogUrl,frameWelding} from './shared.mjs';
 const src=fileURLToPath(new URL('.',import.meta.url)),root=resolve(src,'../..');
@@ -103,6 +104,7 @@ ${motionHead}<link rel="stylesheet" href="style.css?v=3"><link rel="stylesheet" 
  await save('catalog.js',catalog);
  await save('robots.txt','User-agent: *\nAllow: /\nSitemap: '+address('sitemap.xml')+'\n');
  await save('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+map.filter(([f])=>!['compare.html','privacy.html'].includes(f)).map(([f])=>'<url><loc>'+e(address(f))+'</loc></url>').join('')+'</urlset>');
+ if(base===demo)await buildLogoVersions(out,htmlPages,d.models,base);
  console.log('ZUBRtrail',all.length,'pages',d.models.length,'specs',assets.size,'local assets');
 }
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url)await build();
