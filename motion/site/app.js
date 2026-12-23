@@ -1,5 +1,5 @@
-import d from './catalog.js?v=a02fe75bb446f7e9';
-import {catalogUrl,e,icon,media,model,qty,uniq,get,search,choices,facets,filterLabels,results,matches,comparison,application,payment,fmt,page,link} from './shared.js?v=a02fe75bb446f7e9';
+import d from './catalog.js?v=85782a275a611f6d';
+import {catalogUrl,e,icon,media,model,qty,uniq,get,search,choices,facets,filterLabels,results,matches,comparison,application,payment,fmt,page,link} from './shared.js?v=85782a275a611f6d';
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)];
 const dialog=$('#modal'),panel=$('#panel'),url=new URL(location.href),args=url.searchParams;
 const saved='zubrtrail_compare_v1',attr='zubrtrail_source';
@@ -135,6 +135,31 @@ function setSlide(by){
 }
 const initialSlide=Number(args.get('slide'));
 if(Number.isInteger(initialSlide)&&initialSlide>1&&initialSlide<=all('.slide').length)setSlide(initialSlide-1);
+function setupBlueprint(section){
+ const note=section.querySelector('.bp-note'),toggle=section.querySelector('[data-assemble]');
+ const keys=[...section.querySelectorAll('[data-node]')];
+ function display(assembled,selected=null){
+  section.classList.add('bp-used');
+  section.classList.toggle('bp-assembled',assembled);
+  section.classList.toggle('bp-highlight',!!selected);
+  toggle.querySelector('span').textContent=assembled?'Разобрать':'Собрать';
+  note.textContent=assembled?'Длина 12 360 мм, ширина 2 550 мм, высота 3 650 мм.':selected?.dataset.detail||note.dataset.default;
+  for(const key of keys){
+   const active=key===selected,n=key.dataset.node;
+   key.setAttribute('aria-pressed',String(active));
+   section.querySelector(`[data-piece="${n}"]`).classList.toggle('is-current',active);
+   section.querySelector(`[data-leader="${n}"]`).classList.toggle('is-current',active);
+  }
+ }
+ toggle.addEventListener('click',()=>display(!section.classList.contains('bp-assembled')));
+ section.addEventListener('click',event=>{
+  const el=event.target.closest('[data-node],[data-piece],[data-leader]');
+  if(!el)return;
+  const key=keys[el.dataset.node??el.dataset.piece??el.dataset.leader];
+  display(false,key.getAttribute('aria-pressed')==='true'?null:key);
+ });
+}
+all('.bp-slide').forEach(setupBlueprint);
 function selectTech(button){
  all('[data-tech]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
  all('.tech-item').forEach((item,i)=>item.hidden=i!==Number(button.dataset.tech));
