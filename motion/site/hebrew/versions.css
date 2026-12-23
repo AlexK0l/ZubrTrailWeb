@@ -25,3 +25,8 @@ body.unified .motion-head{background:#fff}
 @media(max-width:360px){html{--mark-height:64px}}
 @media(max-height:500px) and (orientation:landscape){html{--mark-height:54px}}
 @media print{.unified header.motion-head{display:block;position:static;box-shadow:none}.unified .top{height:auto;margin:0 0 12pt}.unified .top .brand img{height:20mm}.unified .top #nav,.unified .top .tools{display:none}}
+
+.slide[data-view="harvest"]::before{background-image:url("banner/zt500-harvest.avif?v=d89a35864454ae50")}
+.slide[data-view="rear"]::before{background-image:url("banner/zt500-rear.avif?v=c5cf58947c18ec13")}
+.slide[data-view="front"]::before{background-image:url("banner/zt500-front.avif?v=ffdb70d5030c63cc")}
+.slide[data-view="road"]::before{background-image:url("banner/zt500-road.avif?v=d7540a5d0f339cc4")}

@@ -267,7 +267,15 @@ sync();
 
 const otherMark=document.querySelector('[data-other-mark]');
 if(otherMark){
- const keepSelection=()=>{otherMark.search=location.search;otherMark.hash=location.hash};
+ const slides=[...document.querySelectorAll('.motion-hero .slide')];
+ const keepSelection=()=>{
+  const query=new URLSearchParams(location.search);
+  const index=slides.findIndex(s=>!s.hidden);
+  if(index>0||index===0&&query.has('slide'))query.set('slide',index+1);
+  otherMark.search=query;
+  otherMark.hash=location.hash;
+ };
+ slides.forEach(s=>s.addEventListener('slideenter',keepSelection));
  keepSelection();
  otherMark.addEventListener('pointerdown',keepSelection);
  otherMark.addEventListener('click',keepSelection);
