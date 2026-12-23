@@ -13,6 +13,7 @@ const face=(x,y,z,body)=>group(`matrix(.834 .174 0 .947 ${at(x,y,z)})`,body);
 const end=(x,y,z,body)=>group(`matrix(.55 -.265 0 .947 ${at(x,y,z)})`,body);
 const top=(x,y,z,body)=>group(`matrix(.834 .174 .55 -.265 ${at(x,y,z)})`,body);
 const outline='#abdbf7',line='#669fc6',white='#e1f3ff',amber='#ffbd45',dark='#0a1a2c',steel='#15334d';
+const red='#ba192c',redEdge='#ff9393',redShade='#601329';
 const path=(d,fill='none',stroke=outline,w=1.45)=>`<path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="${w}"/>`;
 const rect=(x,y,w,h,fill=dark,stroke=outline,sw=1.4)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
 const circle=(x,y,r,fill=dark,stroke=outline,w=1.4)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${w}"/>`;
@@ -66,17 +67,17 @@ function supports(){
 }
 function bin(){
  const side=`M49 0H733V126H85Z`;
- return face(0,151,210,path(side,'#153853',outline,2)+path('M53 7H731M88 118H730','none',line))+
-   top(85,0,84,rect(0,0,648,151,'#0c2137',line))+
-   poly([[49,0,210],[49,153,210],[85,153,84],[85,0,84]],steel,outline,2)+
+ return face(0,151,210,path(side,redShade,redEdge,2)+path('M53 7H731M88 118H730','none',redEdge))+
+   top(85,0,84,rect(0,0,648,151,'#361421',redEdge))+
+   poly([[49,0,210],[49,153,210],[85,153,84],[85,0,84]],redShade,outline,2)+
    face(0,0,210,path(side,'url(#zt-paint)',white,2)+
-    path('M49 0H733V7H51ZM83 120H733V126H85ZM49 0H57L93 126H85ZM726 7H733V120H726Z','#273c49',amber,1.6)+
-    path('M64 9L95 117H723M715 10V115','none','#f8c770',.95)+
-    seq(42,i=>path(`M${98+14.8*i} 9v107`,'none','#dab272',.5))+
+    path('M49 0H733V7H51ZM83 120H733V126H85ZM49 0H57L93 126H85ZM726 7H733V120H726Z',redShade,redEdge,1.6)+
+    path('M64 9L95 117H723M715 10V115','none',redEdge,.95)+
+    seq(42,i=>path(`M${98+14.8*i} 9v107`,'none','#e96470',.5))+
     dots(60,4,4,7)+dots(705,4,4,7)+rect(686,98,4,7,dark,amber)+
-    path('M96 115H707','none',amber,1.25))+
-   top(49,0,210,rect(0,0,684,5,steel,amber,1.6)+rect(0,148,684,5,steel,amber,1.6)+rect(0,0,6,153,steel,amber,1.5))+
-   end(733,0,210,rect(0,0,5,126,steel,amber)+rect(148,0,5,126,steel,amber)+rect(0,121,153,5,steel,amber));
+    path('M96 115H707','none',redEdge,1.25))+
+   top(49,0,210,rect(0,0,684,5,red,redEdge,1.6)+rect(0,148,684,5,red,redEdge,1.6)+rect(0,0,6,153,red,redEdge,1.5))+
+   end(733,0,210,rect(0,0,5,126,red,redEdge)+rect(148,0,5,126,red,redEdge)+rect(0,121,153,5,red,redEdge));
 }
 function bows(){
  return seq(5,i=>end(100+149*i,0,210,
@@ -84,14 +85,14 @@ function bows(){
    rect(-2,-2,7,5,steel,amber)+rect(148,-2,7,5,steel,amber)));
 }
 function gate(){
- const door=rect(0,0,76,126,steel,white,2)+rect(7,10,63,107,dark,line,1.4)+
-  rect(26,54,31,52,steel,outline,1.6)+rect(26,55,31,23,'#264861',white)+
+ const door=rect(0,0,76,126,red,white,2)+rect(7,10,63,107,redShade,redEdge,1.4)+
+  rect(26,54,31,52,red,outline,1.6)+rect(26,55,31,23,'#cf2436',white)+
   path('M41 101V80M12 72L43 86V96','none',amber,2.4)+circle(12,72,4,steel,amber)+
   rect(72,2,3,120,dark,white)+seq(5,i=>rect(-3,6+i*27,8,7,dark,outline))+
   seq(3,i=>rect(69,5+i*53,7,5,dark,white))+dots(12,5,5,12);
- return face(733,0,210,rect(0,0,8,126,steel,amber))+
-  top(733,0,210,rect(0,0,8,153,steel,white))+
-  end(741,0,210,door+group('translate(153 0) scale(-1 1)',door)+rect(0,121,153,5,steel,amber));
+ return face(733,0,210,rect(0,0,8,126,red,redEdge))+
+  top(733,0,210,rect(0,0,8,153,red,white))+
+  end(741,0,210,door+group('translate(153 0) scale(-1 1)',door)+rect(0,121,153,5,red,redEdge));
 }
 function lift(){
  return face(59,76,81,group('rotate(-12)',
@@ -155,7 +156,7 @@ function dimensions(){
 export function drawing(){
  return `<svg xmlns="http://www.w3.org/2000/svg" class="bp-svg" viewBox="-12 -10 1020 610" role="img" aria-label="Схема четырёхосного самосвального полуприцепа ZubrTrail 500" stroke-linejoin="round" stroke-linecap="round">
  <defs>
-  <linearGradient id="zt-paint" x2="0.15" y2="1"><stop stop-color="#ac792a"/><stop offset="1" stop-color="#513b1e"/></linearGradient>
+  <linearGradient id="zt-paint" x2="0.15" y2="1"><stop stop-color="#ef2535"/><stop offset=".55" stop-color="#af1427"/><stop offset="1" stop-color="#70162a"/></linearGradient>
   <linearGradient id="zt-ram"><stop stop-color="#946029"/><stop offset=".45" stop-color="#ffce71"/><stop offset="1" stop-color="#755022"/></linearGradient>
   ${def('wheel',wheel())}
  </defs>
@@ -188,6 +189,14 @@ export function blueprintSlide(s,i){
     ${link(s.link,s.label,'glass')}
    </div>
   </div>
-  <div class="bp-stage">${drawing()}</div>
+  <div class="bp-stage">
+   <div class="bp-camera">
+    <div class="bp-photo" aria-hidden="true"><img src="media/${e(s.image)}" width="1706" height="922" alt="" fetchpriority="low" decoding="async"></div>
+    <div class="bp-drawing">${drawing()}</div>
+   </div>
+   <button type="button" class="icon bp-replay" title="Повторить анимацию" aria-label="Повторить анимацию">
+    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg>
+   </button>
+  </div>
  </div></div>`;
 }

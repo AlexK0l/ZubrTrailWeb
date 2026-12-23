@@ -51,6 +51,8 @@ try{
   assert.equal(await drawing.locator('.bp-pin').count(),8);
   assert.equal(await drawing.locator('[data-piece="7"] use').count(),8);
   assert.equal(await drawing.locator('[data-piece="0"]').evaluate(el=>getComputedStyle(el).animationName),'none');
+  assert.equal(await drawing.locator('.bp-photo').isVisible(),false);
+  assert.equal(await drawing.locator('.bp-replay').isVisible(),false);
   assert.ok(await drawing.evaluate(el=>{
    const slide=el.getBoundingClientRect();
    const nav=document.querySelector('.hero-nav').getBoundingClientRect();
@@ -208,8 +210,30 @@ try{
    await checkTrailer();
    await check('road '+width);
    await click('[data-slide="1"]');
-   await page.waitForFunction(()=>document.getAnimations().some(a=>a.animationName==='bp-separate'));
-   await page.waitForFunction(()=>!document.getAnimations().some(a=>a.animationName==='bp-separate'));
+   const intro=page.locator('.bp-intro.bp-ready:not([hidden])');
+   await intro.waitFor({state:'visible'});
+   const stages=await intro.evaluate(el=>{
+    const photo=el.querySelector('.bp-photo img'),stage=el.querySelector('.bp-stage').getBoundingClientRect();
+    const r=photo.getBoundingClientRect();
+    const timing=selector=>el.querySelector(selector).getAnimations()[0].effect.getComputedTiming();
+    const wipe=timing('.bp-photo'),draw=timing('.bp-drawing'),explode=timing('[data-piece="0"]');
+    return {
+     loaded:photo.complete&&photo.naturalWidth>0&&r.width>stage.width*.75,
+     fits:r.left>=stage.left&&r.right<=stage.right&&r.top>=stage.top&&r.bottom<=stage.bottom,
+     ordered:wipe.delay>0&&wipe.delay===draw.delay&&wipe.endTime===draw.endTime&&draw.endTime<explode.delay,
+     assembled:new DOMMatrix(getComputedStyle(el.querySelector('[data-piece="0"]')).transform).f===0
+    };
+   });
+   assert.deepEqual(stages,{loaded:true,fits:true,ordered:true,assembled:true});
+   await page.waitForFunction(()=>!document.querySelector('.bp-intro'),null,{timeout:10000});
+   assert.equal(await page.locator('.bp-photo').isVisible(),false);
+   assert.equal(await page.locator('.bp-replay').isVisible(),true);
+   await click('.bp-replay');
+   await intro.waitFor({state:'visible'});
+   await click('[data-node="0"]');
+   assert.equal(await page.locator('.bp-intro').count(),0);
+   assert.equal(await page.locator('[data-piece="0"].is-current').count(),1);
+   console.log('Verified red photo, aligned wipe, delayed separation and replay at',width);
    await click('[data-assemble]');
    await page.waitForFunction(()=>getComputedStyle(document.querySelector('.bp-dims')).opacity==='1');
    await click('[data-assemble]');
