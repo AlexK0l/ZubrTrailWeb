@@ -167,10 +167,10 @@ html.power-entering[data-power-entry="direct"].power-arrived .power-page-wipe__b
 
 /* Preserve the entire trailer and its wheels at both ends of the zoom.
    The same image softly extends into the margins behind the copy. */
-.slide[data-view=harvest]{--scene:url("media/zt500-harvest.avif")}
-.slide[data-view=rear]{--scene:url("media/zt500-rear.avif")}
-.slide[data-view=front]{--scene:url("media/zt500-front.avif")}
-.slide[data-view=road]{--scene:url("media/zt500-road.avif")}
+.slide[data-view=harvest]{--scene:url("media/zt500-harvest.avif?v=d68f096177edcf9d")}
+.slide[data-view=rear]{--scene:url("media/zt500-rear.avif?v=538c0d6f12b85cd0")}
+.slide[data-view=front]{--scene:url("media/zt500-front.avif?v=7ccdbf31b2a0388c")}
+.slide[data-view=road]{--scene:url("media/zt500-road.avif?v=71f61aca35821ffa")}
 .slide[data-view]{background:#14171c;min-height:max(490px,43.6vw)}
 .slide[data-view]:before{content:"";position:absolute;inset:-6%;z-index:-3;background:var(--scene) center/cover;filter:blur(20px) brightness(.66)}
 .trailer-photo{position:absolute;z-index:-2;pointer-events:none;right:-.55%;top:calc(50% - 19.7vw);width:88%;aspect-ratio:12/5;
