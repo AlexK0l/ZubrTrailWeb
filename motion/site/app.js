@@ -1,5 +1,5 @@
-import d from './catalog.js';
-import {e,icon,media,model,qty,uniq,get,search,choices,facets,filterLabels,results,matches,comparison,application,payment,fmt,page,link} from './shared.js';
+import d from './catalog.js?v=95598958394da138';
+import {catalogUrl,e,icon,media,model,qty,uniq,get,search,choices,facets,filterLabels,results,matches,comparison,application,payment,fmt,page,link} from './shared.js?v=95598958394da138';
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)];
 const dialog=$('#modal'),panel=$('#panel'),url=new URL(location.href),args=url.searchParams;
 const saved='zubrtrail_compare_v1',attr='zubrtrail_source';
@@ -84,7 +84,7 @@ function refresh(change=true){
  $('#chips').innerHTML=Object.entries(filterLabels).filter(([k])=>state[k]).map(([k,v])=>`<button data-unset="${k}">${v} · ${e(d.groups[k]?.[state[k]]||state[k])} ${icon('close')}</button>`).join('');
  $('#results').innerHTML=results(d,ms,$('#series').checked);
  if(change){
-  const next=new URL('catalog.html',url);
+  const next=new URL(catalogUrl(),url);
   for(const [k,v] of Object.entries(state))if(v)next.searchParams.set(k,v);
   next.searchParams.set('view',$('#series').checked?'families':'editions');
   history.replaceState(null,'',next);
@@ -100,7 +100,7 @@ function refresh(change=true){
 function siteSearch(q){
  const list=d.models.filter(m=>search(m,q,d)),terms=q.trim().toLowerCase();
  const links=d.map.filter(([f,t])=>terms?t.toLowerCase().includes(terms):['catalog.html','service.html','stock.html','lease.html'].includes(f)).slice(0,8);
- $('#hits').innerHTML=links.map(([href,t])=>`<a href="${href}">${e(t)} ${icon('up')}</a>`).join('')+(terms&&list.length?`<a class="caps" href="catalog.html?q=${encodeURIComponent(q)}">Показать всё · ${qty(list.length)}</a>`+list.slice(0,8).map(m=>`<a href="${page(m)}">ZubrTrail ${m.id} · ${e(m.name)}</a>`).join(''):'');
+ $('#hits').innerHTML=links.map(([href,t])=>`<a href="${e(catalogUrl(href))}">${e(t)} ${icon('up')}</a>`).join('')+(terms&&list.length?`<a class="caps" href="${e(catalogUrl('catalog.html?q='+encodeURIComponent(q)))}">Показать всё · ${qty(list.length)}</a>`+list.slice(0,8).map(m=>`<a href="${page(m)}">ZubrTrail ${m.id} · ${e(m.name)}</a>`).join(''):'');
  if(!$('#hits').children.length)$('#hits').textContent='Совпадений нет. Попробуйте номер модели.'
 }
 function ask(key,action){
@@ -145,7 +145,7 @@ document.addEventListener('click',ev=>{
  const a=el.dataset;
  if(el.href?.startsWith('tel:'))track('phone_click');
  if('menu'in a)menu(!$('#nav').classList.contains('open'));
- if('search'in a){show(`<h2>Поиск по сайту</h2><form action="catalog.html"><label class="searchbox">${icon('search')}<input type="search" name="q" id="siteQuery" aria-label="Поиск по сайту" placeholder="Модель, индекс, раздел"></label></form><div id="hits"></div>`);$('#siteQuery').focus();siteSearch('')}
+ if('search'in a){show(`<h2>Поиск по сайту</h2><form action="catalog.html"><input type="hidden" name="v" value="${e(new URL(import.meta.url).searchParams.get('v'))}"><label class="searchbox">${icon('search')}<input type="search" name="q" id="siteQuery" aria-label="Поиск по сайту" placeholder="Модель, индекс, раздел"></label></form><div id="hits"></div>`);$('#siteQuery').focus();siteSearch('')}
  if('slide'in a)setSlide(Number(a.slide));
  if(a.mode){
   all('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b===el)));
