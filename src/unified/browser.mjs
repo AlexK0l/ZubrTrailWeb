@@ -16,6 +16,13 @@ try{
  page.on('response',res=>{if(res.status()>=400)faults.add(res.url()+' '+res.status())});
  const go=async path=>page.goto(root+path);
  const click=async selector=>page.locator(selector).first().click();
+ const checkBrand=async selector=>{
+  const mark=page.locator(selector+' .zt-name').first();
+  assert.deepEqual(await mark.evaluate(el=>[
+   el.textContent,getComputedStyle(el).textTransform,getComputedStyle(el).fontWeight,
+   el.querySelector('b').textContent,getComputedStyle(el.querySelector('b')).fontWeight
+  ]),['ZUBRtrail','none','400','ZUBR','700'],selector);
+ };
  const check=async path=>{
   const dims=await page.evaluate(async()=>{
    await document.fonts.ready;
@@ -33,6 +40,7 @@ try{
    await check(path);
    assert.equal(await page.locator('h1').count(),1,path);
    if(path==='index.html'&&await page.locator('.slide[data-view=harvest]:not([hidden])').count()){
+    await checkBrand('.slide[data-view=harvest] .motion-lead');
     const clear=await page.locator('.slide[data-view=harvest]:not([hidden])').evaluate(slide=>{
      const photo=slide.querySelector('.trailer-photo').getBoundingClientRect();
      const intro=slide.querySelector('.hero-copy').getBoundingClientRect();
@@ -130,10 +138,11 @@ try{
  await click('[data-menu]');await click('.drop summary');await click('.drop a');
  await page.waitForURL(/catalog\.html\?v=[a-f0-9]+/);
  const series=async()=>[...new Set(await page.locator('#results h3 a').allTextContents())].sort();
- const listed=['118','150','500','510','515','545'].map(id=>'ZubrTrail '+id);
+ const listed=['118','150','500','510','515','545'].map(id=>'ZUBRtrail '+id);
  assert.deepEqual(await series(),listed);
  await page.locator('#series').uncheck();
  assert.deepEqual(await series(),listed);
+ await checkBrand('#results h3');
  for(const hidden of ['700','47К','197','133','173']){
   await page.fill('#query',hidden);
   assert.equal(await page.locator('#results .card').count(),0,hidden);
@@ -165,6 +174,8 @@ try{
   await page.setViewportSize({width,height:900});
   await go('index.html');
   await page.waitForSelector('html.power-motion .power-ticker');
+  await checkBrand('.power-page-wipe__brand');
+  await checkBrand('.power-ticker-track');
   assert.equal(await page.locator('html').getAttribute('data-power-entry'),'direct');
   const animations=await page.evaluate(()=>document.getAnimations().map(a=>a.animationName));
   for(const name of ['power-line-rise','power-hero-breathe','power-marquee','power-eyebrow']){
@@ -194,7 +205,8 @@ try{
   await click('.ticker-pause');
   if(await page.locator('.slide[data-view=rear]').count()){
    const grain=page.locator('.slide[data-view=rear]:not([hidden])');
-   assert.equal(await grain.locator('h2').textContent(),'Кузов полон — ZubrTrail доволен.');
+   assert.equal(await grain.locator('h2').textContent(),'Кузов полон — ZUBRtrail доволен.');
+   await checkBrand('.slide[data-view=rear] h2');
    assert.equal(await page.locator('.hero-nav span').textContent(),'02');
    assert.equal(await page.locator('.hero-nav small').textContent(),'05');
    await check('grain '+width);
@@ -206,7 +218,7 @@ try{
    await click('[data-slide="1"]');
    const road=page.locator('.slide[data-view=road]:not([hidden])');
    await road.waitFor({state:'visible'});
-   assert.match(await road.locator('.trailer-photo img').getAttribute('alt'),/ZubrTrail 500/);
+   assert.match(await road.locator('.trailer-photo img').getAttribute('alt'),/ZUBRtrail 500/);
    await checkTrailer();
    await check('road '+width);
    await click('[data-slide="1"]');

@@ -1,4 +1,4 @@
-import {e,qty,quote,icon,link,media,frameWelding,family,page,choices,pickerGroups,facets,card,results,model,matches} from './shared.mjs';
+import {e,wordmark,brandText,brandLabel,qty,quote,icon,link,media,frameWelding,family,page,choices,pickerGroups,facets,card,results,model,matches} from './shared.mjs';
 import {animatedTitle} from '../motion/shared.mjs';
 import {blueprintSlide} from './blueprint.mjs';
 export const nav={'index.html#pick':'Подбор техники','stock.html':'В наличии','lease.html':'Лизинг','service.html':'Сервис и запчасти','factory.html':'О заводе','contacts.html':'Контакты'};
@@ -9,28 +9,29 @@ const grid=body=>`<div class="cards">${body}</div>`;
 const block=(content,cls='')=>`<section class="${cls}"><div class="wrap section">${content}</div></section>`;
 const headerMenu=d=>`<details class="drop"><summary>Каталог ${icon('chevron')}</summary><div>
  <a href="catalog.html">Вся техника ${icon('arrow')}</a>${Object.entries(d.groups.type).map(([v,t])=>`<a href="type-${v}.html">${t}</a>`).join('')}<div>${d.families.map(f=>`<a href="model-${f.id}.html">${e(f.id)}</a>`).join('')}</div></div></details>`;
-export function frame(d){
+export function frame(d,version){
+ const logoQuery=version?'?v='+version:'';
  const c=d.company,links=Object.entries(nav).map(([url,t])=>`<a href="${url}">${t}</a>`).join('');
  return [`<a class="skip" href="#main">К содержанию</a><header class="motion-head"><div class="wrap top">
- <a href="index.html" class="brand"><img src="logo.svg" alt="ZubrTrail" width="147" height="51"></a>
+ <a href="index.html" class="brand"><img src="logo.svg${logoQuery}" alt="ZUBRtrail" width="183" height="45"></a>
  <nav id="nav" aria-label="Основное меню">${headerMenu(d)}${links}<div class="mobile-nav">${phone(c.phone)}${quote()}</div></nav>
  <div class="tools"><button class="icon square" data-search aria-label="Поиск по сайту">${icon('search')}</button>
  <a class="icon square" href="compare.html" aria-label="Сравнить технику">${icon('compare')}<b data-total hidden></b></a>
  ${phone(c.phone)}${quote()}<button class="icon square menu" aria-controls="nav" aria-expanded="false" aria-label="Меню" data-menu>${icon('menu')}</button></div></div></header>`,
- `<section class="closing scenic-road">${media('road.webp','')}<div class="wrap"><h2>Ваш груз. Ваш маршрут.<br>Ваш <em>ZubrTrail.</em></h2><p>Подберём комплектацию, рассчитаем стоимость и предложим условия приобретения.</p>${quote('','Получить предложение')}</div></section>
+ `<section class="closing scenic-road">${media('road.webp','')}<div class="wrap"><h2>Ваш груз. Ваш маршрут.<br>Ваш <em>${wordmark}.</em></h2><p>Подберём комплектацию, рассчитаем стоимость и предложим условия приобретения.</p>${quote('','Получить предложение')}</div></section>
  <footer><div class="wrap"><div class="foot">
- <div><a href="index.html" class="brand"><img src="logo-outline.svg" alt="ZubrTrail" width="159" height="57"></a><p>${e(c.name)}<br>УНП ${e(c.unp)}</p><p>${e(c.address)}</p></div>
+ <div><a href="index.html" class="brand"><img src="logo-outline.svg${logoQuery}" alt="ZUBRtrail" width="183" height="45"></a><p>${e(c.name)}<br>УНП ${e(c.unp)}</p><p>${e(c.address)}</p></div>
  <div><strong>Техника</strong><a href="catalog.html">Каталог</a><a href="index.html#pick">Подбор по грузу</a><a href="compare.html">Сравнение</a><a href="stock.html">В наличии</a></div>
  <div><strong>Покупателям</strong><a href="lease.html">Условия приобретения</a><a href="service.html">Сервис и запчасти</a><a href="factory.html">О заводе</a><a href="news.html">Новости и материалы</a></div>
  <div><strong>Отдел продаж</strong>${phone(c.phone)}<a href="mailto:${e(c.email)}">${e(c.email)}</a><a href="contacts.html">Все контакты и реквизиты</a><div class="social">${['Telegram','VK','YouTube','RuTube'].map(n=>`<a href="${e(c[n.toLowerCase()])}">${n}</a>`).join('')}</div></div></div>
- <div class="legal"><span>© ZubrTrail · ${e(c.name)}</span><a href="privacy.html">Обработка персональных данных</a><a href="#main">Наверх ↑</a></div></div></footer>
+ <div class="legal"><span>© ${wordmark} · ${e(c.name)}</span><a href="privacy.html">Обработка персональных данных</a><a href="#main">Наверх ↑</a></div></div></footer>
  <a hidden class="tray" href="compare.html">${icon('compare')} Сравнить <span></span> ${icon('arrow')}</a><dialog id="modal"><button class="icon close" data-close aria-label="Закрыть">${icon('close')}</button><div id="panel"></div></dialog><div class="toast" role="status"></div>`];
 }
 const views500=new Map([
- ['zt500-harvest.avif',{view:'harvest',alt:'Красный четырёхосный полуприцеп ZubrTrail 500 с зерном на дороге среди полей, вид сверху и сзади'}],
- ['zt500-rear.avif',{view:'rear',alt:'Красный полуприцеп ZubrTrail 500 с зерном со стороны задних ворот'}],
- ['zt500-front.avif',{view:'front',alt:'Красный полуприцеп ZubrTrail 500 со стороны передней площадки и гидроцилиндра'}],
- ['zt500-road.avif',{view:'road',alt:'Красный четырёхосный полуприцеп ZubrTrail 500 с зерном на загородной трассе'}]
+ ['zt500-harvest.avif',{view:'harvest',alt:'Красный четырёхосный полуприцеп ZUBRtrail 500 с зерном на дороге среди полей, вид сверху и сзади'}],
+ ['zt500-rear.avif',{view:'rear',alt:'Красный полуприцеп ZUBRtrail 500 с зерном со стороны задних ворот'}],
+ ['zt500-front.avif',{view:'front',alt:'Красный полуприцеп ZUBRtrail 500 со стороны передней площадки и гидроцилиндра'}],
+ ['zt500-road.avif',{view:'road',alt:'Красный четырёхосный полуприцеп ZUBRtrail 500 с зерном на загородной трассе'}]
 ]);
 function slidePhoto(image,lazy){
  const shot=views500.get(image);
@@ -38,11 +39,11 @@ function slidePhoto(image,lazy){
  return `<div class="motion-bg trailer-photo">${media(image,shot.alt,lazy)}</div>`;
 }
 function hero(d){
- return `<section class="hero motion-hero" data-scroll-target="#pick" aria-label="ZubrTrail"><div class="slides">${d.slides.map((s,i)=>s.diagram==='zt500'?blueprintSlide(s,i):`<div class="slide" ${views500.has(s.image)?`data-view="${views500.get(s.image).view}"`:''} ${i?'hidden':''}>
+ return `<section class="hero motion-hero" data-scroll-target="#pick" aria-label="ZUBRtrail"><div class="slides">${d.slides.map((s,i)=>s.diagram==='zt500'?blueprintSlide(s,i):`<div class="slide" ${views500.has(s.image)?`data-view="${views500.get(s.image).view}"`:''} ${i?'hidden':''}>
  ${slidePhoto(s.image,!!i)}
- <div class="wrap"><div class="hero-copy"><div class="slogan eyebrow">${e(s.tag)}</div>
- <${i?'h2':'h1'}>${animatedTitle(s.title.split('|').map((l,n,a)=>n===a.length-1?`<em>${e(l)}</em>`:e(l)).join('<br>'))}</${i?'h2':'h1'}>
- ${s.text.split(/\n\s*\n/).map(p=>`<p class="motion-lead">${e(p)}</p>`).join('')}
+ <div class="wrap"><div class="hero-copy"><div class="slogan eyebrow">${brandLabel(s.tag)}</div>
+ <${i?'h2':'h1'}>${animatedTitle(s.title.split('|').map((l,n,a)=>n===a.length-1?`<em>${brandText(l)}</em>`:brandText(l)).join('<br>'))}</${i?'h2':'h1'}>
+ ${s.text.split(/\n\s*\n/).map(p=>`<p class="motion-lead">${brandText(p)}</p>`).join('')}
  <div class="actions">${link(s.link,s.label)}${link('catalog.html','Каталог техники','glass','grid')}</div></div></div></div>`).join('')}</div>
  <div class="wrap slide-foot motion-facts"><div class="hero-nav"><span aria-live="polite">01</span><div><b style="width:${100/d.slides.length}%"></b></div><small>${String(d.slides.length).padStart(2,'0')}</small>
  <button class="icon" data-slide="-1" aria-label="Предыдущий слайд">${icon('back')}</button><button class="icon" data-slide="1" aria-label="Следующий слайд">${icon('arrow')}</button></div></div></section>`
@@ -50,7 +51,7 @@ function hero(d){
 const pick=d=>`<section class="wrap section picker" id="pick">
  <div class="row"><div>${heading('Подбор техники','Что вы перевозите?')}</div><div class="switch">${Object.entries(pickerGroups).map(([k,t])=>`<button data-mode="${k}" aria-pressed="${k==='cargo'}">${t}</button>`).join('')}</div></div>
  <div id="choices" data-motion-list>${choices(d,'cargo')}</div>
- <form action="catalog.html" class="bridge" data-motion-reveal><strong>Уже знаете модель?</strong><label class="searchbox">${icon('search')}<input type="search" aria-label="Быстрый поиск модели" name="q" placeholder="Например, ZubrTrail 500 или 2216" required maxlength="80"></label><button class="btn dark">Найти ${icon('arrow')}</button></form></section>`;
+ <form action="catalog.html" class="bridge" data-motion-reveal><strong>Уже знаете модель?</strong><label class="searchbox">${icon('search')}<input type="search" aria-label="Быстрый поиск модели" name="q" placeholder="Например, ZUBRtrail 500 или 2216" required maxlength="80"></label><button class="btn dark">Найти ${icon('arrow')}</button></form></section>`;
 
 const tech=[
  ['Задняя разгрузка','Для приёмки сзади можно выбрать клапан для насыпного груза или клапан-ворота для чередования зерна и паллет.','500','catalog.html?unload=rear','https://rutube.ru/video/49f86f4e86f60d7813992f045a4a5489/'],
@@ -73,11 +74,11 @@ const stock=d=>{
  let confirmed=d.models.filter(m=>m.available==='yes');
  const listed=[['500','Самосвал с четырьмя осями, кузов 49–55 м³'],['545','Алюминиевый самосвал, задняя разгрузка'],['150','Подвижный пол, кузов 90 м³']];
  return `<p class="lead">${confirmed.length?'Наличие и цену выбранной комплектации уточните перед поездкой.':'На сайте завода эти серии отмечены как доступные. Точный состав, цену и дату выдачи уточнит отдел продаж.'} <a class="textlink" href="https://www.satpricep.by/">Данные завода ↗</a></p>`+
- grid(confirmed.length?results(d,confirmed):listed.map(([id,text])=>{const f=family(d,id);if(!f)return '';return `<article class="card"><a class="photo motion-image" href="model-${id}.html">${media(f.main.photos[0],id)}</a><div class="copy"><div class="caps">Наличие по запросу</div><h3>ZubrTrail ${id}</h3><p>${text}</p><small>Покупка у завода или подбор лизинга</small>${quote(f.main.key,'Уточнить наличие','dark')}</div></article>`}).join(''));
+ grid(confirmed.length?results(d,confirmed):listed.map(([id,text])=>{const f=family(d,id);if(!f)return '';return `<article class="card"><a class="photo motion-image" href="model-${id}.html">${media(f.main.photos[0],id)}</a><div class="copy"><div class="caps">Наличие по запросу</div><h3>${wordmark} ${id}</h3><p>${text}</p><small>Покупка у завода или подбор лизинга</small>${quote(f.main.key,'Уточнить наличие','dark')}</div></article>`}).join(''));
 };
-const shipments=d=>grid(d.shipments.map(s=>`<article class="story" data-motion-reveal>${media(s.image||family(d,s.model)?.main.photos[0], 'Заводское фото серии '+s.model)}<div class="caps">${e(s.date)} · ZubrTrail ${e(s.model)}</div><h3>${e(s.title)}</h3><p>${e(s.text)}</p>${link(s.url,'Смотреть видео','border','play')}</article>`).join(''))+'<small>На фото представлены серии техники. Конкретные машины показаны в заводских видео под маркировкой SAT.</small>';
+const shipments=d=>grid(d.shipments.map(s=>`<article class="story" data-motion-reveal>${media(s.image||family(d,s.model)?.main.photos[0], 'Заводское фото серии '+s.model)}<div class="caps">${e(s.date)} · ${wordmark} ${e(s.model)}</div><h3>${e(s.title)}</h3><p>${e(s.text)}</p>${link(s.url,'Смотреть видео','border','play')}</article>`).join(''))+'<small>На фото представлены серии техники. Конкретные машины показаны в заводских видео под маркировкой SAT.</small>';
 const service=d=>`<div class="split service" data-motion-reveal><div>${heading('После покупки','Сервис и запчасти')}<p>Для обращения укажите модель, год выпуска и VIN. Для заказа детали приложите к письму её фотографию и каталожный номер.</p>${link('service.html','В сервисный раздел','glass')}</div><div><div><span>Гарантия и техническая поддержка</span>${phone(d.company.service)}</div><div><span>Подбор запасных частей</span>${phone(d.company.parts)}</div></div></div>`;
-const news=(d,all=false)=>grid([...d.promotions,...d.articles].slice(0,all?undefined:3).map(a=>`<a class="story" data-motion-reveal href="news-${a.slug}.html">${media(family(d,a.image)?.main.photos[0]||a.image,'')}<div class="caps">${e(a.label)}</div><h3>${e(a.title)} ${icon('up')}</h3></a>`).join(''));
+const news=(d,all=false)=>grid([...d.promotions,...d.articles].slice(0,all?undefined:3).map(a=>`<a class="story" data-motion-reveal href="news-${a.slug}.html">${media(family(d,a.image)?.main.photos[0]||a.image,'')}<div class="caps">${e(a.label)}</div><h3>${brandText(a.title)} ${icon('up')}</h3></a>`).join(''));
 export function home(d){
  return hero(d)+pick(d)+block(`<div class="row"><div>${heading('Каталог','Модельный ряд')}</div>${link('catalog.html','Все '+qty(d.models.length),'border')}</div>`+grid(d.families.map(f=>card(d,f,d.models.filter(m=>m.id===f.id))).join('')),'light')+
  block(heading('Устройство техники','Технологии и решения')+techView(d),'night')+
@@ -99,7 +100,7 @@ function catalog(d,state){
  <div><div class="row counted"><strong id="count" aria-live="polite">${qty(ms.length)}</strong><label class="check"><input type="checkbox" id="series" checked>По семействам</label></div>
  <div id="chips"></div><div class="cards" id="results" data-motion-list>${results(d,ms,true)}</div></div></div></div>`
 }
-const factory=d=>`<div class="split intro"><div><h2>С 1946 года в Бобруйске</h2><p>Завод вырос из авторемонтной мастерской. В 1960 году предприятие начало выпускать нестандартное оборудование, в 1997 году получило имя «Спецавтотехника». В 2026 году завод зарегистрировал марку ZubrTrail.</p>
+const factory=d=>`<div class="split intro"><div><h2>С 1946 года в Бобруйске</h2><p>Завод вырос из авторемонтной мастерской. В 1960 году предприятие начало выпускать нестандартное оборудование, в 1997 году получило имя «Спецавтотехника». В 2026 году завод зарегистрировал марку ${wordmark}.</p>
  <p>Собственная конструкторская служба готовит документацию по техническому заданию заказчика. Производство включает обработку металла, сварку, сборку и проверку узлов. Загрузку цехов и возможную дату выпуска уточняйте при заказе.</p>
  ${link('https://www.satpricep.by/o-zavode/about/','История и сертификаты завода','border','up')}</div>${media('yard.webp','Производственная площадка в Бобруйске',false)}</div>
  ${grid([['cutting.webp','Обработка металла','По чертежам конструкторов готовят детали для сварки. Для раскроя листов используют плазменную резку.'],[frameWelding,'Сварочные работы','На заводе сваривают элементы кузова и рамы. Конструкцию согласуют с учётом груза и дорожных условий.'],['assembly.webp','Сборка и контроль','При сборке устанавливают осевые агрегаты. Перед передачей машины проверяют узлы и настройки.']].map(([img,h,t])=>`<article class="story" data-motion-reveal>${media(img,h)}<h3>${h}</h3><p>${t}</p></article>`).join(''))}
@@ -114,29 +115,29 @@ export function pages(d){
  function add(path,title,description,body,extra={}){
   all.push({file:path+'.html',title,description,body,...extra});
  }
- add('index','Прицепы и полуприцепы завода «СпецАвтотехника»','ZUBRTRAIL — бренд прицепной техники завода «СпецАвтотехника» в Бобруйске. О производстве, моделях прицепов и полуприцепов, подборе техники по грузу и отрасли.',home(d),{landing:true});
- add('catalog','Каталог техники','Сравните объём, оси, материал кузова и грузоподъёмность техники ZubrTrail. Поиск по заводскому индексу и модели.',catalog(d,{}));
+ add('index','Прицепы и полуприцепы завода «СпецАвтотехника»','ZUBRtrail — бренд прицепной техники завода «СпецАвтотехника» в Бобруйске. О производстве, моделях прицепов и полуприцепов, подборе техники по грузу и отрасли.',home(d),{landing:true});
+ add('catalog','Каталог техники','Сравните объём, оси, материал кузова и грузоподъёмность техники ZUBRtrail. Поиск по заводскому индексу и модели.',catalog(d,{}));
  for(const k of Object.keys(pickerGroups))for(const [v,t] of Object.entries(d.groups[k])){
   const state={[k]:v},ms=d.models.filter(m=>matches(m,state,d));
   const title=k==='type'?t:k==='industry'?'Полуприцепы · '+t.toLowerCase():'Перевозка грузов · '+t.toLowerCase();
   const models=[...new Set(ms.map(m=>m.id))].join(', ');
-  add(k+'-'+v,title,`${t}. Подходящие серии ZubrTrail ${models}. Сравнение комплектаций и запрос стоимости у производителя.`,`<p class="lead">${qty(ms.length)} по этому направлению. Модельный ряд ZubrTrail ${models}. Выберите условия перевозки и сравните характеристики.</p>`+catalog(d,state),{parent:'catalog'});
+  add(k+'-'+v,title,`${t}. Подходящие серии ZUBRtrail ${models}. Сравнение комплектаций и запрос стоимости у производителя.`,`<p class="lead">${qty(ms.length)} по этому направлению. Модельный ряд ${wordmark} ${models}. Выберите условия перевозки и сравните характеристики.</p>`+catalog(d,state),{parent:'catalog'});
  }
  for(const f of d.families){
   const similar=d.families.filter(x=>x!==f).sort((a,b)=>[b,a].map(x=>x.main.cargo.filter(k=>f.main.cargo.includes(k)).length).reduce((x,y)=>x-y)).slice(0,3);
-  add('model-'+f.id,'ZubrTrail '+f.id+' · '+f.name,f.description,`<div id="model" data-motion-list data-id="${f.id}">${model(d,f.main)}</div><section>${heading('Сравнить','Другие серии')}${grid(similar.map(x=>card(d,x,d.models.filter(m=>m.id===x.id))).join(''))}</section>`,{family:f,parent:'catalog'});
+  add('model-'+f.id,'ZUBRtrail '+f.id+' · '+f.name,f.description,`<div id="model" data-motion-list data-id="${f.id}">${model(d,f.main)}</div><section>${heading('Сравнить','Другие серии')}${grid(similar.map(x=>card(d,x,d.models.filter(m=>m.id===x.id))).join(''))}</section>`,{family:f,parent:'catalog'});
  }
  add('stock','Техника в наличии','Серии, доступность которых можно уточнить у отдела продаж. Запросить цену и комплектацию.',stock(d));
  add('compare','Сравнение техники','Сопоставьте до четырёх исполнений по нагрузкам, габаритам, осям и оборудованию.','<div id="compare"></div>');
  add('factory','О заводе','Как ООО «Спецавтотехника» производит полуприцепы в Бобруйске. История, технологические операции, материалы с отгрузок.',factory(d));
- add('lease','Калькулятор лизинга','Предварительный расчёт аванса и ежемесячных платежей для техники ZubrTrail. Условия приобретения.',lease(d));
+ add('lease','Калькулятор лизинга','Предварительный расчёт аванса и ежемесячных платежей для техники ZUBRtrail. Условия приобретения.',lease(d));
  add('news','Новости и материалы','Новости завода, выставки, сравнения и практические рекомендации по выбору техники.',news(d,true));
- for(const a of [...d.promotions,...d.articles])add('news-'+a.slug,a.title,a.text.slice(0,160),`<article class="split intro"><div>${tag(a.label)}${a.text.split('\n').map(s=>`<p>${e(s)}</p>`).join('')}${link(a.link,a.button)}</div>${media(family(d,a.image)?.main.photos[0]||a.image,a.title,false)}</article>`,{parent:'news',article:true});
- add('service','Сервис и запчасти','Контакты сервиса ZubrTrail, гарантийное обслуживание и заказ запасных частей по VIN.',grid([
+ for(const a of [...d.promotions,...d.articles])add('news-'+a.slug,a.title,a.text.slice(0,160),`<article class="split intro"><div>${tag(a.label)}${a.text.split('\n').map(s=>`<p>${brandText(s)}</p>`).join('')}${link(a.link,a.button)}</div>${media(family(d,a.image)?.main.photos[0]||a.image,a.title,false)}</article>`,{parent:'news',article:true});
+ add('service','Сервис и запчасти','Контакты сервиса ZUBRtrail, гарантийное обслуживание и заказ запасных частей по VIN.',grid([
  ['Сервис',c.service,'Укажите VIN, год выпуска, пробег и признаки неисправности. Согласуйте время приёмки со специалистом.','Запросить сервис'],
  ['Гарантия',c.service,'Для проверки условий по вашей машине подготовьте паспорт техники, дату передачи и описание неисправности.','Гарантийное обращение'],
  ['Запасные части',c.parts,'Подготовьте VIN, наименование узла, номер и количество деталей. Фотографию можно приложить к письму.','Запросить запчасти']].map(([h,n,p,a])=>`<article class="box" data-motion-reveal><h2>${h}</h2><p>${p}</p>${phone(n)}${quote('',a,'dark')}</article>`).join(''))+link('https://www.satpricep.by/remont-i-obsluzhivanie/zagruzki/','Руководства завода','border','up'));
- add('contacts','Контакты и реквизиты','Адрес и контакты производителя ZubrTrail. Отдел продаж, сервис и запасные части в Бобруйске.',`<div class="split"><div class="box" data-motion-reveal>${tag('Продажи')}${phone(c.phone)}<a class="phone" href="mailto:${e(c.email)}">${e(c.email)}</a><p>${e(c.hours)}</p>${quote('','Получить консультацию')}<h3>Сервис</h3>${phone(c.service)}<h3>Запасные части</h3>${phone(c.parts)}</div><div>${media('yard.webp','Завод в Бобруйске',false)}<h3>${e(c.name)}</h3><p>${e(c.address)}<br>УНП ${e(c.unp)}</p>${link('https://www.satpricep.by/kontakty/','Реквизиты и схема проезда','border','up')}</div></div>`);
+ add('contacts','Контакты и реквизиты','Адрес и контакты производителя ZUBRtrail. Отдел продаж, сервис и запасные части в Бобруйске.',`<div class="split"><div class="box" data-motion-reveal>${tag('Продажи')}${phone(c.phone)}<a class="phone" href="mailto:${e(c.email)}">${e(c.email)}</a><p>${e(c.hours)}</p>${quote('','Получить консультацию')}<h3>Сервис</h3>${phone(c.service)}<h3>Запасные части</h3>${phone(c.parts)}</div><div>${media('yard.webp','Завод в Бобруйске',false)}<h3>${e(c.name)}</h3><p>${e(c.address)}<br>УНП ${e(c.unp)}</p>${link('https://www.satpricep.by/kontakty/','Реквизиты и схема проезда','border','up')}</div></div>`);
  add('privacy','Обработка персональных данных','Как работает форма, что сохраняется в браузере, как связаться с предприятием.',`<article class="reading" data-motion-reveal><h2>Заявка на сайте</h2><p>В тестовой версии введённые имя, телефон, регион и комментарий используются в браузере для составления письма. Форма не передаёт их на сервер. Если вы отправите письмо через свою почтовую программу, выбранные вами данные поступят в ${e(c.name)} для ответа на обращение.</p><h2>Настройки браузера</h2><p>Для сравнения сохраняются коды выбранных исполнений. Для текущей вкладки сохраняются метки рекламного перехода и домен источника. Удалите данные сайта в браузере, чтобы очистить их. Сторонние счётчики в тестовой версии отключены.</p><p>По вопросам об обработке данных свяжитесь с предприятием по адресу ${e(c.email)}.</p>${link('https://www.satpricep.by/o-zavode/privacy/','Политика предприятия','border','up')}</article>`);
  return all;
 }

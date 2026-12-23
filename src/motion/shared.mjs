@@ -15,10 +15,11 @@ export const motionHead=`<script>
  setTimeout(()=>root.classList.remove('power-entering','power-arrived'),3800);
 })();
 </script>`;
-export const motionLayers=`<div class="power-page-wipe" aria-hidden="true">
+export const renderMotionLayers=(brand='ZUBR <b>TRAIL</b>')=>`<div class="power-page-wipe" aria-hidden="true">
  <div class="power-page-wipe__layer power-page-wipe__layer--red"></div>
  <div class="power-page-wipe__layer power-page-wipe__layer--dark"></div>
- <span class="power-page-wipe__brand">ZUBR <b>TRAIL</b></span></div><div class="motion-progress" aria-hidden="true"></div>`;
+ <span class="power-page-wipe__brand">${brand}</span></div><div class="motion-progress" aria-hidden="true"></div>`;
+export const motionLayers=renderMotionLayers();
 
 import {readFile} from 'node:fs/promises';
 const source=name=>readFile(new URL(name,import.meta.url),'utf8');

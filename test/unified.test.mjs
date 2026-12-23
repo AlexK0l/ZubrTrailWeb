@@ -2,8 +2,8 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {existsSync,readFileSync,readdirSync} from 'node:fs';
 import {prepare,config} from '../src/unified/data.mjs';
-import {comparison,payment,matches,facets,model,origin,e} from '../src/unified/shared.mjs';
-import {motionHead,motionLayers,powerCSS,powerJS} from '../src/motion/shared.mjs';
+import {comparison,payment,matches,facets,model,origin,e,wordmark,brandText} from '../src/unified/shared.mjs';
+import {motionHead,renderMotionLayers,powerCSS,powerJS} from '../src/motion/shared.mjs';
 const d=prepare(config),root='dist/motion/site/';
 test('Unified project · compatible selectors and valid products',()=>{
  assert.ok(d.models.length>0);
@@ -42,10 +42,29 @@ test('Unified homepage · the opening slide renders its title, paragraphs and pr
  const heading=intro.match(/<h1>(.*?)<\/h1>/)[1].replace(/<[^>]+>/g,'');
  assert.equal(heading,e(first.title.replaceAll('|',' ')));
  const paragraphs=[...intro.matchAll(/<p class="motion-lead">(.*?)<\/p>/g)].map(m=>m[1]);
- assert.equal(paragraphs.join('\n\n'),e(first.text));
+ assert.equal(paragraphs.join('\n\n'),brandText(first.text));
  assert.ok(intro.includes('src="media/'+first.image+'"'));
  assert.ok(intro.includes('fetchpriority="high"'));
  assert.ok(html.match(/property="og:image" content="([^"]+)"/)[1].endsWith('/media/'+first.image));
+});
+
+test('Unified brand · case, weight markup and plain metadata remain consistent',()=>{
+ assert.equal(wordmark,'<span class="zt-name"><b>ZUBR</b>trail</span>');
+ assert.equal(brandText('<i>ZUBRTRAIL</i>'),`&lt;i&gt;${wordmark}&lt;/i&gt;`);
+ const file=name=>readFileSync(root+name,'utf8');
+ assert.ok(file('index.html').includes('прицепной техники — '+wordmark+','));
+ assert.ok(file('factory.html').includes('марку '+wordmark+'.'));
+ for(const path of readdirSync(root).filter(f=>f.endsWith('.html'))){
+  const html=file(path);
+  assert.ok(html.includes('© '+wordmark),path);
+  assert.equal(JSON.parse(html.match(/<script type="application\/ld\+json">(.+?)<\/script>/)[1])['@graph'][0].brand,'ZUBRtrail');
+  assert.doesNotMatch(html.replaceAll('ZubrTrailWeb',''),/ZubrTrail|ZUBRTRAIL|ZUBR TRAIL/,path);
+ }
+ for(const m of d.models){
+  assert.ok(model(d,m,true).includes('<h2>'+wordmark+' '+m.id+'</h2>'));
+  assert.ok(file('specs/'+m.key+'.html').includes('<h1>'+wordmark+' '+m.id+'</h1>'));
+  assert.ok(matches(m,{q:'ZUBRtrail '+m.id},d));
+ }
 });
 
 test('Unified project · every page ships the same Motion Edition engine as variant 12',()=>{
@@ -54,7 +73,8 @@ test('Unified project · every page ships the same Motion Edition engine as vari
  for(const path of readdirSync(root).filter(name=>name.endsWith('.html'))){
   const html=readFileSync(root+path,'utf8');
   assert.match(html,/href="motion\.css(?:\?[^"]*)?"/,path);
-  for(const part of [motionHead,motionLayers,'data-version="motion"','src="power-motion.js"']){
+  assert.match(html,/src="power-motion\.js\?v=[a-f0-9]{16}"/,path);
+  for(const part of [motionHead,renderMotionLayers(wordmark),'data-version="motion"']){
    assert.ok(html.includes(part),path+' is missing '+part.slice(0,40));
   }
   assert.equal(html.includes('motion-hero'),path==='index.html',path);

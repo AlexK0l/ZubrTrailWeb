@@ -13,10 +13,13 @@ function svg(box,body,outlined=false){
   : body;
  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box}">${mark}</svg>`;
 }
-export async function brandAssets(dir){
+export async function brandAssets(dir,{inlineName=false}={}){
+ // The unified site pairs the original bison with a single-line brand name.
+ const logo=inlineName?symbol+
+  `<text transform="translate(234 66) skewX(-10)" font-family="Arial, sans-serif" font-size="54" letter-spacing="-2" textLength="227" lengthAdjust="spacingAndGlyphs" fill="#060606"><tspan font-weight="700"><tspan fill="#ed1018">Z</tspan>UBR</tspan>trail</text>`:artwork;
  for(const [name,box,body,outlined] of [
-   ['logo','110 4 242 84',artwork,false],
-   ['logo-outline','106 1 250 90',artwork,true],
+   ['logo',inlineName?'106 1 366 90':'110 4 242 84',logo,false],
+   ['logo-outline',inlineName?'106 1 366 90':'106 1 250 90',logo,true],
    ['favicon','106 -15 131 131',symbol,false],
  ]){
    await writeFile(dir+'/'+name+'.svg',svg(box,body,outlined));

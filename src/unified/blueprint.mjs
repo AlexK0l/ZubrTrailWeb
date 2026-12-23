@@ -1,4 +1,4 @@
-import {e,link} from './shared.mjs';
+import {e,link,brandText,brandLabel} from './shared.mjs';
 import {animatedTitle} from '../motion/shared.mjs';
 
 // Orthographic illustration based on the 500 / 2174 outline (sheet 13).
@@ -154,7 +154,7 @@ function dimensions(){
  </g>`;
 }
 export function drawing(){
- return `<svg xmlns="http://www.w3.org/2000/svg" class="bp-svg" viewBox="-12 -10 1020 610" role="img" aria-label="Схема четырёхосного самосвального полуприцепа ZubrTrail 500" stroke-linejoin="round" stroke-linecap="round">
+ return `<svg xmlns="http://www.w3.org/2000/svg" class="bp-svg" viewBox="-12 -10 1020 610" role="img" aria-label="Схема четырёхосного самосвального полуприцепа ZUBRtrail 500" stroke-linejoin="round" stroke-linecap="round">
  <defs>
   <linearGradient id="zt-paint" x2="0.15" y2="1"><stop stop-color="#ef2535"/><stop offset=".55" stop-color="#af1427"/><stop offset="1" stop-color="#70162a"/></linearGradient>
   <linearGradient id="zt-ram"><stop stop-color="#946029"/><stop offset=".45" stop-color="#ffce71"/><stop offset="1" stop-color="#755022"/></linearGradient>
@@ -175,8 +175,8 @@ export function blueprintSlide(s,i){
  return `<div class="slide bp-slide" ${i?'hidden':''}>
  <div class="wrap bp-layout">
   <div class="bp-copy">
-   <div class="bp-head"><div class="slogan eyebrow">${e(s.tag)}</div>
-    <${tag}>${animatedTitle(e(s.title).replace(/ 500$/,' <em>500</em>'))}</${tag}></div>
+   <div class="bp-head"><div class="slogan eyebrow">${brandLabel(s.tag)}</div>
+    <${tag}>${animatedTitle(brandText(s.title).replace(/ 500$/,' <em>500</em>'))}</${tag}></div>
    <div class="bp-list motion-lead" role="group" aria-label="Узлы полуприцепа">
     ${parts.map(([name,detail],n)=>`<button type="button" aria-pressed="false" data-node="${n}" data-detail="${e(detail)}"><b>${index(n)}</b>${e(name)}</button>`).join('')}
    </div>
