@@ -29,6 +29,10 @@
 .slide[data-view] .hero-copy :is(h1,h2){font-size:min(5.1vw,104px)}
 .slide[data-view] .hero-copy p{width:29vw;min-width:0;max-width:23em;text-wrap:pretty}
 .slide[data-view=front] h2{line-height:1.07}
+.slide[data-view=rear] .hero-copy h2{font-size:min(6.95vw,130px);line-height:1.06}
+.slide[data-view=rear] h2 .power-headline-line:first-child{font-size:.6em;margin-bottom:.07em}
+.slide[data-view=rear] h2 .power-headline-line:nth-child(2){color:var(--amber)}
+.slide[data-view=rear] h2 em{color:inherit}
 .slide[data-view=road] h2 .power-headline-line:first-child{font-size:.74em}
 @media(min-width:801px){
  .slide[data-view=rear] .hero-copy h1{font-size:min(4.2vw,80px)}
@@ -49,6 +53,7 @@
  .slide[data-view] .wrap{padding-top:32px;padding-bottom:calc(53vw + 76px)}
  .slide[data-view] .hero-copy :is(h1,h2){font-size:clamp(32px,10.1vw,58px)}
  .slide[data-view=front] .hero-copy h2{font-size:clamp(42px,14.4vw,82px)}
+ .slide[data-view=rear] .hero-copy h2{font-size:clamp(44px,14.4vw,78px)}
  .slide[data-view=road] h2 .power-headline-line:first-child{font-size:1em}
  .slide[data-view] .hero-copy p{width:auto;max-width:27em}
  .trailer-photo{width:122%;inset-block:auto 58px;right:-.2%;

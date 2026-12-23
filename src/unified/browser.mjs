@@ -160,6 +160,16 @@ try{
    assert.equal(await page.locator(sel).evaluate(el=>getComputedStyle(el).animationPlayState),'paused');
   }
   await click('.ticker-pause');
+  if(await page.locator('.slide[data-view=rear]').count()){
+   const grain=page.locator('.slide[data-view=rear]:not([hidden])');
+   assert.equal(await grain.locator('h2').textContent(),'Кузов полон — ZubrTrail доволен.');
+   assert.equal(await page.locator('.hero-nav span').textContent(),'02');
+   assert.equal(await page.locator('.hero-nav small').textContent(),'05');
+   await check('grain '+width);
+   await click('[data-slide="1"]');
+   assert.equal(await page.locator('.slide[data-view=front]:not([hidden]) h2').textContent(),'Полный — и точка.');
+   await checkTrailer();
+  }
   if(await page.locator('.slide[data-view=road]').count()){
    await click('[data-slide="1"]');
    const road=page.locator('.slide[data-view=road]:not([hidden])');

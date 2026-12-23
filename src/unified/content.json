@@ -30,6 +30,14 @@
       "link": "factory.html"
     },
     {
+      "image": "zt500-rear.avif",
+      "tag": "Зерновоз ZubrTrail 500",
+      "title": "Кузов полон —|ZubrTrail|доволен.",
+      "text": "Алюминиевый кузов объёмом 55 м³. Четыре оси SAF.",
+      "label": "Выбрать зерновоз",
+      "link": "type-grain.html"
+    },
+    {
       "image": "zt500-front.avif",
       "tag": "Полуприцеп ZubrTrail 500",
       "title": "Полный —|и точка.",
