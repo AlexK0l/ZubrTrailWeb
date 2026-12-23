@@ -1,5 +1,6 @@
 import {e,qty,quote,icon,link,media,frameWelding,family,page,choices,pickerGroups,facets,card,results,model,matches} from './shared.mjs';
 import {animatedTitle} from '../motion/shared.mjs';
+import {blueprintSlide} from './blueprint.mjs';
 export const nav={'index.html#pick':'Подбор техники','stock.html':'В наличии','lease.html':'Лизинг','service.html':'Сервис и запчасти','factory.html':'О заводе','contacts.html':'Контакты'};
 const phone=n=>`<a class="phone" href="tel:${n.replace(/[^\d+]/g,'')}">${e(n)}</a>`;
 const tag=s=>`<div class="kicker eyebrow">${e(s)}</div>`;
@@ -37,7 +38,7 @@ function slidePhoto(image,lazy){
  return `<div class="motion-bg trailer-photo">${media(image,shot.alt,lazy)}</div>`;
 }
 function hero(d){
- return `<section class="hero motion-hero" data-scroll-target="#pick" aria-label="ZubrTrail"><div class="slides">${d.slides.map((s,i)=>`<div class="slide" ${views500.has(s.image)?`data-view="${views500.get(s.image).view}"`:''} ${i?'hidden':''}>
+ return `<section class="hero motion-hero" data-scroll-target="#pick" aria-label="ZubrTrail"><div class="slides">${d.slides.map((s,i)=>s.diagram==='zt500'?blueprintSlide(s,i):`<div class="slide" ${views500.has(s.image)?`data-view="${views500.get(s.image).view}"`:''} ${i?'hidden':''}>
  ${slidePhoto(s.image,!!i)}
  <div class="wrap"><div class="hero-copy"><div class="slogan eyebrow">${e(s.tag)}</div>
  <${i?'h2':'h1'}>${animatedTitle(s.title.split('|').map((l,n,a)=>n===a.length-1?`<em>${e(l)}</em>`:e(l)).join('<br>'))}</${i?'h2':'h1'}>

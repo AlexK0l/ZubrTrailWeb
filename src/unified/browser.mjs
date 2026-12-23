@@ -43,7 +43,37 @@ try{
     assert.ok(clear,'Factory introduction overlaps the trailer branding at '+width+'px');
    }
   }
-  console.log('Unified site layout',width,[...faults].slice(0,5));
+  await go('index.html?slide=5');
+  const drawing=page.locator('.bp-slide:not([hidden])');
+  await check('assembly '+width);
+  assert.equal(await drawing.locator('[data-node]').count(),8);
+  assert.equal(await drawing.locator('[data-piece]').count(),8);
+  assert.equal(await drawing.locator('.bp-pin').count(),8);
+  assert.equal(await drawing.locator('[data-piece="7"] use').count(),8);
+  assert.equal(await drawing.locator('[data-piece="0"]').evaluate(el=>getComputedStyle(el).animationName),'none');
+  assert.ok(await drawing.evaluate(el=>{
+   const slide=el.getBoundingClientRect();
+   const nav=document.querySelector('.hero-nav').getBoundingClientRect();
+   return [...el.querySelectorAll('.bp-pin,.bp-list button,.bp-piece,.actions>*')].every(part=>{
+    const r=part.getBoundingClientRect();
+    return r.left>=slide.left&&r.right<=slide.right&&r.top>=slide.top&&r.bottom<=nav.top;
+   });
+  }),'Clipped diagram or controls at '+width);
+  await click('[data-node="3"]');
+  assert.equal(await drawing.locator('[data-piece="3"].is-current').count(),1);
+  await click('[data-leader="1"] .bp-pin');
+  assert.equal(await drawing.locator('[data-node="1"]').getAttribute('aria-pressed'),'true');
+  await click('[data-assemble]');
+  assert.equal(await drawing.locator('.bp-dims').evaluate(el=>getComputedStyle(el).opacity),'1');
+  const bodyY=()=>drawing.locator('[data-piece="0"]').evaluate(el=>new DOMMatrix(getComputedStyle(el).transform).f);
+  assert.equal(await bodyY(),0);
+  await click('[data-assemble]');
+  assert.equal(await drawing.locator('.bp-dims').evaluate(el=>getComputedStyle(el).opacity),'0');
+  assert.ok(await bodyY()<0);
+  assert.equal(await drawing.locator('.is-current').count(),0);
+  await click('[data-slide="1"]');
+  assert.equal(await page.locator('.hero-nav span').textContent(),'01');
+  console.log('Unified site layout and eight-part assembly',width,[...faults].slice(0,5));
  }
  await go('index.html#tech-5');
  const activeTech=page.locator('.tech-item:not([hidden])');
@@ -177,6 +207,13 @@ try{
    assert.match(await road.locator('.trailer-photo img').getAttribute('alt'),/ZubrTrail 500/);
    await checkTrailer();
    await check('road '+width);
+   await click('[data-slide="1"]');
+   await page.waitForFunction(()=>document.getAnimations().some(a=>a.animationName==='bp-separate'));
+   await page.waitForFunction(()=>!document.getAnimations().some(a=>a.animationName==='bp-separate'));
+   await click('[data-assemble]');
+   await page.waitForFunction(()=>getComputedStyle(document.querySelector('.bp-dims')).opacity==='1');
+   await click('[data-assemble]');
+   await page.waitForFunction(()=>getComputedStyle(document.querySelector('.bp-dims')).opacity==='0');
   }
   await jump('#pick');
   await page.waitForSelector('.choice.power-in');
