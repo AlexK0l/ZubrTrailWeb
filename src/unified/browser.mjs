@@ -35,10 +35,24 @@ try{
  for(const width of [1440,320,768,390]){
   await page.setViewportSize({width,height:900});
   const files=readdirSync('dist/motion/site').filter(f=>f.endsWith('.html'));
-  for(const path of (width===768||width===390)?['index.html','model-500.html','catalog.html','contacts.html','lease.html']:files){
+  for(const path of (width===768||width===390)?['index.html','model-500.html','catalog.html','contacts.html','lease.html','factory.html']:files){
    await go(path);
    await check(path);
    assert.equal(await page.locator('h1').count(),1,path);
+   if(path==='factory.html'){
+    await checkBrand('.factory-history');
+    const archive=page.locator('.archive-shots img');
+    assert.equal(await archive.count(),5);
+    const photosFit=await archive.evaluateAll(async pics=>{
+     await Promise.all(pics.map(img=>{img.loading='eager';return img.decode()}));
+     return pics.every(img=>{
+      const {left,right,width,height}=img.getBoundingClientRect();
+      return !!img.alt&&img.closest('a').href===img.src&&left>=0&&right<=innerWidth&&width>0&&
+       Math.abs(height-width*img.naturalHeight/img.naturalWidth)<1;
+     });
+    });
+    assert.ok(photosFit,'Factory archive at '+width+'px');
+   }
    if(path==='index.html'&&await page.locator('.slide[data-view=harvest]:not([hidden])').count()){
     await checkBrand('.slide[data-view=harvest] .motion-lead');
     const clear=await page.locator('.slide[data-view=harvest]:not([hidden])').evaluate(slide=>{

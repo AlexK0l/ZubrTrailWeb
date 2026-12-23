@@ -6,6 +6,7 @@ import {resolve,join} from 'node:path';
 import {brandAssets} from '../brand/assets.mjs';
 import {motionHead,renderMotionLayers,powerCSS,powerJS} from '../motion/shared.mjs';
 import {config,prepare} from './data.mjs';
+import {archivePhotos} from './history.mjs';
 import {pages,frame} from './pages.mjs';
 import {e,wordmark,brandText,specRows,warning,origin,catalogUrl,frameWelding} from './shared.mjs';
 const src=fileURLToPath(new URL('.',import.meta.url)),root=resolve(src,'../..');
@@ -37,7 +38,7 @@ export async function build({out=join(root,'dist/motion/site'),base=process.env.
   const crumbs=items.map(([t,path],i)=>i===items.length-1?`<span>${brandText(t)}</span>`:`<a href="${path}">${t}</a> / `).join('');
   const schema=[organization,{'@type':a.article?'Article':file==='catalog.html'||a.parent==='catalog'&&!f?'CollectionPage':'WebPage',name:caption,headline:title,description:desc,url:address(file)}];
   if(!landing)schema.push({'@type':'BreadcrumbList',itemListElement:items.map(([name,url],i)=>({'@type':'ListItem',position:i+1,name,item:address(url)}))});
-  const image=address('media/'+(f?.main.photos[0]||c.slides[0].image));
+  const image=address('media/'+(a.cover||f?.main.photos[0]||c.slides[0].image));
   if(f)schema.push({'@type':'ProductGroup',name:'ZUBRtrail '+f.id,description:f.description,image,brand:{'@type':'Brand',name:'ZUBRtrail'},productGroupID:f.id,manufacturer:organization,hasVariant:d.models.filter(m=>m.id===f.id).map(m=>({'@type':'Product',name:'ZUBRtrail '+m.id+' '+m.name,sku:m.key,url:address(file)+'?edition='+m.key,image:address('media/'+m.photos[0])}))});
   const json=JSON.stringify({'@context':'https://schema.org','@graph':schema}).replaceAll('<','\\u003c');
   const html=`<!doctype html><html lang="ru"><head>
@@ -48,7 +49,7 @@ ${base===demo||['compare.html','privacy.html'].includes(file)?'<meta name="robot
 <link rel="icon" href="favicon.svg"><link rel="preload" href="fonts/Oswald_700Bold.woff" as="font" type="font/woff" crossorigin>
 ${motionHead}<link rel="stylesheet" href="style.css?v=3"><link rel="stylesheet" href="motion.css?v=${motionRev}">
 <script type="application/ld+json">${json}</script><script defer src="power-motion.js?v=${motionRev}"></script><script type="module" src="app.js?v=${rev}"></script>
-</head><body class="motion unified ${landing?'home':'inner'}" data-version="motion">${motionLayers}${header}<main id="main">${landing?body:`<div class="wrap inside"><nav class="crumbs" aria-label="Хлебные крошки">${crumbs}</nav>${f?'':`<h1>${brandText(title)}</h1>`}${body}</div>`}</main>${footer}</body></html>`;
+</head><body class="motion unified ${landing?'home':'inner'}" data-version="motion">${motionLayers}${header}<main id="main">${landing?body:`<div class="wrap inside"><nav class="crumbs" aria-label="Хлебные крошки">${crumbs}</nav>${f||a.ownHeading?'':`<h1>${brandText(title)}</h1>`}${body}</div>`}</main>${footer}</body></html>`;
   if((html.match(/<h1>/g)||[]).length!==1||/undefined|href="(?:javascript:|data:|\/\/)/i.test(html))throw Error('Проверьте страницу '+file);
   // Leave canonical URLs and the sitemap unversioned. GET forms need a hidden field.
   const linked=html.replace(/href="([^"]+\.html)([?"])/g,(match,path,end)=>{
@@ -72,7 +73,7 @@ ${motionHead}<link rel="stylesheet" href="style.css?v=3"><link rel="stylesheet" 
  await save('power-motion.js',powerJS);
  await save('app.js',app.replace("'./shared.mjs'",`'./shared.js?v=${rev}'`).replace("'./catalog.js'",`'./catalog.js?v=${rev}'`));
  const dirs=['src/unified/media','src/photos','src/production/hd','assets/img','src/dimensions'];
- const assets=new Set(['hero.webp','road.webp','cargo.webp',frameWelding,'assembly.webp','steel-frame.avif','cutting.webp','yard.webp','axle.webp',...d.models.flatMap(m=>[...m.photos,m.drawing]),...d.slides.map(s=>s.image),...d.families.map(f=>f.video).filter(v=>v&&/^[\w.-]+\.(mp4|webm)$/i.test(v)),...d.shipments.map(s=>s.image),...[...d.promotions,...d.articles].map(a=>a.image).filter(i=>!d.families.some(f=>f.id===i))].filter(Boolean));
+ const assets=new Set(['hero.webp','road.webp','cargo.webp',frameWelding,'assembly.webp','steel-frame.avif','cutting.webp','yard.webp','axle.webp',...archivePhotos.map(p=>p.file),...d.models.flatMap(m=>[...m.photos,m.drawing]),...d.slides.map(s=>s.image),...d.families.map(f=>f.video).filter(v=>v&&/^[\w.-]+\.(mp4|webm)$/i.test(v)),...d.shipments.map(s=>s.image),...[...d.promotions,...d.articles].map(a=>a.image).filter(i=>!d.families.some(f=>f.id===i))].filter(Boolean));
  for(const name of assets){
   if(!/^[\w.-]+\.(?:webp|jpe?g|png|avif|mp4|webm)$/i.test(name))throw Error('Некорректное имя файла '+name);
   const dir=dirs.find(p=>existsSync(join(root,p,name)));

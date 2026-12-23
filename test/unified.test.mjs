@@ -48,12 +48,27 @@ test('Unified homepage · the opening slide renders its title, paragraphs and pr
  assert.ok(html.match(/property="og:image" content="([^"]+)"/)[1].endsWith('/media/'+first.image));
 });
 
+test('Factory history · anniversary, chronological sections and complete photo archive',()=>{
+ const html=readFileSync(root+'factory.html','utf8');
+ const story=html.match(/<article id="history"[^>]*>([\s\S]+?)<\/article>/)[1];
+ assert.ok(story.includes('<h1><span>80 лет</span> заводу «СпецАвтотехника»</h1>'));
+ assert.deepEqual([...story.matchAll(/<h2>(.*?)<\/h2>/g)].map(m=>m[1]),[
+  'От ремонта автомобилей к выпуску прицепов','Как менялось производство','Завод сегодня'
+ ]);
+ assert.deepEqual([...story.matchAll(/<img src="media\/history-([\w-]+)\.webp"/g)].map(m=>m[1]),
+  ['factory','1973','1982','side','rear']);
+ assert.equal((story.match(/<figcaption>/g)||[]).length,3);
+ assert.match(story,/в 1946 году в Бобруйске[\s\S]+В 1960 году[\s\S]+В 1997 году[\s\S]+К 2001 году[\s\S]+В 2018 году[\s\S]+В 2024 году[\s\S]+В 2026 году/);
+ assert.match(html,/property="og:image" content="[^"]+\/media\/history-factory\.webp"/);
+ assert.ok(html.includes('Отгрузки и эксплуатация'));
+});
+
 test('Unified brand · case, weight markup and plain metadata remain consistent',()=>{
  assert.equal(wordmark,'<span class="zt-name"><b>ZUBR</b>trail</span>');
  assert.equal(brandText('<i>ZUBRTRAIL</i>'),`&lt;i&gt;${wordmark}&lt;/i&gt;`);
  const file=name=>readFileSync(root+name,'utf8');
  assert.ok(file('index.html').includes('прицепной техники — '+wordmark+','));
- assert.ok(file('factory.html').includes('марку '+wordmark+'.'));
+ assert.ok(file('factory.html').includes('прицепной техники — '+wordmark+'.'));
  for(const path of readdirSync(root).filter(f=>f.endsWith('.html'))){
   const html=file(path);
   assert.ok(html.includes('© '+wordmark),path);

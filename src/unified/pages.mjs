@@ -1,5 +1,6 @@
 import {e,wordmark,brandText,brandLabel,qty,quote,icon,link,media,frameWelding,family,page,choices,pickerGroups,facets,card,results,model,matches} from './shared.mjs';
 import {animatedTitle} from '../motion/shared.mjs';
+import {archivePhotos,factoryHistory} from './history.mjs';
 import {blueprintSlide} from './blueprint.mjs';
 export const nav={'index.html#pick':'Подбор техники','stock.html':'В наличии','lease.html':'Лизинг','service.html':'Сервис и запчасти','factory.html':'О заводе','contacts.html':'Контакты'};
 const phone=n=>`<a class="phone" href="tel:${n.replace(/[^\d+]/g,'')}">${e(n)}</a>`;
@@ -83,7 +84,7 @@ export function home(d){
  return hero(d)+pick(d)+block(`<div class="row"><div>${heading('Каталог','Модельный ряд')}</div>${link('catalog.html','Все '+qty(d.models.length),'border')}</div>`+grid(d.families.map(f=>card(d,f,d.models.filter(m=>m.id===f.id))).join('')),'light')+
  block(heading('Устройство техники','Технологии и решения')+techView(d),'night')+
  block(`<div class="row"><div>${heading('Отдел продаж','Техника в наличии')}</div>${link('stock.html','Проверить наличие','border')}</div>`+stock(d),'light')+
- `<section class="plant" id="production" data-motion-reveal>${media(frameWelding,'Сварщик в защитной маске сваривает элементы рамы под кузовом самосвала')}<div class="wrap section">${heading('Бобруйск, Беларусь','Собственное производство')}<p>История завода началась в 1946 году. Сегодня здесь проектируют технику, режут металл, сваривают кузова и собирают шасси.</p>${link('factory.html','Как устроен завод')}</div></section>`+
+ `<section class="plant" id="production" data-motion-reveal>${media(frameWelding,'Сварщик в защитной маске сваривает элементы рамы под кузовом самосвала')}<div class="wrap section">${heading('Бобруйск, Беларусь','Собственное производство')}<p>История завода началась в 1946 году. Сегодня здесь проектируют технику, режут металл, сваривают кузова и собирают шасси.</p>${link('factory.html','История завода')}</div></section>`+
  block(`<div class="split"><div>${heading('Финансирование','Условия приобретения')}${link('lease.html','Рассчитать лизинг')}</div>${terms()}</div>`)+
  block(heading('География поставок','Отгрузки и эксплуатация')+shipments(d),'light')+
  block(service(d),'night')+block(`<div class="row"><div>${heading('Журнал','Новости и материалы')}</div>${link('news.html','Все материалы','border')}</div>`+news(d))
@@ -100,9 +101,8 @@ function catalog(d,state){
  <div><div class="row counted"><strong id="count" aria-live="polite">${qty(ms.length)}</strong><label class="check"><input type="checkbox" id="series" checked>По семействам</label></div>
  <div id="chips"></div><div class="cards" id="results" data-motion-list>${results(d,ms,true)}</div></div></div></div>`
 }
-const factory=d=>`<div class="split intro"><div><h2>С 1946 года в Бобруйске</h2><p>Завод вырос из авторемонтной мастерской. В 1960 году предприятие начало выпускать нестандартное оборудование, в 1997 году получило имя «Спецавтотехника». В 2026 году завод зарегистрировал марку ${wordmark}.</p>
- <p>Собственная конструкторская служба готовит документацию по техническому заданию заказчика. Производство включает обработку металла, сварку, сборку и проверку узлов. Загрузку цехов и возможную дату выпуска уточняйте при заказе.</p>
- ${link('https://www.satpricep.by/o-zavode/about/','История и сертификаты завода','border','up')}</div>${media('yard.webp','Производственная площадка в Бобруйске',false)}</div>
+const factory=d=>`${factoryHistory}
+ ${heading('Производство','Как устроен завод')}
  ${grid([['cutting.webp','Обработка металла','По чертежам конструкторов готовят детали для сварки. Для раскроя листов используют плазменную резку.'],[frameWelding,'Сварочные работы','На заводе сваривают элементы кузова и рамы. Конструкцию согласуют с учётом груза и дорожных условий.'],['assembly.webp','Сборка и контроль','При сборке устанавливают осевые агрегаты. Перед передачей машины проверяют узлы и настройки.']].map(([img,h,t])=>`<article class="story" data-motion-reveal>${media(img,h)}<h3>${h}</h3><p>${t}</p></article>`).join(''))}
  <small>Обработка металла и сборка показаны на архивных фотографиях завода. Иллюстрация сварочных работ создана по заводскому снимку.</small>
  <section class="section">${heading('Заказы завода','Отгрузки и эксплуатация')}${shipments(d)}</section>${quote('','Обсудить индивидуальный заказ')}`;
@@ -129,7 +129,7 @@ export function pages(d){
  }
  add('stock','Техника в наличии','Серии, доступность которых можно уточнить у отдела продаж. Запросить цену и комплектацию.',stock(d));
  add('compare','Сравнение техники','Сопоставьте до четырёх исполнений по нагрузкам, габаритам, осям и оборудованию.','<div id="compare"></div>');
- add('factory','О заводе','Как ООО «Спецавтотехника» производит полуприцепы в Бобруйске. История, технологические операции, материалы с отгрузок.',factory(d));
+ add('factory','О заводе','История завода «СпецАвтотехника» в Бобруйске с 1946 по 2026 год. Архивные фотографии, производство прицепов и полуприцепов, запуск бренда ZUBRtrail.',factory(d),{ownHeading:true,cover:archivePhotos[0].file});
  add('lease','Калькулятор лизинга','Предварительный расчёт аванса и ежемесячных платежей для техники ZUBRtrail. Условия приобретения.',lease(d));
  add('news','Новости и материалы','Новости завода, выставки, сравнения и практические рекомендации по выбору техники.',news(d,true));
  for(const a of [...d.promotions,...d.articles])add('news-'+a.slug,a.title,a.text.slice(0,160),`<article class="split intro"><div>${tag(a.label)}${a.text.split('\n').map(s=>`<p>${brandText(s)}</p>`).join('')}${link(a.link,a.button)}</div>${media(family(d,a.image)?.main.photos[0]||a.image,a.title,false)}</article>`,{parent:'news',article:true});
