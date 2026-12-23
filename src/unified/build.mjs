@@ -36,7 +36,7 @@ export async function build({out=join(root,'dist/motion/site'),base=process.env.
 <meta property="og:title" content="${e(caption)}"><meta property="og:image" content="${e(image)}"><meta property="og:description" content="${e(desc)}">
 ${base===demo||['compare.html','privacy.html'].includes(file)?'<meta name="robots" content="noindex,follow">':''}
 <link rel="icon" href="favicon.svg"><link rel="preload" href="fonts/Oswald_700Bold.woff" as="font" type="font/woff" crossorigin>
-${motionHead}<link rel="stylesheet" href="style.css?v=3"><link rel="stylesheet" href="motion.css?v=4">
+${motionHead}<link rel="stylesheet" href="style.css?v=3"><link rel="stylesheet" href="motion.css?v=5">
 <script type="application/ld+json">${json}</script><script defer src="power-motion.js"></script><script type="module" src="app.js?v=3"></script>
 </head><body class="motion unified ${landing?'home':'inner'}" data-version="motion">${motionLayers}${header}<main id="main">${landing?body:`<div class="wrap inside"><nav class="crumbs" aria-label="Хлебные крошки">${crumbs}</nav>${f?'':`<h1>${e(title)}</h1>`}${body}</div>`}</main>${footer}</body></html>`;
   if((html.match(/<h1>/g)||[]).length!==1||/undefined|href="(?:javascript:|data:|\/\/)/i.test(html))throw Error('Проверьте страницу '+file);
