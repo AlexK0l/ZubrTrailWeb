@@ -18,10 +18,12 @@ try{
  const click=async selector=>page.locator(selector).first().click();
  const checkBrand=async selector=>{
   const mark=page.locator(selector+' .zt-name').first();
-  assert.deepEqual(await mark.evaluate(el=>[
-   el.textContent,getComputedStyle(el).textTransform,getComputedStyle(el).fontWeight,
-   el.querySelector('b').textContent,getComputedStyle(el.querySelector('b')).fontWeight
-  ]),['ZUBRtrail','none','400','ZUBR','700'],selector);
+  assert.deepEqual(await mark.evaluate(async el=>{
+   const prefix=el.querySelector('b'),style=getComputedStyle(prefix),name=getComputedStyle(el);
+   const [face]=await document.fonts.load('900 16px ZubrBlack',prefix.textContent);
+   return [el.textContent,name.textTransform,name.fontWeight,prefix.textContent,style.fontWeight,
+    style.fontFamily.split(',')[0],face?.status,style.fontSize===name.fontSize];
+  }),['ZUBRtrail','none','400','ZUBR','900','ZubrBlack','loaded',true],selector);
  };
  const check=async path=>{
   const dims=await page.evaluate(async()=>{

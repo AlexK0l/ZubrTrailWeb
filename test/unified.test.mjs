@@ -67,6 +67,14 @@ test('Unified brand · case, weight markup and plain metadata remain consistent'
  assert.equal(wordmark,'<span class="zt-name"><b>ZUBR</b>trail</span>');
  assert.equal(brandText('<i>ZUBRTRAIL</i>'),`&lt;i&gt;${wordmark}&lt;/i&gt;`);
  const file=name=>readFileSync(root+name,'utf8');
+ const blackFont='fonts/Inter_900Black-ZUBR.woff';
+ assert.ok(existsSync(root+blackFont));
+ assert.ok(file('motion.css').includes('url('+blackFont+')'));
+ for(const logo of ['logo.svg','logo-outline.svg']){
+  const mark=file(logo).split('aria-label="ZUBRtrail">')[1].split('</g>')[0];
+  assert.equal((mark.match(/<path /g)||[]).length,4);
+  assert.match(mark,/<text [^>]+>trail<\/text>/);
+ }
  assert.ok(file('index.html').includes('прицепной техники — '+wordmark+','));
  assert.ok(file('factory.html').includes('прицепной техники — '+wordmark+'.'));
  for(const path of readdirSync(root).filter(f=>f.endsWith('.html'))){
@@ -77,7 +85,9 @@ test('Unified brand · case, weight markup and plain metadata remain consistent'
  }
  for(const m of d.models){
   assert.ok(model(d,m,true).includes('<h2>'+wordmark+' '+m.id+'</h2>'));
-  assert.ok(file('specs/'+m.key+'.html').includes('<h1>'+wordmark+' '+m.id+'</h1>'));
+  const spec=file('specs/'+m.key+'.html');
+  assert.ok(spec.includes('<h1>'+wordmark+' '+m.id+'</h1>'));
+  assert.ok(spec.includes('url(../'+blackFont+')'));
   assert.ok(matches(m,{q:'ZUBRtrail '+m.id},d));
  }
 });
