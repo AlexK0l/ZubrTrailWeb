@@ -65,7 +65,7 @@ function supports(){
  return foot(110)+end(226,34,63,rect(0,0,78,4)+path('M0 27L78 3M0 3L78 27'))+
    foot(27)+face(224,24,55,circle(0,0,3)+path('M0 0H-16V14H-23','none',white,2));
 }
-function bin(){
+function bin(decal=''){
  const side=`M49 0H733V126H85Z`;
  return face(0,151,210,path(side,redShade,redEdge,2)+path('M53 7H731M88 118H730','none',redEdge))+
    top(85,0,84,rect(0,0,648,151,'#361421',redEdge))+
@@ -75,7 +75,8 @@ function bin(){
     path('M64 9L95 117H723M715 10V115','none',redEdge,.95)+
     seq(42,i=>path(`M${98+14.8*i} 9v107`,'none','#e96470',.5))+
     dots(60,4,4,7)+dots(705,4,4,7)+rect(686,98,4,7,dark,amber)+
-    path('M96 115H707','none',redEdge,1.25))+
+    path('M96 115H707','none',redEdge,1.25)+
+    (decal?`<image href="${e(decal)}" x="289" y="12" width="124" height="103" pointer-events="none"/>`:''))+
    top(49,0,210,rect(0,0,684,5,red,redEdge,1.6)+rect(0,148,684,5,red,redEdge,1.6)+rect(0,0,6,153,red,redEdge,1.5))+
    end(733,0,210,rect(0,0,5,126,red,redEdge)+rect(148,0,5,126,red,redEdge)+rect(0,121,153,5,red,redEdge));
 }
@@ -134,8 +135,9 @@ const guides=[
  const [a,b]=point(x,y,z);
  return `M${round(a+dx)} ${round(b+dy)}L${round(a+tx)} ${round(b+ty)}`;
 }).join('');
-const leader=i=>{
- const points=parts[i][5],[[x,y],,[bx,by]]=points.split(' ').map(p=>p.split(',').map(Number));
+const leader=(i,decal)=>{
+ const points=i===0&&decal?'477,228 505,203 541,203':parts[i][5];
+ const [[x,y],,[bx,by]]=points.split(' ').map(p=>p.split(',').map(Number));
  return `<g class="bp-leader" data-leader="${i}">${path('M'+points,'none',amber,1.6)}${circle(x,y,3.8,amber,dark,1)}
   <g transform="translate(${bx} ${by})"><g class="bp-pin">
    ${circle(0,0,18,'#0b2137',amber,1.75)}
@@ -153,7 +155,7 @@ function dimensions(){
   ${measure(910,477,206,-90,'3 650')}
  </g>`;
 }
-export function drawing(){
+export function drawing(decal=''){
  return `<svg xmlns="http://www.w3.org/2000/svg" class="bp-svg" viewBox="-12 -10 1020 610" role="img" aria-label="Схема четырёхосного самосвального полуприцепа ZUBRtrail 500" stroke-linejoin="round" stroke-linecap="round">
  <defs>
   <linearGradient id="zt-paint" x2="0.15" y2="1"><stop stop-color="#ef2535"/><stop offset=".55" stop-color="#af1427"/><stop offset="1" stop-color="#70162a"/></linearGradient>
@@ -163,9 +165,9 @@ export function drawing(){
  <g class="bp-lines" stroke-dasharray="6 6">${path(guides,'none','#7dbad9',1.2)}</g>
  ${[7,6,5,3,0,2,1,4].map(i=>{
   const [,,draw,x,y]=parts[i];
-  return group(`translate(${x} ${y})`,draw(),`class="bp-piece" data-piece="${i}"`);
+  return group(`translate(${x} ${y})`,i===0?draw(decal):draw(),`class="bp-piece" data-piece="${i}"`);
  }).join('')}
- <g class="bp-lines">${seq(parts.length,leader)}</g>
+ <g class="bp-lines">${seq(parts.length,i=>leader(i,decal))}</g>
  ${dimensions()}
  </svg>`;
 }

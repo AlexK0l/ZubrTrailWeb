@@ -1,10 +1,36 @@
 import {test} from 'node:test';
+import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 import {existsSync,readFileSync,readdirSync} from 'node:fs';
 import {join,dirname} from 'node:path';
 
 const root='dist/motion/site';
 const read=file=>readFileSync(join(root,file),'utf8');
+const assetURL=(id,name)=>{
+ const source=readFileSync(join('src/unified/logos',id,name));
+ assert.ok(source.equals(readFileSync(join(root,id,'banner',name))));
+ return 'banner/'+name+'?v='+createHash('sha256').update(source).digest('hex').slice(0,16);
+};
+test('Trailer banners · five matching views per mark, including the moving body',()=>{
+ const versions=new Set();
+ for(const id of ['hebrew','monolit']){
+  const html=read(id+'/index.html'),css=read(id+'/versions.css');
+  for(const view of ['harvest','rear','front','road','assembly-red']){
+   const name='zt500-'+view+'.avif';
+   const url=assetURL(id,name);
+   assert.ok(html.includes('src="'+url+'"'),url);
+   assert.ok(!html.includes('media/'+name),name);
+   assert.ok(read('index.html').includes('src="media/'+name+'?v='));
+   if(view!=='assembly-red')assert.ok(css.includes('background-image:url("'+url+'")'));
+   if(view==='harvest')assert.ok(html.includes('/'+id+'/'+url+'"'));
+   versions.add(url);
+  }
+  const decal=assetURL(id,'decal.webp');
+  assert.ok(html.split('data-piece="0"')[1].split('data-piece="2"')[0].includes('<image href="'+decal+'"'));
+ }
+ assert.equal(versions.size,10);
+ assert.ok(!read('index.html').includes('banner/decal.webp'));
+});
 const pages=dir=>readdirSync(join(root,dir)).filter(p=>p.endsWith('.html')).sort();
 const links=file=>{
  const html=read(file);

@@ -319,6 +319,30 @@ try{
     },area);
     assert.ok(fits,path+' '+area+' at '+width);
    }
+   if(width===1440||width===390){
+    for(const view of ['harvest','rear','front','road']){
+     await checkTrailer();
+     const active=page.locator('.slide[data-view="'+view+'"]:not([hidden])');
+     assert.ok(await active.evaluate(async el=>{
+      const img=el.querySelector('.trailer-photo img');
+      await img.decode();
+      return img.naturalWidth===1680&&img.naturalHeight===700&&
+       img.src.includes('/banner/')&&getComputedStyle(el,'::before').backgroundImage.includes(img.src);
+     }),path+' '+view);
+     await click('[data-slide="1"]');
+    }
+    const diagram=page.locator('.bp-slide:not([hidden])');
+    await diagram.locator('.bp-photo img').evaluate(img=>img.decode());
+    const decal=diagram.locator('[data-piece="0"] image');
+    assert.ok(await decal.evaluate(async el=>{
+     const img=new Image();
+     img.src=el.getAttribute('href');
+     await img.decode();
+     return img.naturalWidth>0&&el.getBoundingClientRect().width>0;
+    }));
+    assert.match(await page.locator('[data-other-mark]').getAttribute('href'),/slide=5/);
+    console.log('Verified five trailer views and decal on the bin',id,width);
+   }
   }
  }
  await go('hebrew/catalog.html');
