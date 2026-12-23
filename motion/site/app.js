@@ -1,5 +1,5 @@
-import d from './catalog.js';
-import {e,icon,media,model,qty,uniq,get,search,choices,facets,filterLabels,results,matches,comparison,application,payment,fmt,page,link} from './shared.js';
+import d from './catalog.js?v=4';
+import {e,icon,media,model,qty,uniq,get,search,choices,facets,filterLabels,results,matches,comparison,application,payment,fmt,page,link} from './shared.js?v=4';
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)];
 const dialog=$('#modal'),panel=$('#panel'),url=new URL(location.href),args=url.searchParams;
 const saved='zubrtrail_compare_v1',attr='zubrtrail_source';
@@ -57,7 +57,15 @@ function renderModel(key){
  current=m?.id===target.dataset.id?m:d.families.find(f=>f.id===target.dataset.id).main;
  frame=0;target.innerHTML=model(d,current);sync();track('view_item',{edition:current.key})
 }
-if($('#model'))renderModel(args.get('edition'));
+if($('#model')){
+ const key=args.get('edition');
+ renderModel(key);
+ if(key&&key!==current.key){
+  const alert=document.createElement('p');alert.className='warning';
+  alert.textContent='Такого исполнения нет в текущем каталоге. Ниже показано основное исполнение серии.';
+  $('#model').prepend(alert);
+ }
+}
 function peek(key){quick=get(d,key);show(model(d,quick,true),'quick-view');track('quick_view',{edition:key})}
 function photo(id,i){
  const m=get(d,id);frame=(i+m.photos.length)%m.photos.length;
@@ -70,14 +78,22 @@ if(catalog){
  state=JSON.parse(catalog.dataset.state);
  const allKeys=[...Object.keys(filterLabels),'q','sort','view'];
  for(const k of allKeys)if(args.has(k))state[k]=args.get(k).slice(0,100);
- for(const k of Object.keys(filterLabels))if(state[k]&&!d.models.some(m=>matches(m,{[k]:state[k]},d)))delete state[k];
+ // Keep obsolete numeric filters from bookmarked links so they return no results.
+ for(const k of Object.keys(filterLabels)){
+  if((k==='vol'||k==='payload')&&/^\d+(?:\.\d+)?$/.test(state[k]))continue;
+  if(state[k]&&!d.models.some(m=>matches(m,{[k]:state[k]},d)))delete state[k];
+ }
  $('#query').value=state.q||'';$('#sort').value=state.sort||'';
  $('#series').checked=state.view?state.view!=='editions':(!state.q&&!state.sort);
  refresh(false)
 }
 function refresh(change=true){
  const ms=d.models.filter(m=>matches(m,state,d));
- if(state.sort){const k=state.sort.replace('-','');if(['vol','id','payload'].includes(k))ms.sort((a,b)=>(state.sort.startsWith('-')?-1:1)*(parseFloat(a[k])-parseFloat(b[k])))}
+ if(state.sort){const k=state.sort.replace('-','');if(['vol','id','payload'].includes(k))ms.sort((a,b)=>{
+   const av=parseFloat(a[k]),bv=parseFloat(b[k]);
+   if(!Number.isFinite(av)||!Number.isFinite(bv))return Number.isFinite(bv)-Number.isFinite(av);
+   return (state.sort.startsWith('-')?-1:1)*(av-bv);
+  })}
  const focus=document.activeElement?.closest('#facets')?document.activeElement.name:'';
  $('#facets').innerHTML=facets(d,state);if(focus)$('#facets [name="'+focus+'"]')?.focus({preventScroll:true});
  $('#count').textContent=qty(ms.length)+' · Серий '+uniq(ms.map(m=>m.id)).length;
