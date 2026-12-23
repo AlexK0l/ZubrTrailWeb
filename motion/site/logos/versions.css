@@ -1,0 +1,27 @@
+/* Both supplied signs have an aspect ratio close to 1.22. Keep the inscription visible. */
+html{--mark-height:clamp(82px,6.35vw,104px);scroll-padding-top:calc(var(--mark-height) + 32px)}
+body.unified .motion-head{background:#fff}
+.unified .top{height:calc(var(--mark-height) + 16px)}
+.unified .top .brand{width:auto;display:flex;align-items:center}
+.unified .top .brand img{height:var(--mark-height);width:auto;display:block;max-width:none;object-fit:contain}
+.unified .foot .brand{background:white;padding:13px 15px 14px;border-radius:6px;width:min(192px,100%);margin-bottom:8px}
+.unified .foot .brand img{width:100%;height:auto;object-fit:contain}
+.unified .power-page-wipe__layer--dark{background:white}
+.unified .power-page-wipe__brand{display:block;width:min(52vw,42vh,345px);line-height:0;text-shadow:none}
+.unified .power-page-wipe__brand img{display:block;width:100%;height:auto;object-fit:contain}
+.unified .mark-nav{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:12px 24px;padding-top:23px;margin-top:30px;border-top:1px solid var(--line);font-size:14px}
+.mark-nav b{font-size:13px;color:#c5c6cb}
+.mark-nav a{display:inline-flex;align-items:center;gap:10px;padding-block:6px;color:#fff;font-weight:700}
+.mark-nav a:hover,.mark-nav a:focus-visible{color:var(--amber)}
+.mark-nav .switch-mark{margin-left:auto}
+.unified .legal{margin-top:20px}
+@media(max-width:850px){html{--mark-height:76px}}
+@media(max-width:650px){
+ html{--mark-height:69px}
+ .unified .top{height:calc(var(--mark-height) + 12px)}
+ .mark-nav b{width:100%}.mark-nav .switch-mark{margin-left:0}
+ .unified .foot .brand{width:164px}
+}
+@media(max-width:360px){html{--mark-height:64px}}
+@media(max-height:500px) and (orientation:landscape){html{--mark-height:54px}}
+@media print{.unified header.motion-head{display:block;position:static;box-shadow:none}.unified .top{height:auto;margin:0 0 12pt}.unified .top .brand img{height:20mm}.unified .top #nav,.unified .top .tools{display:none}}
