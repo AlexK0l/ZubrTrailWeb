@@ -28,14 +28,15 @@ try{
  const checkTypography=async path=>{
   const issues=await page.evaluate(async monolit=>{
    const errors=[];
-   for(const weight of monolit?[700,900]:[400,700,900]){
+   for(const weight of [400,700,900]){
     const [face]=await document.fonts.load(weight+' 16px "Roboto Slab"','Зубр Ёё ZUBRtrail');
     if(face?.status!=='loaded')errors.push('weight '+weight);
    }
    for(const selector of ['body','p','#nav','.tools .btn','input[type=search]','.motion-lead .zt-name','.bp-svg text']){
     const el=document.querySelector(selector);
-    const family=el&&getComputedStyle(el).fontFamily;
-    if(!family||(monolit?family!=='sans-serif':family.split(',')[0].replaceAll('"','')!=='Roboto Slab'))errors.push(selector+' '+family);
+    const style=el&&getComputedStyle(el);
+    if(!style||style.fontFamily.split(',')[0].replaceAll('"','')!=='Roboto Slab')errors.push(selector+' family');
+    if((selector==='body'||selector==='p')&&style?.fontWeight!=='400')errors.push(selector+' weight');
    }
    const headings=monolit?'h1,h2,h3,.choice strong,h2 .zt-name':'h1,h2,h3,.choice strong';
    for(const el of document.querySelectorAll(headings)){
@@ -378,7 +379,7 @@ try{
    }
   }
  }
- console.log('Verified Roboto Slab headings, sans-serif body in Monolit and unchanged original and Hebrew typography');
+ console.log('Verified Roboto Slab Regular for body copy, Bold and Black headings in Monolit and unchanged original and Hebrew typography');
  await go('hebrew/catalog.html');
  await page.fill('#query','2216');
  assert.equal(await page.locator('#results .card').count(),2);
@@ -390,6 +391,16 @@ try{
  await page.waitForURL(u=>u.pathname.includes('/monolit/model-'));
  await page.locator('#model [data-doc]').first().waitFor({state:'attached'});
  assert.ok((await page.locator('.top .brand img').evaluate(img=>img.src)).includes('/monolit/logo.webp'));
+ const specURL=await page.locator('#model [data-doc]').first().evaluate(link=>link.href);
+ await page.goto(specURL);
+ const specType=await page.evaluate(async()=>{
+  await document.fonts.ready;
+  return ['p','h2','h1'].map(sel=>{
+   const style=getComputedStyle(document.querySelector(sel));
+   return [style.fontFamily.split(',')[0].replaceAll('"',''),style.fontWeight];
+  });
+ });
+ assert.deepEqual(specType,[['Roboto Slab','400'],['Roboto Slab','700'],['Roboto Slab','900']]);
  console.log('Verified both marks at 4 widths, catalog selection across logos and product navigation');
  assert.deepEqual([...faults],[]);
  console.log('Verified unified catalog, search, 4-column comparison, lease, forms and mobile navigation');

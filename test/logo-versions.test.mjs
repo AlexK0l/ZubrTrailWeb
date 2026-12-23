@@ -32,16 +32,19 @@ test('Trailer banners · five matching views per mark, including the moving body
  assert.ok(!read('index.html').includes('banner/decal.webp'));
 });
 const pages=dir=>readdirSync(join(root,dir)).filter(p=>p.endsWith('.html')).sort();
-test('Only Monolit uses generic sans-serif for body copy and Roboto Slab for headings',()=>{
+test('Monolit shares the Roboto Slab body face and retains its own heading weights',()=>{
  const rules=readFileSync('src/unified/logos/monolit/type.css','utf8');
- assert.ok(rules.includes('body{font-family:sans-serif}'));
+ assert.ok(read('style.css').includes('--typeface:"Roboto Slab"'));
+ assert.ok(!rules.includes('sans-serif'));
  assert.ok(rules.includes('font-family:"Roboto Slab"'));
  assert.ok(!rules.includes('@font-face'));
  assert.ok(read('monolit/versions.css').includes(rules));
  assert.ok(!read('hebrew/versions.css').includes(rules));
  assert.ok(!read('style.css').includes(rules));
  for(const name of pages('specs')){
-  assert.ok(read('monolit/specs/'+name).includes(rules),name);
+  const spec=read('monolit/specs/'+name);
+  assert.ok(spec.includes(rules),name);
+  assert.ok(/body\{[^}]*font:[^}]*"Roboto Slab"/.test(spec),name);
   assert.ok(!read('hebrew/specs/'+name).includes(rules),name);
   assert.ok(!read('specs/'+name).includes(rules),name);
  }

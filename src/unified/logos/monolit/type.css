@@ -1,5 +1,4 @@
-:root{--typeface:sans-serif}
-body{font-family:sans-serif}
+/* Body text inherits Roboto Slab Regular from the site and the offline spec. */
 h1,h2,h3,h4,h5,h6,.choice strong,.foot strong,.comp-head a>b,.ways summary{
  font-family:"Roboto Slab",serif;
  font-weight:700
