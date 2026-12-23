@@ -35,6 +35,18 @@ try{
   }
   console.log('Unified site layout',width,[...faults].slice(0,5));
  }
+ await go('catalog.html');
+ await click('.lineup summary');
+ assert.equal(await page.locator('.lineup tbody tr').count(),10);
+ await check('series table');
+ await page.locator('#query').fill('47K');
+ assert.equal(await page.locator('#results .card').count(),3);
+ await click('#results h3 a');
+ await page.waitForURL(/model-47k.html/);
+ await page.selectOption('[data-select=model]','sat47k-p58');
+ assert.match(await page.locator('.spec').innerText(),/35 \(85\)/);
+ await go('catalog.html?vol=40&payload=55');
+ assert.equal(await page.locator('#results .card').count(),0);
  await go('index.html');
  await click('[data-slide="1"]');await click('[data-slide="-1"]');
  await click('[data-mode=industry]');
