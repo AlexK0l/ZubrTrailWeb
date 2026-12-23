@@ -1,5 +1,5 @@
-import d from './catalog.js?v=1ece8970f435e2c3';
-import {catalogUrl,e,icon,media,model,qty,uniq,get,search,choices,facets,filterLabels,results,matches,comparison,application,payment,fmt,page,link} from './shared.js?v=1ece8970f435e2c3';
+import d from './catalog.js?v=2cc017cab84ea9ae';
+import {catalogUrl,e,brandLabel,icon,media,model,qty,uniq,get,search,choices,facets,filterLabels,results,matches,comparison,application,payment,fmt,page,link} from './shared.js?v=2cc017cab84ea9ae';
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)];
 const dialog=$('#modal'),panel=$('#panel'),url=new URL(location.href),args=url.searchParams;
 const saved='zubrtrail_compare_v1',attr='zubrtrail_source';
@@ -91,7 +91,7 @@ function refresh(change=true){
   if(!$('#main h1').dataset.default){
    $('#main h1').textContent='Каталог техники';$('#main h1').dataset.default=1;
    $('.crumbs').innerHTML='<a href="index.html">Главная</a> / Каталог техники';$('.inside>.lead')?.remove();
-   document.title='Каталог техники — ZubrTrail';$('link[rel=canonical]').href=new URL('catalog.html',url);
+   document.title='Каталог техники — ZUBRtrail';$('link[rel=canonical]').href=new URL('catalog.html',url);
   }
   track('filter_catalog',{count:ms.length})
  }
@@ -100,7 +100,7 @@ function refresh(change=true){
 function siteSearch(q){
  const list=d.models.filter(m=>search(m,q,d)),terms=q.trim().toLowerCase();
  const links=d.map.filter(([f,t])=>terms?t.toLowerCase().includes(terms):['catalog.html','service.html','stock.html','lease.html'].includes(f)).slice(0,8);
- $('#hits').innerHTML=links.map(([href,t])=>`<a href="${e(catalogUrl(href))}">${e(t)} ${icon('up')}</a>`).join('')+(terms&&list.length?`<a class="caps" href="${e(catalogUrl('catalog.html?q='+encodeURIComponent(q)))}">Показать всё · ${qty(list.length)}</a>`+list.slice(0,8).map(m=>`<a href="${page(m)}">ZubrTrail ${m.id} · ${e(m.name)}</a>`).join(''):'');
+ $('#hits').innerHTML=links.map(([href,t])=>`<a href="${e(catalogUrl(href))}">${brandLabel(t)} ${icon('up')}</a>`).join('')+(terms&&list.length?`<a class="caps" href="${e(catalogUrl('catalog.html?q='+encodeURIComponent(q)))}">Показать всё · ${qty(list.length)}</a>`+list.slice(0,8).map(m=>`<a href="${page(m)}">${brandLabel('ZUBRtrail '+m.id+' · '+m.name)}</a>`).join(''):'');
  if(!$('#hits').children.length)$('#hits').textContent='Совпадений нет. Попробуйте номер модели.'
 }
 function ask(key,action){
@@ -113,7 +113,7 @@ function draft(form){
  if(values.website||!values.consent||!values.person.trim())return;
  const ph=form.elements.phone;
  if(!/^\+?[\d ()-]+$/.test(ph.value)||!/^\d{7,15}$/.test(ph.value.replace(/\D/g,''))){ph.setCustomValidity('Введите номер телефона с кодом страны');ph.reportValidity();return}
- const subject=lastAction+' · ZubrTrail'+(m?' '+m.id:'');
+ const subject=lastAction+' · ZUBRtrail'+(m?' '+m.id:'');
  const body=[subject,m&&m.name,'Имя — '+values.person,'Телефон — '+values.phone,values.region&&'Регион — '+values.region,values.comment,'Согласие на обработку данных для ответа получено.',...Object.entries(source).map(([k,v])=>k+' = '+v)].filter(Boolean).join('\n');
  // The prepared lead is transient. Do not send customer data to analytics or localStorage.
  const lead={name:values.person,phone:values.phone,region:values.region,comment:values.comment,action:lastAction,model:m?.id,edition:m?.key,configuration:m?.name,consent:true,source};

@@ -531,6 +531,11 @@ if($('.drawing-board')){
   const sequence=words.split('|').map(x=>'<span>'+x+'</span><i>'+divider+'</i>').join('');
   banner.innerHTML='<div class="power-ticker-track" aria-hidden="true"><div>'+sequence+'</div><div>'+sequence+'</div></div>'+
    '<button type="button" class="ticker-pause" aria-pressed="false" aria-label="Пауза анимации">Ⅱ</button>';
+  // Where a custom wordmark is present, reuse it in both copies of the loop.
+  const mark=$('.power-page-wipe__brand .zt-name');
+  if(mark&&words.startsWith('ZUBR TRAIL|')){
+   for(const first of banner.querySelectorAll('.power-ticker-track > div > span:first-child'))first.replaceChildren(mark.cloneNode(true));
+  }
   after.after(banner);
   const pause=banner.querySelector('button');
   function reflect(){
