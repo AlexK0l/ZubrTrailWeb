@@ -1,5 +1,5 @@
 import {products} from '../products.mjs';
-import {readFileSync} from 'node:fs';
+import {readFileSync,readdirSync} from 'node:fs';
 export const config=JSON.parse(readFileSync(new URL('./content.json',import.meta.url)));
 export const groups={
  cargo:{grain:'Зерно',stone:'Щебень и инертные материалы',wood:'Щепа и опилки',pallet:'Паллеты',peat:'Торф и RDF'},
@@ -39,6 +39,9 @@ export function source(){
  });
 }
 const unique=a=>[...new Set(a)];
+// Use the branded copy only in the unified catalog. Detail shots keep their source files.
+const media=new Set(readdirSync(new URL('./media/',import.meta.url)));
+const catalogPhoto=name=>media.has('zt-'+name)?'zt-'+name:name;
 export function prepare(c){
  const families=c.families.filter(f=>f.visible!==false),base=source(),byKey=new Map(base.map(m=>[m.key,m]));
  for(const item of c.editions)byKey.set(item.key,{...byKey.get(item.key),...item});
@@ -61,7 +64,7 @@ export function prepare(c){
   m.index=s['Индекс исполнения']||'';
   m.name=m.customName||[m.vol.length>1?'Зерновоз':m.vol[0]+' м³',s['Форма кузова'],m.ax==='3+1'?m.ax:m.ax+' оси',m.make,m.index&&'инд. '+m.index].filter(Boolean).join(' · ');
   if(models.some(n=>n.id===m.id&&n.name===m.name))m.name+=' · стр. '+m.page;
-  m.photos=unique([...f.photos,...m.photos]);
+  m.photos=unique([...f.photos,...m.photos].map(catalogPhoto));
   if(!m.photos.length)throw Error('Добавьте фотографию для '+m.id);
   models.push(m);
  }

@@ -115,6 +115,22 @@ test('Unified project · every page ships the same Motion Edition engine as vari
  }
 });
 
+test('Unified catalog · branded photos are shared by covers, cards and galleries',()=>{
+ const catalog=readFileSync(root+'catalog.html','utf8');
+ const photos=new Set(d.models.flatMap(m=>m.photos));
+ for(const name of readdirSync('src/unified/media').filter(f=>/^zt-\w+\.webp$/.test(f))){
+  const original=name.slice(3);
+  assert.ok(!photos.has(original),original);
+ }
+ for(const f of d.families){
+  const cover=f.main.photos[0];
+  assert.match(cover,/^zt-/);
+  assert.ok(catalog.includes('media/'+cover),f.id);
+  const page=readFileSync(root+'model-'+f.id+'.html','utf8');
+  assert.ok(page.includes('media/'+cover),f.id);
+ }
+});
+
 test('Unified catalog · navigation, modules and data use the same version',()=>{
  const app=readFileSync(root+'app.js','utf8');
  const rev=app.match(/catalog\.js\?v=([a-f0-9]{16})'/)?.[1];
