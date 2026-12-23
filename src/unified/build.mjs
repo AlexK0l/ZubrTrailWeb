@@ -33,7 +33,7 @@ export async function build({out=join(root,'dist/motion/site'),base=process.env.
  const rev=createHash('sha256').update(catalog).update(app).update(shared).digest('hex').slice(0,16);
  // Keep the photo, its blurred background and the social preview on the same revision.
  const slideURLs=new Map();
- for(const {image} of d.slides){
+ for(const image of new Set([...d.slides.map(s=>s.image),'yard.webp'])){
   const bytes=await readFile(join(root,assetPath(image)));
   const hash=createHash('sha256').update(bytes).digest('hex').slice(0,16);
   slideURLs.set('media/'+image,'media/'+image+'?v='+hash);

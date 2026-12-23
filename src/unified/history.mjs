@@ -48,7 +48,7 @@ export const factoryHistory=`<article id="history" class="factory-history">
  <section class="history-row" data-motion-reveal>
   <div>
    <div class="kicker">2026</div><h2>Завод сегодня</h2>
-   <img class="history-yard" src="media/yard.webp" width="1448" height="1086" alt="Производственная площадка в Бобруйске" loading="lazy" decoding="async">
+   <img class="history-yard" src="media/yard.webp" width="1448" height="1086" alt="Три тягача с полуприцепами на площадке завода в Бобруйске" loading="lazy" decoding="async">
   </div>
   <div>
    <p>Сегодня конструкторы завода по-прежнему ищут решения для конкретных условий работы. Как, например, выгрузить щепу на крытом складе, где невозможно поднять кузов? В таких случаях используют полуприцеп с подвижным полом. Планки пола сдвигают щепу к задним дверям, а кузов остаётся горизонтальным.</p>
