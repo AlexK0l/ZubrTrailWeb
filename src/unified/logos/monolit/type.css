@@ -1,0 +1,10 @@
+:root{--typeface:sans-serif}
+body{font-family:sans-serif}
+h1,h2,h3,h4,h5,h6,.choice strong,.foot strong,.comp-head a>b,.ways summary{
+ font-family:"Roboto Slab",serif;
+ font-weight:700
+}
+h1,.motion-hero h2{font-weight:900}
+:is(h1,h2,h3,.comp-head) .zt-name{font-family:inherit;font-weight:700}
+.factory-history h1{font-size:min(3.6vw,62px)}
+@media(max-width:930px){.factory-history h1{font-size:min(7.9vw,60px)}}

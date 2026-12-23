@@ -93,7 +93,9 @@ if(otherMark){
   const dir=join(out,id);
   const other=variants.find(m=>m.id!==id);
   await mkdir(join(dir,'specs'),{recursive:true});
-  const banner=await prepareBanner(dir,id,base,style);
+  // Apply the same type rules to Monolit pages and their standalone specifications.
+  const typography=id==='monolit'?(await asset('monolit/type.css')).toString():'';
+  const banner=await prepareBanner(dir,id,base,style.toString()+typography);
   const save=(file,contents)=>writeFile(join(dir,file),contents);
   const logo='logo.webp?v='+version;
   const brand=markImage(logo,width);
@@ -125,7 +127,7 @@ if(otherMark){
    const file='specs/'+key+'.html';
    const spec=await readFile(join(out,file),'utf8');
    await save(file,spec
-    .replace('</style>','h1{display:flex;align-items:center;gap:14px}h1 img{width:102px;height:auto}</style>')
+    .replace('</style>',typography+'h1{display:flex;align-items:center;gap:14px}h1 img{width:102px;height:auto}</style>')
     .replace('<h1>'+wordmark,'<h1>'+printLogo));
   }
  }

@@ -26,22 +26,29 @@ try{
   }),['ZUBRtrail','none','400','ZUBR','900','Roboto Slab','loaded',true],selector);
  };
  const checkTypography=async path=>{
-  const issues=await page.evaluate(async()=>{
+  const issues=await page.evaluate(async monolit=>{
    const errors=[];
-   for(const weight of [400,700,900]){
+   for(const weight of monolit?[700,900]:[400,700,900]){
     const [face]=await document.fonts.load(weight+' 16px "Roboto Slab"','Зубр Ёё ZUBRtrail');
     if(face?.status!=='loaded')errors.push('weight '+weight);
    }
-   for(const selector of ['body','h1','h2','p','#nav','.tools .btn','input[type=search]','.zt-name','.bp-svg text']){
+   for(const selector of ['body','p','#nav','.tools .btn','input[type=search]','.motion-lead .zt-name','.bp-svg text']){
     const el=document.querySelector(selector);
-    if(!el||getComputedStyle(el).fontFamily.split(',')[0].replaceAll('"','')!=='Roboto Slab')errors.push(selector);
+    const family=el&&getComputedStyle(el).fontFamily;
+    if(!family||(monolit?family!=='sans-serif':family.split(',')[0].replaceAll('"','')!=='Roboto Slab'))errors.push(selector+' '+family);
    }
+   const headings=monolit?'h1,h2,h3,.choice strong,h2 .zt-name':'h1,h2,h3,.choice strong';
+   for(const el of document.querySelectorAll(headings)){
+    const style=getComputedStyle(el);
+    if(style.fontFamily.split(',')[0].replaceAll('"','')!=='Roboto Slab'||!['700','900'].includes(style.fontWeight))errors.push(el.outerHTML.slice(0,90));
+   }
+   if(monolit&&getComputedStyle(document.querySelector('h1')).fontWeight!=='900')errors.push('h1 weight');
    for(const el of document.querySelectorAll('.top .brand,.top .tools,#nav')){
     const box=el.getBoundingClientRect();
     if(box.width&&(box.left<0||box.right>innerWidth+1))errors.push(el.className||el.id);
    }
    return errors;
-  });
+  },path.startsWith('monolit/'));
   assert.deepEqual(issues,[],path+' typography at '+page.viewportSize().width);
  };
  const check=async path=>{
@@ -371,7 +378,7 @@ try{
    }
   }
  }
- console.log('Verified Roboto Slab on the original, Hebrew and Monolit sites');
+ console.log('Verified Roboto Slab headings, sans-serif body in Monolit and unchanged original and Hebrew typography');
  await go('hebrew/catalog.html');
  await page.fill('#query','2216');
  assert.equal(await page.locator('#results .card').count(),2);
