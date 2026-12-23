@@ -135,6 +135,18 @@ function setSlide(by){
 }
 const initialSlide=Number(args.get('slide'));
 if(Number.isInteger(initialSlide)&&initialSlide>1&&initialSlide<=all('.slide').length)setSlide(initialSlide-1);
+function selectTech(button){
+ all('[data-tech]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+ all('.tech-item').forEach((item,i)=>item.hidden=i!==Number(button.dataset.tech));
+}
+function openLinkedTech(){
+ const target=document.getElementById(location.hash.slice(1));
+ if(target?.matches('[data-tech]'))selectTech(target);
+}
+if($('.tech-tabs')){
+ openLinkedTech();
+ addEventListener('hashchange',openLinkedTech);
+}
 function menu(open){$('#nav').classList.toggle('open',open);$('[data-menu]').setAttribute('aria-expanded',String(open))}
 function filters(open){$('.filters').classList.toggle('open',open);$('[data-filters]').setAttribute('aria-expanded',String(open))}
 document.addEventListener('click',ev=>{
@@ -153,10 +165,7 @@ document.addEventListener('click',ev=>{
   track('select_mode',{mode:a.mode})
  }
  if(a.pick)track('select_cargo',{category:a.pick});
- if('tech'in a){
-  all('[data-tech]').forEach(b=>b.setAttribute('aria-pressed',String(b===el)));
-  all('.tech-item').forEach((item,i)=>item.hidden=i!==Number(a.tech))
- }
+ if('tech'in a)selectTech(el);
  if('filters'in a)filters(!$('.filters').classList.contains('open'));
  if('filterClose'in a){filters(false);$('.counted').scrollIntoView({block:'start'})}
  if('reset'in a){state={};$('#query').value='';$('#sort').value='';$('#series').checked=true;refresh()}

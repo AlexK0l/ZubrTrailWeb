@@ -77,6 +77,18 @@
  .slide[data-view=harvest] .hero-copy p{max-width:40em;font-size:clamp(14px,2.4vw,16px)}
  .slide[data-view=harvest] .trailer-photo{width:138%;right:-.8%}
 }
+/* Keep the torch in view when the workshop panorama is cropped into a card. */
+img[src$="/frame-welding.avif"]{object-position:85% 50%}
+.plant:after{background:linear-gradient(90deg,#090b10eb,#090b10c9 28%,#090b1033 60%,transparent 80%)}
+@media(min-width:761px){
+ .plant p{max-width:min(28em,42vw)}
+}
+@media(max-width:760px){
+ .plant{--workshop-height:clamp(196px,60vw,355px)}
+ .plant>img{height:var(--workshop-height);object-position:97% 50%}
+ .plant:after{background:linear-gradient(transparent calc(var(--workshop-height) * .68),var(--ink) var(--workshop-height))}
+ .plant .section{padding-block:calc(var(--workshop-height) - 6px) 48px}
+}
 .hero-nav button:hover,.tech-tabs button:hover,.switch button:hover{transform:translateY(-2px)}
 .hero-nav button,.tech-tabs button,.switch button{transition:transform .3s var(--power-motion-curve),color .25s,background .25s,border-color .25s}
 .motion .btn svg,.choice i,.story h3 svg,.tech-item .num{transition:transform .32s var(--power-motion-curve)}

@@ -1,4 +1,4 @@
-import {e,qty,quote,icon,link,media,family,page,choices,pickerGroups,facets,card,results,model,matches} from './shared.mjs';
+import {e,qty,quote,icon,link,media,frameWelding,family,page,choices,pickerGroups,facets,card,results,model,matches} from './shared.mjs';
 import {animatedTitle} from '../motion/shared.mjs';
 export const nav={'index.html#pick':'Подбор техники','stock.html':'В наличии','lease.html':'Лизинг','service.html':'Сервис и запчасти','factory.html':'О заводе','contacts.html':'Контакты'};
 const phone=n=>`<a class="phone" href="tel:${n.replace(/[^\d+]/g,'')}">${e(n)}</a>`;
@@ -56,13 +56,13 @@ const tech=[
  ['Боковая разгрузка','Правые люки на 510 позволяют сдавать зерно на боковой приёмке, сохраняя возможность выгрузки назад.','510','catalog.html?unload=side','https://rutube.ru/video/4778655476560aff7c3168aa70bd2ec6/'],
  ['Подвижный пол','Планки с гидроприводом перемещают груз к дверям без подъёма кузова. Подходит для разгрузки щепы под крышей.','150','type-moving.html','https://rutube.ru/video/e19572833574da0eb295efc879985a97/'],
  ['Алюминиевый кузов','Меньше собственной массы при том же лимите массы состава позволяет взять больше полезного груза. Сверьте конкретные исполнения.','545','catalog.html?material=alu'],
- ['Высокопрочная рама','Жёсткость и масса рамы влияют на ресурс техники. Для тяжёлых маршрутов согласуйте с заводом усиления и распределение нагрузки.','chassis.webp','model-545.html'],
+ ['Высокопрочная рама','Жёсткость и масса рамы влияют на ресурс техники. Для тяжёлых маршрутов согласуйте с заводом усиления и распределение нагрузки.','steel-frame.avif','model-545.html'],
  ['Осевые агрегаты','Проверьте допустимую нагрузку на ось и доступность деталей в вашем регионе. У одного индекса могут быть разные агрегаты.','axle.webp','compare.html?ids=sat500-p9,sat500-p10'],
  ['Тормозные системы','Сравните дисковые и барабанные тормоза и проверьте совместимость тормозной системы с тягачом и сервисом вашего парка.','assembly.webp','compare.html?ids=sat500-p9,sat500-p10'],
  ['Индивидуальный заказ','Укажите высоту седла, габариты ворот и способ выгрузки. Инженер проверит совместимость узлов до заказа.','cutting.webp','catalog.html']
 ];
 export function techView(d){
- return `<div class="tech-tabs" data-motion-reveal>${tech.map(([a],i)=>`<button data-tech="${i}" aria-pressed="${!i}">${a}</button>`).join('')}</div>${tech.map(([a,t,img,url,video],i)=>`<div class="tech-item split" data-motion-reveal ${i?'hidden':''}>${media(family(d,img)?.main.photos[0]||img,a)}<div><span class="num">0${i+1} / 08</span><h3>${a}</h3><p>${t}</p><div class="actions">${link(url,url.startsWith('compare')?'Сравнить исполнения':'К моделям')}${video?link(video,'Видео','glass','play'):''}</div></div></div>`).join('')}`;
+ return `<div class="tech-tabs" data-motion-reveal>${tech.map(([a],i)=>`<button id="tech-${i+1}" data-tech="${i}" aria-pressed="${!i}">${a}</button>`).join('')}</div>${tech.map(([a,t,img,url,video],i)=>`<div class="tech-item split" data-motion-reveal ${i?'hidden':''}>${media(family(d,img)?.main.photos[0]||img,a)}<div><span class="num">0${i+1} / 08</span><h3>${a}</h3><p>${t}</p><div class="actions">${link(url,url.startsWith('compare')?'Сравнить исполнения':'К моделям')}${video?link(video,'Видео','glass','play'):''}</div></div></div>`).join('')}`;
 }
 const ways=[['Прямая покупка','Согласуйте спецификацию, стоимость и комплект документов непосредственно с заводом.'],['Лизинг','Рассчитайте ориентировочный платёж и запросите график у лизинговой компании.'],['Кредитование','Для обращения в банк запросите у завода предложение с ценой выбранного исполнения.'],['Рассрочка','Уточните у отдела продаж, возможна ли рассрочка для вашего заказа.'],['Индивидуальные условия','Сообщите количество единиц, регион и желаемый график получения техники.']];
 function terms(){
@@ -81,7 +81,7 @@ export function home(d){
  return hero(d)+pick(d)+block(`<div class="row"><div>${heading('Каталог','Модельный ряд')}</div>${link('catalog.html','Все '+qty(d.models.length),'border')}</div>`+grid(d.families.map(f=>card(d,f,d.models.filter(m=>m.id===f.id))).join('')),'light')+
  block(heading('Устройство техники','Технологии и решения')+techView(d),'night')+
  block(`<div class="row"><div>${heading('Отдел продаж','Техника в наличии')}</div>${link('stock.html','Проверить наличие','border')}</div>`+stock(d),'light')+
- `<section class="plant" data-motion-reveal>${media('welding.webp','Сварочные работы в Бобруйске')}<div class="wrap section">${heading('Бобруйск, Беларусь','Собственное производство')}<p>История завода началась в 1946 году. Сегодня здесь проектируют технику, режут металл, сваривают кузова и собирают шасси.</p>${link('factory.html','Как устроен завод')}</div></section>`+
+ `<section class="plant" id="production" data-motion-reveal>${media(frameWelding,'Сварщик в защитной маске сваривает элементы рамы под кузовом самосвала')}<div class="wrap section">${heading('Бобруйск, Беларусь','Собственное производство')}<p>История завода началась в 1946 году. Сегодня здесь проектируют технику, режут металл, сваривают кузова и собирают шасси.</p>${link('factory.html','Как устроен завод')}</div></section>`+
  block(`<div class="split"><div>${heading('Финансирование','Условия приобретения')}${link('lease.html','Рассчитать лизинг')}</div>${terms()}</div>`)+
  block(heading('География поставок','Отгрузки и эксплуатация')+shipments(d),'light')+
  block(service(d),'night')+block(`<div class="row"><div>${heading('Журнал','Новости и материалы')}</div>${link('news.html','Все материалы','border')}</div>`+news(d))
@@ -101,8 +101,8 @@ function catalog(d,state){
 const factory=d=>`<div class="split intro"><div><h2>С 1946 года в Бобруйске</h2><p>Завод вырос из авторемонтной мастерской. В 1960 году предприятие начало выпускать нестандартное оборудование, в 1997 году получило имя «Спецавтотехника». В 2026 году завод зарегистрировал марку ZubrTrail.</p>
  <p>Собственная конструкторская служба готовит документацию по техническому заданию заказчика. Производство включает обработку металла, сварку, сборку и проверку узлов. Загрузку цехов и возможную дату выпуска уточняйте при заказе.</p>
  ${link('https://www.satpricep.by/o-zavode/about/','История и сертификаты завода','border','up')}</div>${media('yard.webp','Производственная площадка в Бобруйске',false)}</div>
- ${grid([['cutting','Обработка металла','По чертежам конструкторов готовят детали для сварки. Для раскроя листов используют плазменную резку.'],['welding','Сварочные работы','На заводе сваривают элементы кузова и рамы. Конструкцию согласуют с учётом груза и дорожных условий.'],['assembly','Сборка и контроль','При сборке устанавливают осевые агрегаты. Перед передачей машины проверяют узлы и настройки.']].map(([img,h,t])=>`<article class="story" data-motion-reveal>${media(img+'.webp',h)}<h3>${h}</h3><p>${t}</p></article>`).join(''))}
- <small>Архивные фотографии из цехов завода обработаны для показа на больших экранах.</small>
+ ${grid([['cutting.webp','Обработка металла','По чертежам конструкторов готовят детали для сварки. Для раскроя листов используют плазменную резку.'],[frameWelding,'Сварочные работы','На заводе сваривают элементы кузова и рамы. Конструкцию согласуют с учётом груза и дорожных условий.'],['assembly.webp','Сборка и контроль','При сборке устанавливают осевые агрегаты. Перед передачей машины проверяют узлы и настройки.']].map(([img,h,t])=>`<article class="story" data-motion-reveal>${media(img,h)}<h3>${h}</h3><p>${t}</p></article>`).join(''))}
+ <small>Обработка металла и сборка показаны на архивных фотографиях завода. Иллюстрация сварочных работ создана по заводскому снимку.</small>
  <section class="section">${heading('Заказы завода','Отгрузки и эксплуатация')}${shipments(d)}</section>${quote('','Обсудить индивидуальный заказ')}`;
 const lease=d=>`<div class="split lease" data-motion-reveal><form id="lease">
  <label>Стоимость техники, ${e(d.lease.currency)}<input name="price" type="number" step="any" min="1" max="1000000000" placeholder="Введите сумму из КП" required></label>

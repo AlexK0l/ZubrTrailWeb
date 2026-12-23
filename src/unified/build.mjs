@@ -7,7 +7,7 @@ import {brandAssets} from '../brand/assets.mjs';
 import {motionHead,motionLayers,powerCSS,powerJS} from '../motion/shared.mjs';
 import {config,prepare} from './data.mjs';
 import {pages,frame} from './pages.mjs';
-import {e,specRows,warning,origin,catalogUrl} from './shared.mjs';
+import {e,specRows,warning,origin,catalogUrl,frameWelding} from './shared.mjs';
 const src=fileURLToPath(new URL('.',import.meta.url)),root=resolve(src,'../..');
 export const demo='https://alexk0l.github.io/ZubrTrailWeb/motion/site/';
 export async function build({out=join(root,'dist/motion/site'),base=process.env.ZT_BASE||demo,settings=config}={}){
@@ -70,7 +70,7 @@ ${motionHead}<link rel="stylesheet" href="style.css?v=3"><link rel="stylesheet" 
  await save('power-motion.js',powerJS);
  await save('app.js',app.replace("'./shared.mjs'",`'./shared.js?v=${rev}'`).replace("'./catalog.js'",`'./catalog.js?v=${rev}'`));
  const dirs=['src/unified/media','src/photos','src/production/hd','assets/img','src/dimensions'];
- const assets=new Set(['hero.webp','road.webp','cargo.webp','welding.webp','assembly.webp','chassis.webp','cutting.webp','yard.webp','axle.webp',...d.models.flatMap(m=>[...m.photos,m.drawing]),...d.slides.map(s=>s.image),...d.families.map(f=>f.video).filter(v=>v&&/^[\w.-]+\.(mp4|webm)$/i.test(v)),...d.shipments.map(s=>s.image),...[...d.promotions,...d.articles].map(a=>a.image).filter(i=>!d.families.some(f=>f.id===i))].filter(Boolean));
+ const assets=new Set(['hero.webp','road.webp','cargo.webp',frameWelding,'assembly.webp','steel-frame.avif','cutting.webp','yard.webp','axle.webp',...d.models.flatMap(m=>[...m.photos,m.drawing]),...d.slides.map(s=>s.image),...d.families.map(f=>f.video).filter(v=>v&&/^[\w.-]+\.(mp4|webm)$/i.test(v)),...d.shipments.map(s=>s.image),...[...d.promotions,...d.articles].map(a=>a.image).filter(i=>!d.families.some(f=>f.id===i))].filter(Boolean));
  for(const name of assets){
   if(!/^[\w.-]+\.(?:webp|jpe?g|png|avif|mp4|webm)$/i.test(name))throw Error('Некорректное имя файла '+name);
   const dir=dirs.find(p=>existsSync(join(root,p,name)));

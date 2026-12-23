@@ -45,6 +45,18 @@ try{
   }
   console.log('Unified site layout',width,[...faults].slice(0,5));
  }
+ await go('index.html#tech-5');
+ const activeTech=page.locator('.tech-item:not([hidden])');
+ assert.equal(await page.locator('#tech-5').getAttribute('aria-pressed'),'true');
+ assert.equal(await activeTech.locator('h3').textContent(),'Высокопрочная рама');
+ await click('#tech-1');
+ await click('#tech-5');
+ for(const picture of [activeTech.locator('img'),page.locator('#production img')]){
+  await picture.scrollIntoViewIfNeeded();
+  await picture.evaluate(img=>img.decode());
+  assert.ok(await picture.isVisible());
+ }
+ console.log('Verified frame tab link, tab switching and both workshop images');
  await go('index.html');
  await click('[data-slide="1"]');await click('[data-slide="-1"]');
  await click('[data-mode=industry]');
