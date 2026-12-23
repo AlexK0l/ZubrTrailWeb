@@ -26,6 +26,7 @@ export function frame(d){
  <a hidden class="tray" href="compare.html">${icon('compare')} Сравнить <span></span> ${icon('arrow')}</a><dialog id="modal"><button class="icon close" data-close aria-label="Закрыть">${icon('close')}</button><div id="panel"></div></dialog><div class="toast" role="status"></div>`];
 }
 const views500=new Map([
+ ['zt500-harvest.avif',{view:'harvest',alt:'Красный четырёхосный полуприцеп ZubrTrail 500 с зерном на дороге среди полей, вид сверху и сзади'}],
  ['zt500-rear.avif',{view:'rear',alt:'Красный полуприцеп ZubrTrail 500 с зерном со стороны задних ворот'}],
  ['zt500-front.avif',{view:'front',alt:'Красный полуприцеп ZubrTrail 500 со стороны передней площадки и гидроцилиндра'}],
  ['zt500-road.avif',{view:'road',alt:'Красный четырёхосный полуприцеп ZubrTrail 500 с зерном на загородной трассе'}]
@@ -40,7 +41,8 @@ function hero(d){
  ${slidePhoto(s.image,!!i)}
  <div class="wrap"><div class="hero-copy"><div class="slogan eyebrow">${e(s.tag)}</div>
  <${i?'h2':'h1'}>${animatedTitle(s.title.split('|').map((l,n,a)=>n===a.length-1?`<em>${e(l)}</em>`:e(l)).join('<br>'))}</${i?'h2':'h1'}>
- <p class="motion-lead">${e(s.text)}</p><div class="actions">${link(s.link,s.label)}${link('catalog.html','Каталог техники','glass','grid')}</div></div></div></div>`).join('')}</div>
+ ${s.text.split(/\n\s*\n/).map(p=>`<p class="motion-lead">${e(p)}</p>`).join('')}
+ <div class="actions">${link(s.link,s.label)}${link('catalog.html','Каталог техники','glass','grid')}</div></div></div></div>`).join('')}</div>
  <div class="wrap slide-foot motion-facts"><div class="hero-nav"><span aria-live="polite">01</span><div><b style="width:${100/d.slides.length}%"></b></div><small>${String(d.slides.length).padStart(2,'0')}</small>
  <button class="icon" data-slide="-1" aria-label="Предыдущий слайд">${icon('back')}</button><button class="icon" data-slide="1" aria-label="Следующий слайд">${icon('arrow')}</button></div></div></section>`
 }
@@ -111,7 +113,7 @@ export function pages(d){
  function add(path,title,description,body,extra={}){
   all.push({file:path+'.html',title,description,body,...extra});
  }
- add('index','Полуприцепы для больших задач','Полуприцепы ZubrTrail из Бобруйска. Подбор техники по грузу, отрасли и способу разгрузки. Сравнение заводских исполнений.',home(d),{landing:true});
+ add('index','Прицепы и полуприцепы завода «СпецАвтотехника»','ZUBRTRAIL — бренд прицепной техники завода «СпецАвтотехника» в Бобруйске. О производстве, моделях прицепов и полуприцепов, подборе техники по грузу и отрасли.',home(d),{landing:true});
  add('catalog','Каталог техники','Сравните объём, оси, материал кузова и грузоподъёмность техники ZubrTrail. Поиск по заводскому индексу и модели.',catalog(d,{}));
  for(const k of Object.keys(pickerGroups))for(const [v,t] of Object.entries(d.groups[k])){
   const state={[k]:v},ms=d.models.filter(m=>matches(m,state,d));

@@ -32,6 +32,16 @@ try{
    await go(path);
    await check(path);
    assert.equal(await page.locator('h1').count(),1,path);
+   if(path==='index.html'&&await page.locator('.slide[data-view=harvest]:not([hidden])').count()){
+    const clear=await page.locator('.slide[data-view=harvest]:not([hidden])').evaluate(slide=>{
+     const photo=slide.querySelector('.trailer-photo').getBoundingClientRect();
+     const intro=slide.querySelector('.hero-copy').getBoundingClientRect();
+     if(innerWidth<=800)return intro.bottom<=photo.top;
+     const text=slide.querySelectorAll('.motion-lead, .actions a');
+     return Array.from(text).every(el=>el.getBoundingClientRect().right<photo.left+.5*photo.width);
+    });
+    assert.ok(clear,'Factory introduction overlaps the trailer branding at '+width+'px');
+   }
   }
   console.log('Unified site layout',width,[...faults].slice(0,5));
  }

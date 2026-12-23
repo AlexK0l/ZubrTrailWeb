@@ -18,6 +18,8 @@ export async function build({out=join(root,'dist/motion/site'),base=process.env.
  const catalog='export default '+JSON.stringify(client)+';';
  const [app,shared]=await Promise.all(['app.js','shared.mjs'].map(file=>readFile(join(src,file),'utf8')));
  const rev=createHash('sha256').update(catalog).update(app).update(shared).digest('hex').slice(0,16);
+ const motionCSS=powerCSS+'\n'+await readFile(join(src,'motion.css'),'utf8');
+ const motionRev=createHash('sha256').update(motionCSS).digest('hex').slice(0,16);
  const address=file=>new URL(file==='index.html'?'./':file,base).href;
  const files=new Set(),titles=new Set(),descriptions=new Set();
  const organization={'@type':'Organization',name:c.company.name,brand:'ZubrTrail',telephone:c.company.phone,email:c.company.email,url:base,logo:address('logo.svg')};
@@ -42,7 +44,7 @@ export async function build({out=join(root,'dist/motion/site'),base=process.env.
 <meta property="og:title" content="${e(caption)}"><meta property="og:image" content="${e(image)}"><meta property="og:description" content="${e(desc)}">
 ${base===demo||['compare.html','privacy.html'].includes(file)?'<meta name="robots" content="noindex,follow">':''}
 <link rel="icon" href="favicon.svg"><link rel="preload" href="fonts/Oswald_700Bold.woff" as="font" type="font/woff" crossorigin>
-${motionHead}<link rel="stylesheet" href="style.css?v=3"><link rel="stylesheet" href="motion.css?v=5">
+${motionHead}<link rel="stylesheet" href="style.css?v=3"><link rel="stylesheet" href="motion.css?v=${motionRev}">
 <script type="application/ld+json">${json}</script><script defer src="power-motion.js"></script><script type="module" src="app.js?v=${rev}"></script>
 </head><body class="motion unified ${landing?'home':'inner'}" data-version="motion">${motionLayers}${header}<main id="main">${landing?body:`<div class="wrap inside"><nav class="crumbs" aria-label="Хлебные крошки">${crumbs}</nav>${f?'':`<h1>${e(title)}</h1>`}${body}</div>`}</main>${footer}</body></html>`;
   if((html.match(/<h1>/g)||[]).length!==1||/undefined|href="(?:javascript:|data:|\/\/)/i.test(html))throw Error('Проверьте страницу '+file);
@@ -64,7 +66,7 @@ ${motionHead}<link rel="stylesheet" href="style.css?v=3"><link rel="stylesheet" 
  for(const font of ['Inter_400Regular','Inter_700Bold','Oswald_700Bold'])await copy('assets/fonts/'+font+'.woff','fonts/'+font+'.woff');
  await save('shared.js',shared);
  await copy('src/unified/style.css','style.css');
- await save('motion.css',powerCSS+'\n'+await readFile(join(src,'motion.css'),'utf8'));
+ await save('motion.css',motionCSS);
  await save('power-motion.js',powerJS);
  await save('app.js',app.replace("'./shared.mjs'",`'./shared.js?v=${rev}'`).replace("'./catalog.js'",`'./catalog.js?v=${rev}'`));
  const dirs=['src/unified/media','src/photos','src/production/hd','assets/img','src/dimensions'];

@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {existsSync,readFileSync,readdirSync} from 'node:fs';
 import {prepare,config} from '../src/unified/data.mjs';
-import {comparison,payment,matches,facets,model,origin} from '../src/unified/shared.mjs';
+import {comparison,payment,matches,facets,model,origin,e} from '../src/unified/shared.mjs';
 import {motionHead,motionLayers,powerCSS,powerJS} from '../src/motion/shared.mjs';
 const d=prepare(config),root='dist/motion/site/';
 test('Unified project · compatible selectors and valid products',()=>{
@@ -34,6 +34,19 @@ test('Unified project · static pages, internal paths and structured data',()=>{
   }
  }
 })
+
+test('Unified homepage · the opening slide renders its title, paragraphs and primary image',()=>{
+ const html=readFileSync(root+'index.html','utf8');
+ const intro=html.split('<div class="slide"')[1].split('<div class="wrap slide-foot')[0];
+ const first=config.slides[0];
+ const heading=intro.match(/<h1>(.*?)<\/h1>/)[1].replace(/<[^>]+>/g,'');
+ assert.equal(heading,e(first.title.replaceAll('|',' ')));
+ const paragraphs=[...intro.matchAll(/<p class="motion-lead">(.*?)<\/p>/g)].map(m=>m[1]);
+ assert.equal(paragraphs.join('\n\n'),e(first.text));
+ assert.ok(intro.includes('src="media/'+first.image+'"'));
+ assert.ok(intro.includes('fetchpriority="high"'));
+ assert.ok(html.match(/property="og:image" content="([^"]+)"/)[1].endsWith('/media/'+first.image));
+});
 
 test('Unified project · every page ships the same Motion Edition engine as variant 12',()=>{
  assert.equal(readFileSync(root+'power-motion.js','utf8'),powerJS);
