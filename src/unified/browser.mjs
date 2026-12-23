@@ -20,10 +20,29 @@ try{
   const mark=page.locator(selector+' .zt-name').first();
   assert.deepEqual(await mark.evaluate(async el=>{
    const prefix=el.querySelector('b'),style=getComputedStyle(prefix),name=getComputedStyle(el);
-   const [face]=await document.fonts.load('900 16px ZubrBlack',prefix.textContent);
+   const [face]=await document.fonts.load('900 16px "Roboto Slab"',prefix.textContent);
    return [el.textContent,name.textTransform,name.fontWeight,prefix.textContent,style.fontWeight,
-    style.fontFamily.split(',')[0],face?.status,style.fontSize===name.fontSize];
-  }),['ZUBRtrail','none','400','ZUBR','900','ZubrBlack','loaded',true],selector);
+    style.fontFamily.split(',')[0].replaceAll('"',''),face?.status,style.fontSize===name.fontSize];
+  }),['ZUBRtrail','none','400','ZUBR','900','Roboto Slab','loaded',true],selector);
+ };
+ const checkTypography=async path=>{
+  const issues=await page.evaluate(async()=>{
+   const errors=[];
+   for(const weight of [400,700,900]){
+    const [face]=await document.fonts.load(weight+' 16px "Roboto Slab"','Зубр Ёё ZUBRtrail');
+    if(face?.status!=='loaded')errors.push('weight '+weight);
+   }
+   for(const selector of ['body','h1','h2','p','#nav','.tools .btn','input[type=search]','.zt-name','.bp-svg text']){
+    const el=document.querySelector(selector);
+    if(!el||getComputedStyle(el).fontFamily.split(',')[0].replaceAll('"','')!=='Roboto Slab')errors.push(selector);
+   }
+   for(const el of document.querySelectorAll('.top .brand,.top .tools,#nav')){
+    const box=el.getBoundingClientRect();
+    if(box.width&&(box.left<0||box.right>innerWidth+1))errors.push(el.className||el.id);
+   }
+   return errors;
+  });
+  assert.deepEqual(issues,[],path+' typography at '+page.viewportSize().width);
  };
  const check=async path=>{
   const dims=await page.evaluate(async()=>{
@@ -40,6 +59,7 @@ try{
   for(const path of (width===768||width===390)?['index.html','model-500.html','catalog.html','contacts.html','lease.html','factory.html']:files){
    await go(path);
    await check(path);
+   if(path.endsWith('index.html'))await checkTypography(path);
    assert.equal(await page.locator('h1').count(),1,path);
    if(path==='factory.html'){
     await checkBrand('.factory-history');
@@ -185,6 +205,11 @@ try{
     (innerWidth>800||title.bottom<=frame.top);
   });
   assert.ok(fit,'Check trailer framing on '+page.viewportSize().width+'px');
+  const wrapped=await page.locator('.slide:not([hidden]) .power-headline-inner').evaluateAll(async lines=>{
+   await document.fonts.ready;
+   return lines.filter(el=>el.offsetHeight>parseFloat(getComputedStyle(el).lineHeight)*1.5).map(el=>el.textContent);
+  });
+  assert.deepEqual(wrapped,[],'Unexpected headline wrap at '+page.viewportSize().width);
  };
  for(const width of [1440,390]){
   await page.setViewportSize({width,height:900});
@@ -309,6 +334,7 @@ try{
    const path=id+'/index.html';
    await go(path);
    await check(path);
+   if(path.endsWith('index.html'))await checkTypography(path);
    for(const area of ['.top','.foot']){
     const fits=await page.locator(area+' .brand img').evaluate(async(img,area)=>{
      await img.decode();
@@ -345,6 +371,7 @@ try{
    }
   }
  }
+ console.log('Verified Roboto Slab on the original, Hebrew and Monolit sites');
  await go('hebrew/catalog.html');
  await page.fill('#query','2216');
  assert.equal(await page.locator('#results .card').count(),2);

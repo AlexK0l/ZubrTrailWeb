@@ -13,7 +13,7 @@ const file=join(root,'content.json');
 const work=resolve(root,'../../.zt-editor');
 const preview=join(work,'preview'),backup=join(work,'backups'),media=join(root,'media');
 const port=Number(process.env.EDITOR_PORT||4310),host='127.0.0.1:'+port,origin='http://'+host;
-const types={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.webp':'image/webp','.jpeg':'image/jpeg','.jpg':'image/jpeg','.png':'image/png','.avif':'image/avif','.woff':'font/woff','.svg':'image/svg+xml','.mp4':'video/mp4','.webm':'video/webm'};
+const types={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.webp':'image/webp','.jpeg':'image/jpeg','.jpg':'image/jpeg','.png':'image/png','.avif':'image/avif','.woff':'font/woff','.woff2':'font/woff2','.svg':'image/svg+xml','.mp4':'video/mp4','.webm':'video/webm'};
 const read=async()=>JSON.parse(await readFile(file,'utf8'));
 await mkdir(backup,{recursive:true});
 await mkdir(media,{recursive:true});

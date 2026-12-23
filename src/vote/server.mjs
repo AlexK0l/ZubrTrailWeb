@@ -6,7 +6,7 @@ import {fileURLToPath,pathToFileURL} from 'node:url';
 import {join,extname} from 'node:path';
 
 const types={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8',
- '.js':'text/javascript; charset=utf-8','.svg':'image/svg+xml','.woff':'font/woff','.webp':'image/webp','.avif':'image/avif','.jpeg':'image/jpeg','.png':'image/png'};
+ '.js':'text/javascript; charset=utf-8','.svg':'image/svg+xml','.woff':'font/woff','.woff2':'font/woff2','.webp':'image/webp','.avif':'image/avif','.jpeg':'image/jpeg','.png':'image/png'};
 const cookieName='zt_design_v1';
 const digest=key=>createHash('sha256').update(key).digest('hex');
 
@@ -77,7 +77,7 @@ export function createPoll({dbFile,publicDir,origin}){
   const info=statSync(filename,{throwIfNoEntry:false});
   if(!info?.isFile()){res.writeHead(404);res.end();return}
   res.writeHead(200,{'Content-Type':type,'Content-Length':info.size,
-   'Cache-Control':/\.(webp|avif|svg|woff)$/.test(path)?'public, max-age=86400':'no-cache'});
+   'Cache-Control':/\.(webp|avif|svg|woff2?)$/.test(path)?'public, max-age=86400':'no-cache'});
   if(req.method==='HEAD'){res.end();return}
   createReadStream(filename).on('error',()=>res.destroy()).pipe(res);
  }

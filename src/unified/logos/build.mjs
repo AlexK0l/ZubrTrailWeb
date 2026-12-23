@@ -17,7 +17,7 @@ function comparison(variants,cssVersion){
  return `<!doctype html><html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Два логотипа ZUBRtrail · Сравнение</title><meta name="robots" content="noindex,follow">
-<link rel="icon" href="../favicon.svg"><link rel="stylesheet" href="compare.css?v=${cssVersion}"></head>
+<link rel="icon" href="../favicon.svg"><link rel="preload" href="../fonts/RobotoSlab.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="compare.css?v=${cssVersion}"></head>
 <body><header><div class="bar"><a href="../index.html"><img src="../logo.svg" width="183" height="45" alt="ZUBRtrail"></a>
 <a href="../index.html">Основной сайт ↗</a></div></header>
 <main><div class="kicker">ZUBRtrail</div><h1>Два варианта логотипа</h1>
@@ -124,7 +124,7 @@ if(otherMark){
   for(const {key} of models){
    const file='specs/'+key+'.html';
    const spec=await readFile(join(out,file),'utf8');
-   await save(file,spec.replace('url(../fonts/','url(../../fonts/')
+   await save(file,spec
     .replace('</style>','h1{display:flex;align-items:center;gap:14px}h1 img{width:102px;height:auto}</style>')
     .replace('<h1>'+wordmark,'<h1>'+printLogo));
   }

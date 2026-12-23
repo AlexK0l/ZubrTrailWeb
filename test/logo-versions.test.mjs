@@ -46,12 +46,14 @@ test('Logo comparison · both choices use the supplied images and open complete 
  const comparison=links('logos/index.html');
  for(const [id,other] of [['hebrew','monolit'],['monolit','hebrew']]){
   assert.ok(comparison.includes('href="../'+id+'/index.html"'));
+  assert.ok(read('logos/compare.css').includes('../fonts/RobotoSlab.woff2'));
   assert.ok(comparison.includes('href="../'+id+'/catalog.html"'));
   const original=readFileSync('src/unified/logos/'+id+'.webp');
   assert.ok(original.equals(readFileSync(join(root,id,'logo.webp'))));
   assert.deepEqual(pages(id),pages(''));
   for(const name of pages('')){
    const file=id+'/'+name,html=links(file);
+   assert.ok(html.includes('href="../fonts/RobotoSlab.woff2" as="font"'),file);
    assert.equal((html.match(/<img src="logo\.webp\?v=/g)||[]).length,3,file);
    assert.ok(!html.includes('logo.svg')&&!html.includes('logo-outline.svg'),file);
    assert.ok(html.includes('href="../'+other+'/'+name+'" data-other-mark'),file);
@@ -66,6 +68,7 @@ test('Logo comparison · both choices use the supplied images and open complete 
    const file=id+'/specs/'+name;
    const spec=read(file);
    assert.ok(spec.includes(embedded),file);
+   assert.ok(spec.includes('data:font/woff2;base64,'),file);
    assert.equal(spec.includes('alt="Чертёж"'),read('specs/'+name).includes('alt="Чертёж"'),file);
   }
  }

@@ -76,9 +76,14 @@ test('Unified brand · case, weight markup and plain metadata remain consistent'
  assert.equal(wordmark,'<span class="zt-name"><b>ZUBR</b>trail</span>');
  assert.equal(brandText('<i>ZUBRTRAIL</i>'),`&lt;i&gt;${wordmark}&lt;/i&gt;`);
  const file=name=>readFileSync(root+name,'utf8');
- const blackFont='fonts/Inter_900Black-ZUBR.woff';
- assert.ok(existsSync(root+blackFont));
- assert.ok(file('motion.css').includes('url('+blackFont+')'));
+ const typeface='fonts/RobotoSlab.woff2';
+ const font=readFileSync(root+typeface);
+ assert.equal(font.toString('ascii',0,4),'wOF2');
+ assert.ok(font.equals(readFileSync('src/unified/'+typeface)));
+ assert.ok(file('fonts/RobotoSlab-LICENSE.txt').includes('Apache License'));
+ assert.ok(file('style.css').includes('url('+typeface+')'));
+ assert.ok(file('style.css').includes('font-weight:100 900'));
+ assert.ok(file('motion.css').includes('.zt-name>b{font-weight:900'));
  for(const logo of ['logo.svg','logo-outline.svg']){
   const mark=file(logo).split('aria-label="ZUBRtrail">')[1].split('</g>')[0];
   assert.equal((mark.match(/<path /g)||[]).length,4);
@@ -89,6 +94,7 @@ test('Unified brand · case, weight markup and plain metadata remain consistent'
  for(const path of readdirSync(root).filter(f=>f.endsWith('.html'))){
   const html=file(path);
   assert.ok(html.includes('© '+wordmark),path);
+  assert.ok(html.includes('href="'+typeface+'" as="font" type="font/woff2"'),path);
   assert.equal(JSON.parse(html.match(/<script type="application\/ld\+json">(.+?)<\/script>/)[1])['@graph'][0].brand,'ZUBRtrail');
   assert.doesNotMatch(html.replaceAll('ZubrTrailWeb',''),/ZubrTrail|ZUBRTRAIL|ZUBR TRAIL/,path);
  }
@@ -96,7 +102,8 @@ test('Unified brand · case, weight markup and plain metadata remain consistent'
   assert.ok(model(d,m,true).includes('<h2>'+wordmark+' '+m.id+'</h2>'));
   const spec=file('specs/'+m.key+'.html');
   assert.ok(spec.includes('<h1>'+wordmark+' '+m.id+'</h1>'));
-  assert.ok(spec.includes('url(../'+blackFont+')'));
+  assert.ok(spec.includes('data:font/woff2;base64,'+font.toString('base64')));
+  assert.ok(spec.includes('Apache License'));
   assert.ok(matches(m,{q:'ZUBRtrail '+m.id},d));
  }
 });
