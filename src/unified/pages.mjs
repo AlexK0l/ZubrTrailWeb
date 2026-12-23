@@ -1,4 +1,4 @@
-import {e,qty,quote,icon,link,media,family,modelPath,page,choices,pickerGroups,facets,card,results,model,matches} from './shared.mjs';
+import {e,qty,quote,icon,link,media,family,page,choices,pickerGroups,facets,card,results,model,matches} from './shared.mjs';
 import {animatedTitle} from '../motion/shared.mjs';
 export const nav={'index.html#pick':'Подбор техники','stock.html':'В наличии','lease.html':'Лизинг','service.html':'Сервис и запчасти','factory.html':'О заводе','contacts.html':'Контакты'};
 const phone=n=>`<a class="phone" href="tel:${n.replace(/[^\d+]/g,'')}">${e(n)}</a>`;
@@ -7,7 +7,7 @@ const heading=(s,t)=>`<div class="motion-section-title" data-motion-reveal>${tag
 const grid=body=>`<div class="cards">${body}</div>`;
 const block=(content,cls='')=>`<section class="${cls}"><div class="wrap section">${content}</div></section>`;
 const headerMenu=d=>`<details class="drop"><summary>Каталог ${icon('chevron')}</summary><div>
- <a href="catalog.html">Вся техника ${icon('arrow')}</a>${Object.entries(d.groups.type).map(([v,t])=>`<a href="type-${v}.html">${t}</a>`).join('')}<div>${d.families.map(f=>`<a href="${modelPath(f.id)}.html">${e(f.id)}</a>`).join('')}</div></div></details>`;
+ <a href="catalog.html">Вся техника ${icon('arrow')}</a>${Object.entries(d.groups.type).map(([v,t])=>`<a href="type-${v}.html">${t}</a>`).join('')}<div>${d.families.map(f=>`<a href="model-${f.id}.html">${e(f.id)}</a>`).join('')}</div></div></details>`;
 export function frame(d){
  const c=d.company,links=Object.entries(nav).map(([url,t])=>`<a href="${url}">${t}</a>`).join('');
  return [`<a class="skip" href="#main">К содержанию</a><header class="motion-head"><div class="wrap top">
@@ -70,7 +70,7 @@ const stock=d=>{
  let confirmed=d.models.filter(m=>m.available==='yes');
  const listed=[['500','Самосвал с четырьмя осями, кузов 49–55 м³'],['545','Алюминиевый самосвал, задняя разгрузка'],['150','Подвижный пол, кузов 90 м³']];
  return `<p class="lead">${confirmed.length?'Наличие и цену выбранной комплектации уточните перед поездкой.':'На сайте завода эти серии отмечены как доступные. Точный состав, цену и дату выдачи уточнит отдел продаж.'} <a class="textlink" href="https://www.satpricep.by/">Данные завода ↗</a></p>`+
- grid(confirmed.length?results(d,confirmed):listed.map(([id,text])=>{const f=family(d,id);if(!f)return '';return `<article class="card"><a class="photo motion-image" href="${modelPath(id)}.html">${media(f.main.photos[0],id)}</a><div class="copy"><div class="caps">Наличие по запросу</div><h3>ZubrTrail ${id}</h3><p>${text}</p><small>Покупка у завода или подбор лизинга</small>${quote(f.main.key,'Уточнить наличие','dark')}</div></article>`}).join(''));
+ grid(confirmed.length?results(d,confirmed):listed.map(([id,text])=>{const f=family(d,id);if(!f)return '';return `<article class="card"><a class="photo motion-image" href="model-${id}.html">${media(f.main.photos[0],id)}</a><div class="copy"><div class="caps">Наличие по запросу</div><h3>ZubrTrail ${id}</h3><p>${text}</p><small>Покупка у завода или подбор лизинга</small>${quote(f.main.key,'Уточнить наличие','dark')}</div></article>`}).join(''));
 };
 const shipments=d=>grid(d.shipments.map(s=>`<article class="story" data-motion-reveal>${media(s.image||family(d,s.model)?.main.photos[0], 'Заводское фото серии '+s.model)}<div class="caps">${e(s.date)} · ZubrTrail ${e(s.model)}</div><h3>${e(s.title)}</h3><p>${e(s.text)}</p>${link(s.url,'Смотреть видео','border','play')}</article>`).join(''))+'<small>На фото представлены серии техники. Конкретные машины показаны в заводских видео под маркировкой SAT.</small>';
 const service=d=>`<div class="split service" data-motion-reveal><div>${heading('После покупки','Сервис и запчасти')}<p>Для обращения укажите модель, год выпуска и VIN. Для заказа детали приложите к письму её фотографию и каталожный номер.</p>${link('service.html','В сервисный раздел','glass')}</div><div><div><span>Гарантия и техническая поддержка</span>${phone(d.company.service)}</div><div><span>Подбор запасных частей</span>${phone(d.company.parts)}</div></div></div>`;
@@ -83,13 +83,6 @@ export function home(d){
  block(`<div class="split"><div>${heading('Финансирование','Условия приобретения')}${link('lease.html','Рассчитать лизинг')}</div>${terms()}</div>`)+
  block(heading('География поставок','Отгрузки и эксплуатация')+shipments(d),'light')+
  block(service(d),'night')+block(`<div class="row"><div>${heading('Журнал','Новости и материалы')}</div>${link('news.html','Все материалы','border')}</div>`+news(d))
-}
-function lineup(d){
- const series=d.families.filter(f=>f.main.summary);
- return `<details class="lineup"><summary>Модельный ряд по каталогу ZubrTrail · ноябрь 2026</summary>
- <p>В таблице приведены данные по сериям со страницы 3. Для подбора и сравнения используются технические листы конкретных исполнений. Диапазоны могут отличаться.</p>
- <table><thead><tr><th>Серия</th><th>Груз, т</th><th>Оси</th><th>Материал</th></tr></thead>
- <tbody>${series.map(f=>`<tr><th scope="row"><a href="${modelPath(f.id)}.html">${e(f.id)}</a></th><td>${e(f.main.summary.rated)}</td><td>${e(f.main.summary.axles)}</td><td>${e(d.groups.material[f.main.material])}</td></tr>`).join('')}</tbody></table></details>`;
 }
 function catalog(d,state){
  const ms=d.models.filter(m=>matches(m,state,d));
@@ -119,16 +112,16 @@ export function pages(d){
   all.push({file:path+'.html',title,description,body,...extra});
  }
  add('index','Полуприцепы для больших задач','Полуприцепы ZubrTrail из Бобруйска. Подбор техники по грузу, отрасли и способу разгрузки. Сравнение заводских исполнений.',home(d),{landing:true});
- add('catalog','Каталог техники','Сравните объём, оси, материал кузова и грузоподъёмность техники ZubrTrail. Поиск по заводскому индексу и модели.',lineup(d)+catalog(d,{}));
+ add('catalog','Каталог техники','Сравните объём, оси, материал кузова и грузоподъёмность техники ZubrTrail. Поиск по заводскому индексу и модели.',catalog(d,{}));
  for(const k of Object.keys(pickerGroups))for(const [v,t] of Object.entries(d.groups[k])){
   const state={[k]:v},ms=d.models.filter(m=>matches(m,state,d));
-  const title=k==='type'?t:k==='industry'?'Техника · '+t.toLowerCase():'Перевозка грузов · '+t.toLowerCase();
+  const title=k==='type'?t:k==='industry'?'Полуприцепы · '+t.toLowerCase():'Перевозка грузов · '+t.toLowerCase();
   const models=[...new Set(ms.map(m=>m.id))].join(', ');
   add(k+'-'+v,title,`${t}. Подходящие серии ZubrTrail ${models}. Сравнение комплектаций и запрос стоимости у производителя.`,`<p class="lead">${qty(ms.length)} по этому направлению. Модельный ряд ZubrTrail ${models}. Выберите условия перевозки и сравните характеристики.</p>`+catalog(d,state),{parent:'catalog'});
  }
  for(const f of d.families){
   const similar=d.families.filter(x=>x!==f).sort((a,b)=>[b,a].map(x=>x.main.cargo.filter(k=>f.main.cargo.includes(k)).length).reduce((x,y)=>x-y)).slice(0,3);
-  add(modelPath(f.id),'ZubrTrail '+f.id+' · '+f.name,f.description,`<div id="model" data-motion-list data-id="${f.id}">${model(d,f.main)}</div><section>${heading('Сравнить','Другие серии')}${grid(similar.map(x=>card(d,x,d.models.filter(m=>m.id===x.id))).join(''))}</section>`,{family:f,parent:'catalog'});
+  add('model-'+f.id,'ZubrTrail '+f.id+' · '+f.name,f.description,`<div id="model" data-motion-list data-id="${f.id}">${model(d,f.main)}</div><section>${heading('Сравнить','Другие серии')}${grid(similar.map(x=>card(d,x,d.models.filter(m=>m.id===x.id))).join(''))}</section>`,{family:f,parent:'catalog'});
  }
  add('stock','Техника в наличии','Серии, доступность которых можно уточнить у отдела продаж. Запросить цену и комплектацию.',stock(d));
  add('compare','Сравнение техники','Сопоставьте до четырёх исполнений по нагрузкам, габаритам, осям и оборудованию.','<div id="compare"></div>');

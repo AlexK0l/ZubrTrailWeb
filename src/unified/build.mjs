@@ -36,8 +36,8 @@ export async function build({out=join(root,'dist/motion/site'),base=process.env.
 <meta property="og:title" content="${e(caption)}"><meta property="og:image" content="${e(image)}"><meta property="og:description" content="${e(desc)}">
 ${base===demo||['compare.html','privacy.html'].includes(file)?'<meta name="robots" content="noindex,follow">':''}
 <link rel="icon" href="favicon.svg"><link rel="preload" href="fonts/Oswald_700Bold.woff" as="font" type="font/woff" crossorigin>
-${motionHead}<link rel="stylesheet" href="style.css?v=4"><link rel="stylesheet" href="motion.css?v=5">
-<script type="application/ld+json">${json}</script><script defer src="power-motion.js"></script><script type="module" src="app.js?v=4"></script>
+${motionHead}<link rel="stylesheet" href="style.css?v=3"><link rel="stylesheet" href="motion.css?v=5">
+<script type="application/ld+json">${json}</script><script defer src="power-motion.js"></script><script type="module" src="app.js?v=3"></script>
 </head><body class="motion unified ${landing?'home':'inner'}" data-version="motion">${motionLayers}${header}<main id="main">${landing?body:`<div class="wrap inside"><nav class="crumbs" aria-label="Хлебные крошки">${crumbs}</nav>${f?'':`<h1>${e(title)}</h1>`}${body}</div>`}</main>${footer}</body></html>`;
   if((html.match(/<h1>/g)||[]).length!==1||/undefined|href="(?:javascript:|data:|\/\/)/i.test(html))throw Error('Проверьте страницу '+file);
   htmlPages.push([file,html]);
@@ -55,7 +55,7 @@ ${motionHead}<link rel="stylesheet" href="style.css?v=4"><link rel="stylesheet" 
  await copy('src/unified/style.css','style.css');
  await save('motion.css',powerCSS+'\n'+await readFile(join(src,'motion.css'),'utf8'));
  await save('power-motion.js',powerJS);
- await save('app.js',(await readFile(join(src,'app.js'),'utf8')).replace("'./shared.mjs'","'./shared.js?v=4'").replace("'./catalog.js'","'./catalog.js?v=4'"));
+ await save('app.js',(await readFile(join(src,'app.js'),'utf8')).replace("'./shared.mjs'","'./shared.js'"));
  const dirs=['src/unified/media','src/photos','src/production/hd','assets/img','src/dimensions'];
  const assets=new Set(['hero.webp','road.webp','cargo.webp','welding.webp','assembly.webp','chassis.webp','cutting.webp','yard.webp','axle.webp',...d.models.flatMap(m=>[...m.photos,m.drawing]),...d.slides.map(s=>s.image),...d.families.map(f=>f.video).filter(v=>v&&/^[\w.-]+\.(mp4|webm)$/i.test(v)),...d.shipments.map(s=>s.image),...[...d.promotions,...d.articles].map(a=>a.image).filter(i=>!d.families.some(f=>f.id===i))].filter(Boolean));
  for(const name of assets){
@@ -70,11 +70,6 @@ ${motionHead}<link rel="stylesheet" href="style.css?v=4"><link rel="stylesheet" 
   await save('specs/'+m.key+'.html',`<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>ZubrTrail ${e(m.id)} · ${e(m.name)}</title><style>body{max-width:900px;margin:2em auto;padding:0 12px;font:15px/1.5 Arial}h1{border-left:6px solid #C80F2E;padding-left:12px}dl div{display:grid;grid-template-columns:45% 55%;border-top:1px solid #ddd;padding:5px}dd{margin:0;font-weight:bolder}img{break-inside:avoid}@media print{body{font-size:10pt}}</style><h1>ZubrTrail ${e(m.id)}</h1><h2>${e(m.name)}</h2><p>${origin(m)}</p>${warning(m)}<dl>${specRows(m)}</dl>${drawing}<p>${e(c.company.name)} · ${e(c.company.phone)} · ${e(c.company.email)}</p></html>`);
  }
  for(const [file,html] of htmlPages)await save(file,html);
- // Keep old bookmarks on a stable, canonical grain listing without a redirect.
- if(!files.has('model-515.html')&&files.has('type-grain.html')){
-  const grain=htmlPages.find(([file])=>file==='type-grain.html')[1];
-  await save('model-515.html',grain.replace('</h1>','</h1><p class="warning">Серии 515 нет в габаритном каталоге за ноябрь 2026 года. Ниже представлены зерновозы из этого каталога.</p>'));
- }
  const map=all.map(a=>[a.file,a.title]);
  const client={families:d.families,models:d.models,groups:d.groups,company:d.company,lease:d.lease,map};
  await save('catalog.js','export default '+JSON.stringify(client)+';');
