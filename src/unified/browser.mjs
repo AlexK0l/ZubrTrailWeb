@@ -388,11 +388,34 @@ try{
  await click('[data-other-mark]');
  await page.waitForURL(u=>u.pathname.endsWith('/monolit/catalog.html')&&u.searchParams.get('q')==='2216');
  assert.equal(await page.locator('#query').inputValue(),'2216');
+ const factoryImages=async selector=>{
+  const paths=await page.locator(selector).evaluateAll(images=>Promise.all(images.map(async img=>{
+   img.loading='eager';
+   await img.decode();
+   return new URL(img.src).pathname.split('/').pop();
+  })));
+  assert.ok(paths.length&&paths.every(name=>!name.startsWith('zt-')),selector);
+  return paths;
+ };
+ const covers=await factoryImages('#results .card img');
+ await click('[data-quick]');
+ assert.equal((await factoryImages('#modal .big-photo img'))[0],covers[0]);
+ await click('#modal [data-close]');
  await click('#results h3 a');
  await page.waitForURL(u=>u.pathname.includes('/monolit/model-'));
  await page.locator('#model [data-doc]').first().waitFor({state:'attached'});
  assert.ok((await page.locator('.top .brand img').evaluate(img=>img.src)).includes('/monolit/logo.webp'));
+ await page.selectOption('#model [data-select=model]','sat500-p10');
+ const album=await factoryImages('#model .thumbs img');
+ await click('#model [data-zoom]');
+ assert.equal((await factoryImages('.enlarged img'))[0],album[0]);
+ await click('[data-frame="1"]');
+ assert.equal((await factoryImages('.enlarged img'))[0],album[1]);
+ await click('#modal [data-close]');
  const specURL=await page.locator('#model [data-doc]').first().evaluate(link=>link.href);
+ await go('monolit/compare.html?ids=sat500-p9,sat500-p10');
+ assert.equal((await factoryImages('.comp-head img')).length,2);
+ console.log('Verified factory photos in Monolit filters, quick view, model gallery, zoom and comparison');
  await page.goto(specURL);
  const specType=await page.evaluate(async()=>{
   await document.fonts.ready;

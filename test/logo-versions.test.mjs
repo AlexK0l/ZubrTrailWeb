@@ -32,6 +32,32 @@ test('Trailer banners · five matching views per mark, including the moving body
  assert.ok(!read('index.html').includes('banner/decal.webp'));
 });
 const pages=dir=>readdirSync(join(root,dir)).filter(p=>p.endsWith('.html')).sort();
+test('Monolit · only the hero shows branded trailers, all model images are factory originals',()=>{
+ const catalog=prefix=>JSON.parse(read(prefix+'catalog.js').slice('export default '.length,-1));
+ const expected=catalog(''),actual=catalog('monolit/');
+ const files=new Set();
+ for(const m of [...expected.models,...expected.families.map(f=>f.main)]){
+  m.photos=m.photos.map(name=>name.replace(/^zt-/,''));
+  for(const name of m.photos)files.add(name);
+ }
+ assert.deepEqual(actual,expected);
+ for(const file of files){
+  const original=readFileSync(join('src/photos',file));
+  assert.ok(original.equals(readFileSync(join(root,'media',file))),file);
+ }
+ for(const path of pages('monolit')){
+  const html=read('monolit/'+path);
+  assert.ok(!html.includes('media/zt-'),path);
+  if(path!=='index.html')assert.ok(!html.includes('banner/'),path);
+ }
+ for(const {id,main} of actual.families){
+  const cover='media/'+main.photos[0];
+  for(const file of ['index.html','catalog.html','model-'+id+'.html']){
+   assert.ok(read('monolit/'+file).includes('src="../'+cover+'"'),file+' '+id);
+   assert.ok(read('hebrew/'+file).includes('src="../media/zt-'+main.photos[0]+'"'),file+' '+id);
+  }
+ }
+});
 test('Monolit alone ships Merriweather Regular with Roboto Slab Black headings',()=>{
  const rules=readFileSync('src/unified/logos/monolit/type.css','utf8');
  const name='Merriweather-Regular.woff2';
@@ -91,7 +117,8 @@ test('Logo comparison · both choices use the supplied images and open complete 
    assert.ok(html.includes('href="../logos/index.html"'),file);
    assert.ok(html.includes('href="index.html" class="brand"'),file);
   }
-  assert.ok(read(id+'/app.js').includes("from '../catalog.js?v="));
+  const catalog=id==='monolit'?'./catalog.js':'../catalog.js';
+  assert.ok(read(id+'/app.js').includes("from '"+catalog+"?v="));
   assert.ok(read(id+'/shared.js').includes('src="../media/'));
   assert.deepEqual(pages(id+'/specs'),pages('specs'));
   const embedded='src="data:image/webp;base64,'+original.toString('base64')+'"';

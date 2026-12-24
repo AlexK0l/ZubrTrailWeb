@@ -73,11 +73,11 @@ async function prepareBanner(dir,id,base,style){
  return {apply,cssVersion:sum(css)};
 }
 
-export async function buildLogoVersions(out,htmlPages,models,base){
- // Share the product data, catalog photographs, fonts, motion engine and base styles.
+export async function buildLogoVersions(out,editions,models,base){
+ // Both editions share the media directory, motion engine and base styles.
  // Application links stay relative to each edition, including in browser-rendered cards.
- const [style,compare,app,shared]=await Promise.all([
-  asset('versions.css'),asset('compare.css'),readFile(join(out,'app.js'),'utf8'),readFile(join(out,'shared.js'),'utf8')
+ const [style,compare,shared]=await Promise.all([
+  asset('versions.css'),asset('compare.css'),readFile(join(out,'shared.js'),'utf8')
  ]);
  const variants=await Promise.all(marks.map(async mark=>{
   const data=await asset(mark.id+'.webp');
@@ -106,6 +106,7 @@ if(otherMark){
 }
 `;
  for(const {id,title,width,data,version} of variants){
+  const {htmlPages,app,catalog}=editions[id];
   const dir=join(out,id);
   const other=variants.find(m=>m.id!==id);
   await mkdir(join(dir,'specs'),{recursive:true});
@@ -117,7 +118,9 @@ if(otherMark){
   const brand=markImage(logo,width);
   const wipe=renderMotionLayers(markImage(logo,width,''));
   await save('logo.webp',data);
-  const client=app.replace("'./catalog.js?", "'../catalog.js?")+switchPage;
+  // Use factory photos after filtering, switching variants, comparing and zooming too.
+  if(id==='monolit')await save('catalog.js',catalog);
+  const client=(id==='monolit'?app:app.replace("'./catalog.js?", "'../catalog.js?"))+switchPage;
   const clientVersion=sum(client);
   await save('app.js',client);
   await save('shared.js',sharedPaths(shared));
