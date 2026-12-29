@@ -36,7 +36,26 @@ h1,h2,h3,h4,h5,h6,.choice strong,.foot strong,.comp-head a>b,.ways summary,.brid
 .factory-history h1{font-size:min(3.6vw,62px)}
 @media(max-width:930px){.factory-history h1{font-size:min(7.9vw,60px)}}
 
-.slide[data-view="harvest"]::before{background-image:url("banner/zt500-harvest.avif?v=8021a20c07d4e2f7")}
-.slide[data-view="rear"]::before{background-image:url("banner/zt500-rear.avif?v=be02dfdd50f5c775")}
-.slide[data-view="front"]::before{background-image:url("banner/zt500-front.avif?v=538b4034f57f4bb9")}
-.slide[data-view="road"]::before{background-image:url("banner/zt500-road.avif?v=089ce655a56383e7")}
+/* Fit the whole trailer, including the rear bar and the front platform. */
+img[src*="/media/monolit-"]{object-fit:contain}
+.photo:has(img[src*="/media/monolit-"]),.big-photo:has(img[src*="/media/monolit-"]){
+ background:linear-gradient(165deg,#fafbfc 30%,#e1e4e8 91%)
+}
+.photo img[src*="/media/monolit-"]{
+ padding:4% 5% max(14%,52px);
+ filter:drop-shadow(0 6px 4px #1a24301c)
+}
+.big-photo img[src*="/media/monolit-"]{padding:5%;filter:drop-shadow(0 9px 6px #1a243021)}
+.comp-head img[src*="/media/monolit-"]{padding:12px 4% 0}
+.choice>img[src*="/media/monolit-"]{background:#565d67;padding:4% 4% 12%}
+/* Keep the headline clear of the left decal when the trailer zooms in. */
+@media(min-width:801px){
+ .slide[data-view=rear] .hero-copy h2{font-size:min(5.8vw,114px)}
+ .slide[data-view=front] .hero-copy h2{font-size:min(5.1vw,104px)}
+ .slide[data-view=road] .hero-copy h2{font-size:min(4.65vw,94px)}
+}
+
+.slide[data-view="harvest"]::before{background-image:url("banner/zt500-harvest.avif?v=3f50828226732d0f")}
+.slide[data-view="rear"]::before{background-image:url("banner/zt500-rear.avif?v=0f5df931af96a8ef")}
+.slide[data-view="front"]::before{background-image:url("banner/zt500-front.avif?v=7e9a4c8306cb8dd7")}
+.slide[data-view="road"]::before{background-image:url("banner/zt500-road.avif?v=47580cdc033277dd")}
