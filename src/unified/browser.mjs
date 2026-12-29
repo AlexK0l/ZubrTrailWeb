@@ -423,14 +423,26 @@ try{
  const specURL=await page.locator('#model [data-doc]').first().evaluate(link=>link.href);
  await go('monolit/compare.html?ids=sat500-p9,sat500-p10');
  assert.deepEqual(await catalogImages('.comp-head img'),covers);
- for(const width of [390,1440]){
+ for(const width of [320,390,768,1440]){
   await page.setViewportSize({width,height:900});
   await go('monolit/catalog.html');
   const selector='#results .card img[src*="/media/monolit-"]';
   const images=await catalogImages(selector);
   assert.deepEqual([...new Set(images)].sort(),['monolit-500.webp','monolit-510.webp','monolit-515.webp']);
-  assert.ok(await page.locator(selector).evaluateAll(list=>list.every(img=>
-   getComputedStyle(img).objectFit==='contain'&&img.naturalWidth>1000&&img.getBoundingClientRect().width>0)));
+  const issues=await page.locator(selector).evaluateAll(list=>list.flatMap(img=>{
+   const style=getComputedStyle(img),box=img.closest('.photo');
+   const w=img.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight);
+   const h=img.clientHeight-parseFloat(style.paddingTop)-parseFloat(style.paddingBottom);
+   const painted=Math.min(w,h*img.naturalWidth/img.naturalHeight);
+   const errors=[];
+   if(style.objectFit!=='contain'||img.naturalWidth<1000||!box.clientWidth||painted<box.clientWidth*.93)
+    errors.push('size '+img.src+' '+painted+'/'+box.clientWidth);
+   if(!style.backgroundImage.includes('data:image/svg+xml')||style.backgroundSize!=='contain'||
+      style.backgroundOrigin!=='content-box')errors.push('shadow '+img.src);
+   return errors;
+  }));
+  assert.deepEqual(issues,[],'Monolit catalog at '+width+'px');
+  console.log('Verified Monolit trailer size and ground shadows at',width);
  }
  console.log('Verified three Monolit covers, filters, quick view, original gallery, zoom and comparison');
  await page.goto(specURL);

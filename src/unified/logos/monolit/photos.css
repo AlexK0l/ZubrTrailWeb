@@ -1,15 +1,28 @@
-/* Fit the whole trailer, including the rear bar and the front platform. */
-img[src*="/media/monolit-"]{object-fit:contain}
-.photo:has(img[src*="/media/monolit-"]),.big-photo:has(img[src*="/media/monolit-"]){
- background:linear-gradient(165deg,#fafbfc 30%,#e1e4e8 91%)
+/* Each shadow has the same viewBox as its trailer. Both scale as one on hover. */
+img[src*="/media/monolit-"]{
+ object-fit:contain;
+ background:var(--ground) center/contain no-repeat content-box
 }
-.photo img[src*="/media/monolit-"]{
- padding:4% 5% max(14%,52px);
- filter:drop-shadow(0 6px 4px #1a24301c)
+:is(.photo,.big-photo):has(img[src*="/media/monolit-"]){
+ background:
+  radial-gradient(ellipse 75% 64% at 52% 32%,#fff 4%,#ffffff00 100%),
+  linear-gradient(180deg,#dce8f3 0%,#edf4fa 46%,#f8fbfd 58%,#dde5ed 68%,#f2f5f8 100%)
 }
-.big-photo img[src*="/media/monolit-"]{padding:5%;filter:drop-shadow(0 9px 6px #1a243021)}
-.comp-head img[src*="/media/monolit-"]{padding:12px 4% 0}
-.choice>img[src*="/media/monolit-"]{background:#565d67;padding:4% 4% 12%}
+/* Keep a common baseline within a row, including cards with factory photos. */
+.cards:has(.photo img[src*="/media/monolit-"])>.card{container-type:inline-size}
+.cards:has(.photo img[src*="/media/monolit-"]) .photo{aspect-ratio:1.4}
+.photo>a:has(img[src*="/media/monolit-"]){display:block;height:100%}
+.photo img[src*="/media/monolit-"]{padding:0 2.5% 1.5%}
+.photo a:hover img[src*="/media/monolit-"]{transform:scale(1.025)}
+.big-photo img[src*="/media/monolit-"]{padding-inline:2%}
+.comp-head img[src*="/media/monolit-"]{padding:12px 2% 0}
+.choice>img[src*="/media/monolit-"]{background-color:#565d67;padding:4% 4% 12%}
+@container (max-width:390px){
+ .cards:has(.photo img[src*="/media/monolit-"]) .photo{aspect-ratio:1.28}
+ .photo img[src*="/media/monolit-"]{padding-bottom:6%}
+ .photo .quick{right:9px;bottom:8px;min-height:35px;font-size:11px;padding:6px 9px}
+ .photo .compare{top:8px;right:9px;width:38px;min-height:38px}
+}
 /* Keep the headline clear of the left decal when the trailer zooms in. */
 @media(min-width:801px){
  .slide[data-view=rear] .hero-copy h2{font-size:min(5.8vw,114px)}

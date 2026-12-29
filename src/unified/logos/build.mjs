@@ -1,3 +1,4 @@
+import {shadows} from './monolit/studio.mjs';
 import {mkdir,readFile,writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {createHash} from 'node:crypto';
@@ -56,7 +57,7 @@ async function prepareBanner(dir,id,base,style){
   urls.set(name,'banner/'+name+'?v='+sum(bytes));
  }
  let css=style.toString();
- if(id==='monolit')css+='\n'+await asset('monolit/photos.css');
+ if(id==='monolit')css+='\n'+shadows+'\n'+await asset('monolit/photos.css');
  for(const view of views.slice(0,4)){
   css+=`\n.slide[data-view="${view}"]::before{background-image:url("${urls.get('zt500-'+view+'.avif')}")}`;
  }
