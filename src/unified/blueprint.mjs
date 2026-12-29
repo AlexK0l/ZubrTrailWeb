@@ -65,7 +65,20 @@ function supports(){
  return foot(110)+end(226,34,63,rect(0,0,78,4)+path('M0 27L78 3M0 3L78 27'))+
    foot(27)+face(224,24,55,circle(0,0,3)+path('M0 0H-16V14H-23','none',white,2));
 }
-function bin(decal=''){
+// Keep both decals on the moving bin as the Monolit photo gives way to the drawing.
+function markings(decal,showModel){
+ if(!decal)return '';
+ const size=showModel?'x="143" y="21" width="103" height="73" preserveAspectRatio="none"':'x="289" y="12" width="124" height="103"';
+ const logo=`<image href="${e(decal)}" ${size} pointer-events="none"/>`;
+ if(!showModel)return logo;
+ // Outlines keep the slant, spacing and underline independent of the page font.
+ const zero=path('M0 30Q0 0 27 0T54 30V70Q54 100 27 100T0 70ZM21 25V75Q21 83 27 83T33 75V25Q33 17 27 17T21 25Z','#fffafa','none');
+ const five=path('M4 2H51V20H21L20 39Q25 32 35 32Q53 32 53 54V73Q53 100 26 100Q0 100 0 74V66H21V76Q21 83 27 83T33 76V56Q33 48 27 48Q21 48 20 56H1Z','#fffafa','none');
+ const digits=group('matrix(1 0 -.16 1 67 0)',five+shift(59,0,zero)+shift(118,0,zero));
+ return logo+group('translate(575 26) scale(.455 .40)',digits+
+  path('M0 128L38 115H220L218 128Z','#ffb309','none'),'data-model-mark="500" pointer-events="none"');
+}
+function bin(decal='',showModel=false){
  const side=`M49 0H733V126H85Z`;
  return face(0,151,210,path(side,redShade,redEdge,2)+path('M53 7H731M88 118H730','none',redEdge))+
    top(85,0,84,rect(0,0,648,151,'#361421',redEdge))+
@@ -76,7 +89,7 @@ function bin(decal=''){
     seq(42,i=>path(`M${98+14.8*i} 9v107`,'none','#e96470',.5))+
     dots(60,4,4,7)+dots(705,4,4,7)+rect(686,98,4,7,dark,amber)+
     path('M96 115H707','none',redEdge,1.25)+
-    (decal?`<image href="${e(decal)}" x="289" y="12" width="124" height="103" pointer-events="none"/>`:''))+
+    markings(decal,showModel))+
    top(49,0,210,rect(0,0,684,5,red,redEdge,1.6)+rect(0,148,684,5,red,redEdge,1.6)+rect(0,0,6,153,red,redEdge,1.5))+
    end(733,0,210,rect(0,0,5,126,red,redEdge)+rect(148,0,5,126,red,redEdge)+rect(0,121,153,5,red,redEdge));
 }
@@ -155,7 +168,7 @@ function dimensions(){
   ${measure(910,477,206,-90,'3 650')}
  </g>`;
 }
-export function drawing(decal=''){
+export function drawing(decal='',showModel=false){
  return `<svg xmlns="http://www.w3.org/2000/svg" class="bp-svg" viewBox="-12 -10 1020 610" role="img" aria-label="Схема четырёхосного самосвального полуприцепа ZUBRtrail 500" stroke-linejoin="round" stroke-linecap="round">
  <defs>
   <linearGradient id="zt-paint" x2="0.15" y2="1"><stop stop-color="#ef2535"/><stop offset=".55" stop-color="#af1427"/><stop offset="1" stop-color="#70162a"/></linearGradient>
@@ -165,7 +178,7 @@ export function drawing(decal=''){
  <g class="bp-lines" stroke-dasharray="6 6">${path(guides,'none','#7dbad9',1.2)}</g>
  ${[7,6,5,3,0,2,1,4].map(i=>{
   const [,,draw,x,y]=parts[i];
-  return group(`translate(${x} ${y})`,i===0?draw(decal):draw(),`class="bp-piece" data-piece="${i}"`);
+  return group(`translate(${x} ${y})`,i===0?draw(decal,showModel):draw(),`class="bp-piece" data-piece="${i}"`);
  }).join('')}
  <g class="bp-lines">${seq(parts.length,i=>leader(i,decal))}</g>
  ${dimensions()}

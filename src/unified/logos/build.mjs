@@ -56,11 +56,12 @@ async function prepareBanner(dir,id,base,style){
   urls.set(name,'banner/'+name+'?v='+sum(bytes));
  }
  let css=style.toString();
+ if(id==='monolit')css+='\n'+await asset('monolit/photos.css');
  for(const view of views.slice(0,4)){
   css+=`\n.slide[data-view="${view}"]::before{background-image:url("${urls.get('zt500-'+view+'.avif')}")}`;
  }
  await writeFile(join(dir,'versions.css'),css);
- const original=drawing(),branded=drawing(urls.get('decal.webp'));
+ const original=drawing(),branded=drawing(urls.get('decal.webp'),id==='monolit');
  const preview=new URL('media/',base).href;
  const apply=html=>html
   .replace(original,()=>branded)
@@ -118,7 +119,7 @@ if(otherMark){
   const brand=markImage(logo,width);
   const wipe=renderMotionLayers(markImage(logo,width,''));
   await save('logo.webp',data);
-  // Use factory photos after filtering, switching variants, comparing and zooming too.
+  // Keep the same Monolit covers when filtering, comparing and switching variants.
   if(id==='monolit')await save('catalog.js',catalog);
   const client=(id==='monolit'?app:app.replace("'./catalog.js?", "'../catalog.js?"))+switchPage;
   const clientVersion=sum(client);

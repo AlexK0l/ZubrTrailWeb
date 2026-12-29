@@ -71,6 +71,13 @@ ${motionHead}<link rel="stylesheet" href="style.css?v=${styleRev}"><link rel="st
 export async function build({out=join(root,'dist/motion/site'),base=process.env.ZT_BASE||demo,settings=config}={}){
  const d=prepare(structuredClone(settings));
  const monolit=base===demo?prepare(structuredClone(settings),{brandedPhotos:false}):null;
+ // Keep editorial photos separate from the transparent series covers.
+ if(monolit){
+  monolit.factoryPhotos=new Map(monolit.families.map(f=>[f.id,f.main.photos[0]]));
+  for(const model of monolit.models){
+   if(['500','510','515'].includes(model.id))model.photos.unshift('monolit-'+model.id+'.webp');
+  }
+ }
  const [app,shared]=await Promise.all(['app.js','shared.mjs'].map(file=>readFile(join(src,file),'utf8')));
  // Keep the photo, its blurred background and the social preview on the same revision.
  const slideURLs=new Map();

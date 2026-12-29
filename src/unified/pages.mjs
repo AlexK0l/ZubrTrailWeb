@@ -6,6 +6,7 @@ export const nav={'index.html#pick':'Подбор техники','stock.html':'
 const phone=n=>`<a class="phone" href="tel:${n.replace(/[^\d+]/g,'')}">${e(n)}</a>`;
 const tag=s=>`<div class="kicker eyebrow">${e(s)}</div>`;
 const heading=(s,t)=>`<div class="motion-section-title" data-motion-reveal>${tag(s)}<h2>${e(t)}</h2></div>`;
+const factoryPhoto=(d,id)=>d.factoryPhotos?.get(id)||family(d,id)?.main.photos[0];
 const grid=body=>`<div class="cards">${body}</div>`;
 const block=(content,cls='')=>`<section class="${cls}"><div class="wrap section">${content}</div></section>`;
 const headerMenu=d=>`<details class="drop"><summary>Каталог ${icon('chevron')}</summary><div>
@@ -65,7 +66,7 @@ const tech=[
  ['Индивидуальный заказ','Укажите высоту седла, габариты ворот и способ выгрузки. Инженер проверит совместимость узлов до заказа.','cutting.webp','catalog.html']
 ];
 export function techView(d){
- return `<div class="tech-tabs" data-motion-reveal>${tech.map(([a],i)=>`<button id="tech-${i+1}" data-tech="${i}" aria-pressed="${!i}">${a}</button>`).join('')}</div>${tech.map(([a,t,img,url,video],i)=>`<div class="tech-item split" data-motion-reveal ${i?'hidden':''}>${media(family(d,img)?.main.photos[0]||img,a)}<div><span class="num">0${i+1} / 08</span><h3>${a}</h3><p>${t}</p><div class="actions">${link(url,url.startsWith('compare')?'Сравнить исполнения':'К моделям')}${video?link(video,'Видео','glass','play'):''}</div></div></div>`).join('')}`;
+ return `<div class="tech-tabs" data-motion-reveal>${tech.map(([a],i)=>`<button id="tech-${i+1}" data-tech="${i}" aria-pressed="${!i}">${a}</button>`).join('')}</div>${tech.map(([a,t,img,url,video],i)=>`<div class="tech-item split" data-motion-reveal ${i?'hidden':''}>${media(factoryPhoto(d,img)||img,a)}<div><span class="num">0${i+1} / 08</span><h3>${a}</h3><p>${t}</p><div class="actions">${link(url,url.startsWith('compare')?'Сравнить исполнения':'К моделям')}${video?link(video,'Видео','glass','play'):''}</div></div></div>`).join('')}`;
 }
 const ways=[['Прямая покупка','Согласуйте спецификацию, стоимость и комплект документов непосредственно с заводом.'],['Лизинг','Рассчитайте ориентировочный платёж и запросите график у лизинговой компании.'],['Кредитование','Для обращения в банк запросите у завода предложение с ценой выбранного исполнения.'],['Рассрочка','Уточните у отдела продаж, возможна ли рассрочка для вашего заказа.'],['Индивидуальные условия','Сообщите количество единиц, регион и желаемый график получения техники.']];
 function terms(){
@@ -77,9 +78,9 @@ const stock=d=>{
  return `<p class="lead">${confirmed.length?'Наличие и цену выбранной комплектации уточните перед поездкой.':'На сайте завода эти серии отмечены как доступные. Точный состав, цену и дату выдачи уточнит отдел продаж.'} <a class="textlink" href="https://www.satpricep.by/">Данные завода ↗</a></p>`+
  grid(confirmed.length?results(d,confirmed):listed.map(([id,text])=>{const f=family(d,id);if(!f)return '';return `<article class="card"><a class="photo motion-image" href="model-${id}.html">${media(f.main.photos[0],id)}</a><div class="copy"><div class="caps">Наличие по запросу</div><h3>${wordmark} ${id}</h3><p>${text}</p><small>Покупка у завода или подбор лизинга</small>${quote(f.main.key,'Уточнить наличие','dark')}</div></article>`}).join(''));
 };
-const shipments=d=>grid(d.shipments.map(s=>`<article class="story" data-motion-reveal>${media(s.image||family(d,s.model)?.main.photos[0], 'Заводское фото серии '+s.model)}<div class="caps">${e(s.date)} · ${wordmark} ${e(s.model)}</div><h3>${e(s.title)}</h3><p>${e(s.text)}</p>${link(s.url,'Смотреть видео','border','play')}</article>`).join(''))+'<small>На фото представлены серии техники. Конкретные машины показаны в заводских видео под маркировкой SAT.</small>';
+const shipments=d=>grid(d.shipments.map(s=>`<article class="story" data-motion-reveal>${media(s.image||factoryPhoto(d,s.model), 'Заводское фото серии '+s.model)}<div class="caps">${e(s.date)} · ${wordmark} ${e(s.model)}</div><h3>${e(s.title)}</h3><p>${e(s.text)}</p>${link(s.url,'Смотреть видео','border','play')}</article>`).join(''))+'<small>На фото представлены серии техники. Конкретные машины показаны в заводских видео под маркировкой SAT.</small>';
 const service=d=>`<div class="split service" data-motion-reveal><div>${heading('После покупки','Сервис и запчасти')}<p>Для обращения укажите модель, год выпуска и VIN. Для заказа детали приложите к письму её фотографию и каталожный номер.</p>${link('service.html','В сервисный раздел','glass')}</div><div><div><span>Гарантия и техническая поддержка</span>${phone(d.company.service)}</div><div><span>Подбор запасных частей</span>${phone(d.company.parts)}</div></div></div>`;
-const news=(d,all=false)=>grid([...d.promotions,...d.articles].slice(0,all?undefined:3).map(a=>`<a class="story" data-motion-reveal href="news-${a.slug}.html">${media(family(d,a.image)?.main.photos[0]||a.image,'')}<div class="caps">${e(a.label)}</div><h3>${brandText(a.title)} ${icon('up')}</h3></a>`).join(''));
+const news=(d,all=false)=>grid([...d.promotions,...d.articles].slice(0,all?undefined:3).map(a=>`<a class="story" data-motion-reveal href="news-${a.slug}.html">${media(factoryPhoto(d,a.image)||a.image,'')}<div class="caps">${e(a.label)}</div><h3>${brandText(a.title)} ${icon('up')}</h3></a>`).join(''));
 export function home(d){
  return hero(d)+pick(d)+block(`<div class="row"><div>${heading('Каталог','Модельный ряд')}</div>${link('catalog.html','Все '+qty(d.models.length),'border')}</div>`+grid(d.families.map(f=>card(d,f,d.models.filter(m=>m.id===f.id))).join('')),'light')+
  block(heading('Устройство техники','Технологии и решения')+techView(d),'night')+
@@ -132,7 +133,7 @@ export function pages(d){
  add('factory','О заводе','История завода «СпецАвтотехника» в Бобруйске с 1946 по 2026 год. Архивные фотографии, производство прицепов и полуприцепов, запуск бренда ZUBRtrail.',factory(d),{ownHeading:true,cover:archivePhotos[0].file});
  add('lease','Калькулятор лизинга','Предварительный расчёт аванса и ежемесячных платежей для техники ZUBRtrail. Условия приобретения.',lease(d));
  add('news','Новости и материалы','Новости завода, выставки, сравнения и практические рекомендации по выбору техники.',news(d,true));
- for(const a of [...d.promotions,...d.articles])add('news-'+a.slug,a.title,a.text.slice(0,160),`<article class="split intro"><div>${tag(a.label)}${a.text.split('\n').map(s=>`<p>${brandText(s)}</p>`).join('')}${link(a.link,a.button)}</div>${media(family(d,a.image)?.main.photos[0]||a.image,a.title,false)}</article>`,{parent:'news',article:true});
+ for(const a of [...d.promotions,...d.articles])add('news-'+a.slug,a.title,a.text.slice(0,160),`<article class="split intro"><div>${tag(a.label)}${a.text.split('\n').map(s=>`<p>${brandText(s)}</p>`).join('')}${link(a.link,a.button)}</div>${media(factoryPhoto(d,a.image)||a.image,a.title,false)}</article>`,{parent:'news',article:true});
  add('service','Сервис и запчасти','Контакты сервиса ZUBRtrail, гарантийное обслуживание и заказ запасных частей по VIN.',grid([
  ['Сервис',c.service,'Укажите VIN, год выпуска, пробег и признаки неисправности. Согласуйте время приёмки со специалистом.','Запросить сервис'],
  ['Гарантия',c.service,'Для проверки условий по вашей машине подготовьте паспорт техники, дату передачи и описание неисправности.','Гарантийное обращение'],

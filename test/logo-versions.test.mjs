@@ -26,19 +26,22 @@ test('Trailer banners · five matching views per mark, including the moving body
    versions.add(url);
   }
   const decal=assetURL(id,'decal.webp');
-  assert.ok(html.split('data-piece="0"')[1].split('data-piece="2"')[0].includes('<image href="'+decal+'"'));
+  const body=html.split('data-piece="0"')[1].split('data-piece="2"')[0];
+  assert.ok(body.includes('<image href="'+decal+'"'));
+  assert.equal(body.includes('data-model-mark="500"'),id==='monolit');
  }
  assert.equal(versions.size,10);
  assert.ok(!read('index.html').includes('banner/decal.webp'));
 });
 const pages=dir=>readdirSync(join(root,dir)).filter(p=>p.endsWith('.html')).sort();
-test('Monolit · only the hero shows branded trailers, all model images are factory originals',()=>{
+test('Monolit · three series covers precede the complete factory galleries',()=>{
  const catalog=prefix=>JSON.parse(read(prefix+'catalog.js').slice('export default '.length,-1));
  const expected=catalog(''),actual=catalog('monolit/');
  const files=new Set();
  for(const m of [...expected.models,...expected.families.map(f=>f.main)]){
   m.photos=m.photos.map(name=>name.replace(/^zt-/,''));
   for(const name of m.photos)files.add(name);
+  if(['500','510','515'].includes(m.id))m.photos.unshift('monolit-'+m.id+'.webp');
  }
  assert.deepEqual(actual,expected);
  for(const file of files){
@@ -49,12 +52,21 @@ test('Monolit · only the hero shows branded trailers, all model images are fact
   const html=read('monolit/'+path);
   assert.ok(!html.includes('media/zt-'),path);
   if(path!=='index.html')assert.ok(!html.includes('banner/'),path);
+  if(path.startsWith('news'))assert.ok(!html.includes('media/monolit-'),path);
+  for(const prefix of ['','hebrew/'])assert.ok(!read(prefix+path).includes('media/monolit-'),path);
  }
  for(const {id,main} of actual.families){
   const cover='media/'+main.photos[0];
+  const custom=['500','510','515'].includes(id);
+  if(custom){
+   assert.ok(readFileSync(join('src/unified',cover)).equals(readFileSync(join(root,cover))));
+   const detail=read('monolit/model-'+id+'.html');
+   assert.ok(detail.includes('media/'+main.photos[1]+'"'));
+   assert.ok(detail.includes('property="og:image" content="https://alexk0l.github.io/ZubrTrailWeb/motion/site/'+cover+'"'));
+  }
   for(const file of ['index.html','catalog.html','model-'+id+'.html']){
    assert.ok(read('monolit/'+file).includes('src="../'+cover+'"'),file+' '+id);
-   assert.ok(read('hebrew/'+file).includes('src="../media/zt-'+main.photos[0]+'"'),file+' '+id);
+   assert.ok(read('hebrew/'+file).includes('src="../media/zt-'+main.photos[custom?1:0]+'"'),file+' '+id);
   }
  }
 });
